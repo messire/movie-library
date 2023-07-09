@@ -1,10 +1,10 @@
 ﻿
 Microsoft Visual Studio Solution File, Format Version 12.00
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ML.Domain", "ML.Domain\ML.Domain.csproj", "{F0FBAD1A-BA91-4D27-ADC8-A29EB3756D2B}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ML.Domain", "src\ML.Domain\ML.Domain.csproj", "{F0FBAD1A-BA91-4D27-ADC8-A29EB3756D2B}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ML.App", "ML.App\ML.App.csproj", "{D96AF984-761B-4B50-B5F1-FDE71AF24D25}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ML.App", "src\ML.App\ML.App.csproj", "{D96AF984-761B-4B50-B5F1-FDE71AF24D25}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ML.Core", "ML.Core\ML.Core.csproj", "{6F3723F0-8953-45DF-B021-7B0F47D78C2B}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ML.Core", "src\ML.Core\ML.Core.csproj", "{6F3723F0-8953-45DF-B021-7B0F47D78C2B}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
