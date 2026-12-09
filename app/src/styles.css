@@ -193,3 +193,4 @@ button.icon { padding: 2px 8px; border: 0; background: transparent; font-size: 1
 .row-inline { display: flex; gap: 6px; }
 .row-inline input { flex: 1; min-width: 0; }
 .add-row button { white-space: nowrap; }
+.form label.check { flex-direction: row; align-items: center; gap: 8px; color: var(--text); font-size: 14px; }

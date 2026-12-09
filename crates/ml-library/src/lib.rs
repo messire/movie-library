@@ -10,5 +10,5 @@ mod title;
 pub use model::VideoFile;
 pub use scanner::{ScanError, VIDEO_EXTENSIONS, is_video_file, scan_folder};
 pub use size::format_size;
-pub use sync::{LibraryError, add_folder, sync_all, sync_folder};
+pub use sync::{LibraryError, add_folder, import_download, sync_all, sync_folder};
 pub use title::guess_title;

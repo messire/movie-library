@@ -12,6 +12,8 @@ pub struct DownloadSettings {
     pub speed_limit: u64,
     /// Connections per HTTP download.
     pub connections: u8,
+    /// Add finished videos to the library.
+    pub add_to_library: bool,
 }
 
 impl Default for DownloadSettings {
@@ -21,6 +23,7 @@ impl Default for DownloadSettings {
             max_active: 3,
             speed_limit: 0,
             connections: 8,
+            add_to_library: true,
         }
     }
 }

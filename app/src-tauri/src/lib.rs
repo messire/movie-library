@@ -2,11 +2,12 @@
 
 mod commands;
 
+use std::path::Path;
 use std::sync::Arc;
 
 use ml_db::Db;
 use ml_download::{Engine, EngineConfig};
-use tauri::Manager;
+use tauri::{Emitter, Manager};
 
 /// State shared by all commands.
 pub struct AppState {
@@ -61,6 +62,28 @@ pub fn run() {
             .ok();
             let downloads =
                 ml_manager::Manager::new(db.clone(), engine, torrents, rt, &download_dir)?;
+
+            // Finished videos go into the library; the UI is told to refresh.
+            let (hook_db, hook_app, hook_mgr) =
+                (db.clone(), app.handle().clone(), downloads.clone());
+            downloads.set_on_complete(Arc::new(move |record| {
+                if !hook_mgr.settings().add_to_library {
+                    return;
+                }
+                let Some(path) = record.path.clone() else {
+                    return;
+                };
+                let (db, app, dir) = (hook_db.clone(), hook_app.clone(), record.dir.clone());
+                tauri::async_runtime::spawn_blocking(move || {
+                    match ml_library::import_download(&db, Path::new(&path), Path::new(&dir)) {
+                        Ok(Some(report)) => {
+                            let _ = app.emit("library-changed", report);
+                        }
+                        Ok(None) => {}
+                        Err(e) => eprintln!("could not add {path} to the library: {e}"),
+                    }
+                });
+            }));
 
             app.manage(AppState { db, downloads });
             Ok(())

@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { listen } from "@tauri-apps/api/event";
 import { ask, open } from "@tauri-apps/plugin-dialog";
 import {
   addLibraryFolder,
@@ -37,6 +38,16 @@ export function LibraryView({ active }: { active: boolean }) {
       setError(String(e));
     }
   }, []);
+
+  // Finished downloads add movies: refresh with the current search.
+  const searchRef = useRef(search);
+  searchRef.current = search;
+  useEffect(() => {
+    const off = listen("library-changed", () => void reload(searchRef.current));
+    return () => {
+      void off.then((f) => f());
+    };
+  }, [reload]);
 
   // Search as you type, with a short pause so every key press is not a query. Also reload when
   // the section is shown again: downloads may have added movies meanwhile.

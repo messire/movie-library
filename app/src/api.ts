@@ -79,6 +79,7 @@ export interface DownloadSettings {
   maxActive: number;
   speedLimit: number;
   connections: number;
+  addToLibrary: boolean;
 }
 
 export const listDownloads = () => invoke<Download[]>("list_downloads");

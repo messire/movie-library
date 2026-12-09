@@ -2,7 +2,7 @@ use std::path::Path;
 
 use ml_db::{Db, DbError, Folder, ScannedFile, SyncReport};
 
-use crate::{ScanError, guess_title, scan_folder};
+use crate::{ScanError, guess_title, is_video_file, scan_folder};
 
 #[derive(Debug, thiserror::Error)]
 pub enum LibraryError {
@@ -58,6 +58,34 @@ pub fn sync_all(db: &Db) -> Result<(SyncReport, Vec<(String, LibraryError)>), Li
     Ok((total, errors))
 }
 
+/// Brings a finished download into the library: rescans the library folder that holds it, or
+/// adds `fallback_folder` (the download's folder) to the library first. Returns `None` when
+/// the download has no video in it (an archive, a document, …).
+pub fn import_download(
+    db: &Db,
+    path: &Path,
+    fallback_folder: &Path,
+) -> Result<Option<SyncReport>, LibraryError> {
+    let has_video = if path.is_dir() {
+        !scan_folder(path)?.is_empty()
+    } else {
+        is_video_file(path)
+    };
+    if !has_video {
+        return Ok(None);
+    }
+    let holder = db
+        .folders()?
+        .into_iter()
+        .filter(|f| path.starts_with(&f.path))
+        .max_by_key(|f| f.path.len());
+    let report = match holder {
+        Some(folder) => sync_folder(db, &folder)?,
+        None => add_folder(db, fallback_folder)?.1,
+    };
+    Ok(Some(report))
+}
+
 #[cfg(test)]
 mod tests {
     use std::fs;
@@ -79,6 +107,36 @@ mod tests {
         let (total, errors) = sync_all(&db).unwrap();
         assert!(errors.is_empty());
         assert_eq!(total.added, 1);
+    }
+
+    #[test]
+    fn imports_downloads_into_the_library() {
+        let dir = tempfile::tempdir().unwrap();
+        let downloads = dir.path().join("Downloads");
+        fs::create_dir_all(downloads.join("Series.S01")).unwrap();
+        let db = Db::open_in_memory().unwrap();
+
+        // Not a video: nothing happens.
+        fs::write(downloads.join("notes.zip"), b"z").unwrap();
+        assert!(
+            import_download(&db, &downloads.join("notes.zip"), &downloads)
+                .unwrap()
+                .is_none()
+        );
+        assert!(db.folders().unwrap().is_empty());
+
+        // First video: the download folder joins the library.
+        fs::write(downloads.join("Alien.1979.mkv"), b"1").unwrap();
+        let r = import_download(&db, &downloads.join("Alien.1979.mkv"), &downloads).unwrap();
+        assert_eq!(r.unwrap().added, 1);
+        assert_eq!(db.folders().unwrap().len(), 1);
+
+        // A torrent folder inside it: the same library folder is rescanned.
+        fs::write(downloads.join("Series.S01").join("e01.mp4"), b"1").unwrap();
+        let r = import_download(&db, &downloads.join("Series.S01"), &downloads).unwrap();
+        assert_eq!(r.unwrap().added, 1);
+        assert_eq!(db.folders().unwrap().len(), 1);
+        assert_eq!(db.movies(None).unwrap().len(), 2);
     }
 
     #[test]
