@@ -10,6 +10,9 @@ pub enum LibraryError {
     Scan(#[from] ScanError),
     #[error(transparent)]
     Db(#[from] DbError),
+    /// One library folder inside another would make both claim the same files.
+    #[error("{path} overlaps library folder {existing}")]
+    Overlaps { path: String, existing: String },
 }
 
 /// Scans a library folder and records the result in the database.
@@ -35,9 +38,39 @@ pub fn sync_folder(db: &Db, folder: &Folder) -> Result<SyncReport, LibraryError>
 pub fn add_folder(db: &Db, path: &Path) -> Result<(Folder, SyncReport), LibraryError> {
     // Fail before saving a folder that does not exist.
     scan_folder(path)?;
+    if let Some(existing) = db
+        .folders()?
+        .into_iter()
+        .find(|f| overlaps(Path::new(&f.path), path))
+    {
+        return Err(LibraryError::Overlaps {
+            path: path.display().to_string(),
+            existing: existing.path,
+        });
+    }
     let folder = db.add_folder(&path.display().to_string())?;
     let report = sync_folder(db, &folder)?;
     Ok((db.folder(folder.id)?, report))
+}
+
+/// True when one folder is strictly inside the other. The same folder twice is fine:
+/// adding it again just rescans it.
+fn overlaps(a: &Path, b: &Path) -> bool {
+    let key = |p: &Path| -> Vec<String> {
+        p.components()
+            .filter(|c| !matches!(c, std::path::Component::CurDir))
+            .map(|c| {
+                let s = c.as_os_str().to_string_lossy();
+                if cfg!(windows) {
+                    s.to_lowercase()
+                } else {
+                    s.into_owned()
+                }
+            })
+            .collect()
+    };
+    let (a, b) = (key(a), key(b));
+    a != b && (a.starts_with(&b) || b.starts_with(&a))
 }
 
 /// Rescans every library folder. A folder that is gone (unplugged drive) does not stop the
@@ -79,6 +112,36 @@ mod tests {
         let (total, errors) = sync_all(&db).unwrap();
         assert!(errors.is_empty());
         assert_eq!(total.added, 1);
+    }
+
+    #[test]
+    fn rejects_nested_folders() {
+        let dir = tempfile::tempdir().unwrap();
+        let inner = dir.path().join("Sci-Fi");
+        fs::create_dir(&inner).unwrap();
+        fs::write(inner.join("Alien (1979).mp4"), b"1").unwrap();
+        let db = Db::open_in_memory().unwrap();
+
+        add_folder(&db, &inner).unwrap();
+        assert!(matches!(
+            add_folder(&db, dir.path()),
+            Err(LibraryError::Overlaps { .. })
+        ));
+        // Re-adding the same folder is a rescan, not an overlap.
+        add_folder(&db, &inner).unwrap();
+        assert_eq!(db.folders().unwrap().len(), 1);
+
+        let db = Db::open_in_memory().unwrap();
+        add_folder(&db, dir.path()).unwrap();
+        assert!(matches!(
+            add_folder(&db, &inner),
+            Err(LibraryError::Overlaps { .. })
+        ));
+        // A sibling whose name merely starts the same is not nested.
+        let sibling = dir.path().with_extension("more");
+        fs::create_dir_all(&sibling).unwrap();
+        add_folder(&db, &sibling).unwrap();
+        fs::remove_dir_all(&sibling).unwrap();
     }
 
     #[test]
