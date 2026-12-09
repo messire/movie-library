@@ -54,3 +54,50 @@ export const updateMovie = (id: number, details: MovieDetails) =>
 export const openMovie = (id: number) => invoke<void>("open_movie", { id });
 
 export const revealMovie = (id: number) => invoke<void>("reveal_movie", { id });
+
+export type DownloadStatus = "queued" | "running" | "paused" | "completed" | "failed";
+
+export interface Download {
+  id: number;
+  kind: "http" | "torrent";
+  source: string;
+  dir: string;
+  name: string | null;
+  path: string | null;
+  status: DownloadStatus;
+  total: number | null;
+  downloaded: number;
+  error: string | null;
+  addedAt: number;
+  finishedAt: number | null;
+  speed: number;
+  connections: number;
+}
+
+export interface DownloadSettings {
+  downloadDir: string;
+  maxActive: number;
+  speedLimit: number;
+  connections: number;
+}
+
+export const listDownloads = () => invoke<Download[]>("list_downloads");
+
+export const addDownload = (source: string, dir?: string) =>
+  invoke<Download>("add_download", { source, dir: dir || null });
+
+export const pauseDownload = (id: number) => invoke<void>("pause_download", { id });
+
+export const resumeDownload = (id: number) => invoke<void>("resume_download", { id });
+
+export const removeDownload = (id: number, deleteFiles: boolean) =>
+  invoke<void>("remove_download", { id, deleteFiles });
+
+export const downloadSettings = () => invoke<DownloadSettings>("download_settings");
+
+export const setDownloadSettings = (settings: DownloadSettings) =>
+  invoke<DownloadSettings>("set_download_settings", { settings });
+
+export const openDownload = (id: number) => invoke<void>("open_download", { id });
+
+export const revealDownload = (id: number) => invoke<void>("reveal_download", { id });

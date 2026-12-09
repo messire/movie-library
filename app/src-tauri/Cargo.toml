@@ -16,7 +16,9 @@ tauri-build = { version = "2.8", features = [] }
 
 [dependencies]
 ml-db = { path = "../../crates/ml-db" }
+ml-download = { path = "../../crates/ml-download" }
 ml-library = { path = "../../crates/ml-library" }
+ml-manager = { path = "../../crates/ml-manager" }
 tauri = { version = "2.13", features = [] }
 tauri-plugin-dialog = "2.9"
 tauri-plugin-opener = "2.7"

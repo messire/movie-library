@@ -25,6 +25,26 @@ const MIGRATIONS: &[&str] = &[
         added_at   INTEGER NOT NULL
     );
     CREATE INDEX movies_folder ON movies(folder_id);",
+    // 2: downloads and settings
+    "CREATE TABLE downloads (
+        id          INTEGER PRIMARY KEY,
+        kind        TEXT NOT NULL,
+        source      TEXT NOT NULL,
+        dir         TEXT NOT NULL,
+        name        TEXT,
+        path        TEXT,
+        status      TEXT NOT NULL,
+        total       INTEGER,
+        downloaded  INTEGER NOT NULL DEFAULT 0,
+        error       TEXT,
+        resume      TEXT,
+        added_at    INTEGER NOT NULL,
+        finished_at INTEGER
+    );
+    CREATE TABLE settings (
+        key   TEXT PRIMARY KEY,
+        value TEXT NOT NULL
+    );",
 ];
 
 pub(crate) fn run(conn: &mut Connection) -> rusqlite::Result<()> {

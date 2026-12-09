@@ -19,7 +19,7 @@ function plural(n: number, one: string, few: string, many: string) {
   return many;
 }
 
-export function LibraryView() {
+export function LibraryView({ active }: { active: boolean }) {
   const [folders, setFolders] = useState<Folder[]>([]);
   const [movies, setMovies] = useState<Movie[]>([]);
   const [search, setSearch] = useState("");
@@ -38,11 +38,13 @@ export function LibraryView() {
     }
   }, []);
 
-  // Search as you type, with a short pause so every key press is not a query.
+  // Search as you type, with a short pause so every key press is not a query. Also reload when
+  // the section is shown again: downloads may have added movies meanwhile.
   useEffect(() => {
+    if (!active) return;
     const t = setTimeout(() => void reload(search), 200);
     return () => clearTimeout(t);
-  }, [search, reload]);
+  }, [search, reload, active]);
 
   async function run(task: () => Promise<string | null>) {
     setBusy(true);

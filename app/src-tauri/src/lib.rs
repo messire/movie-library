@@ -5,11 +5,13 @@ mod commands;
 use std::sync::Arc;
 
 use ml_db::Db;
+use ml_download::{Engine, EngineConfig};
 use tauri::Manager;
 
 /// State shared by all commands.
 pub struct AppState {
     pub db: Arc<Db>,
+    pub downloads: ml_manager::Manager,
 }
 
 /// Runs blocking work (disk, database) off the async runtime and turns errors into strings
@@ -37,8 +39,17 @@ pub fn run() {
         .setup(|app| {
             let dir = app.path().app_data_dir()?;
             std::fs::create_dir_all(&dir)?;
-            let db = Db::open(&dir.join("library.db"))?;
-            app.manage(AppState { db: Arc::new(db) });
+            let db = Arc::new(Db::open(&dir.join("library.db"))?);
+
+            let rt = tauri::async_runtime::handle().inner().clone();
+            let engine = Engine::new(EngineConfig::default(), rt.clone())?;
+            let download_dir = app
+                .path()
+                .download_dir()
+                .unwrap_or_else(|_| dir.join("Downloads"));
+            let downloads = ml_manager::Manager::new(db.clone(), engine, rt, &download_dir)?;
+
+            app.manage(AppState { db, downloads });
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
@@ -50,6 +61,15 @@ pub fn run() {
             commands::library::update_movie,
             commands::library::open_movie,
             commands::library::reveal_movie,
+            commands::downloads::list_downloads,
+            commands::downloads::add_download,
+            commands::downloads::pause_download,
+            commands::downloads::resume_download,
+            commands::downloads::remove_download,
+            commands::downloads::download_settings,
+            commands::downloads::set_download_settings,
+            commands::downloads::open_download,
+            commands::downloads::reveal_download,
         ])
         .run(tauri::generate_context!())
         .expect("error while running the application");

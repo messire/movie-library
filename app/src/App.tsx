@@ -29,10 +29,10 @@ export function App() {
         ))}
       </nav>
       <main className="content" hidden={section !== "library"}>
-        <LibraryView />
+        <LibraryView active={section === "library"} />
       </main>
       <main className="content" hidden={section !== "downloads"}>
-        <DownloadsView />
+        <DownloadsView active={section === "downloads"} />
       </main>
     </div>
   );

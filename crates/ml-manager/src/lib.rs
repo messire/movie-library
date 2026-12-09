@@ -1,4 +1,8 @@
-//! Download manager: queue, persisted state, progress events, and adding finished files to the
-//! library.
-//!
-//! Filled in at stages 3 to 5.
+//! Download manager: a queue with a limit on parallel downloads, state saved to the database
+//! (so downloads survive a restart of the app), live speed, and a hook for finished files.
+
+mod manager;
+mod settings;
+
+pub use manager::{DownloadView, Manager, ManagerError, OnComplete};
+pub use settings::DownloadSettings;
