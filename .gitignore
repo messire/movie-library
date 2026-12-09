@@ -1,5 +1,17 @@
-bin/
-obj/
-/packages/
-riderModule.iml
-/_ReSharper.Caches/
+# Rust
+/target/
+**/*.rs.bk
+
+# Node / UI
+node_modules/
+/app/dist/
+
+# Tauri
+/app/src-tauri/gen/schemas/
+
+# IDE
+.idea/
+.vs/
+.vscode/*
+!.vscode/extensions.json
+*.iml
