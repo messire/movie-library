@@ -46,8 +46,15 @@ impl RateLimiter {
             s.0 -= n as f64;
             if s.0 < 0.0 { -s.0 / rate } else { 0.0 }
         };
-        if wait > 0.0 {
-            tokio::time::sleep(Duration::from_secs_f64(wait.min(5.0))).await;
+        // Sleep off the whole debt, in short steps so a raised or removed limit
+        // takes effect quickly.
+        let deadline = Instant::now() + Duration::from_secs_f64(wait);
+        loop {
+            let now = Instant::now();
+            if now >= deadline || self.limit() == 0 {
+                return;
+            }
+            tokio::time::sleep((deadline - now).min(Duration::from_millis(500))).await;
         }
     }
 }

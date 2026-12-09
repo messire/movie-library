@@ -28,6 +28,9 @@ export function LibraryView({ active }: { active: boolean }) {
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  // The latest search text, for reloads that finish after the user typed more.
+  const searchRef = useRef(search);
+  searchRef.current = search;
 
   const reload = useCallback(async (query: string) => {
     try {
@@ -40,8 +43,6 @@ export function LibraryView({ active }: { active: boolean }) {
   }, []);
 
   // Finished downloads add movies: refresh with the current search.
-  const searchRef = useRef(search);
-  searchRef.current = search;
   useEffect(() => {
     const off = listen("library-changed", () => void reload(searchRef.current));
     return () => {
@@ -67,7 +68,7 @@ export function LibraryView({ active }: { active: boolean }) {
       setError(String(e));
     } finally {
       setBusy(false);
-      await reload(search);
+      await reload(searchRef.current);
     }
   }
 
