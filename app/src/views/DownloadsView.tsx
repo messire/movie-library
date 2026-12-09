@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { ask } from "@tauri-apps/plugin-dialog";
+import { ask, open } from "@tauri-apps/plugin-dialog";
 import {
   addDownload,
   listDownloads,
@@ -68,6 +68,16 @@ export function DownloadsView({ active }: { active: boolean }) {
       setLink("");
     });
 
+  const addTorrentFile = () =>
+    act(async () => {
+      const picked = await open({
+        multiple: true,
+        filters: [{ name: "Торрент", extensions: ["torrent"] }],
+      });
+      const files = typeof picked === "string" ? [picked] : (picked ?? []);
+      for (const f of files) await addDownload(f);
+    });
+
   const remove = (d: Download) =>
     act(async () => {
       let deleteFiles = false;
@@ -101,12 +111,15 @@ export function DownloadsView({ active }: { active: boolean }) {
         >
           <input
             className="search"
-            placeholder="Ссылка на файл (можно несколько через пробел)"
+            placeholder="Ссылка на файл или magnet (можно несколько через пробел)"
             value={link}
             onChange={(e) => setLink(e.target.value)}
           />
           <button className="primary" type="submit" disabled={!link.trim()}>
             Скачать
+          </button>
+          <button type="button" onClick={addTorrentFile}>
+            Открыть .torrent
           </button>
         </form>
 
@@ -148,13 +161,15 @@ function DownloadRow({ d, onPause, onResume, onRemove, onOpen, onReveal }: RowPr
   const percent = d.total ? Math.min(100, (d.downloaded / d.total) * 100) : null;
   const eta = d.status === "running" && d.total && d.speed > 0 ? (d.total - d.downloaded) / d.speed : null;
 
-  const parts: string[] = [STATUS[d.status]];
+  const parts: string[] = [d.kind === "torrent" && d.status === "completed" ? "Готово, раздаётся" : STATUS[d.status]];
   if (d.total) parts.push(`${formatBytes(d.downloaded)} из ${formatBytes(d.total)}`);
   else if (d.downloaded > 0) parts.push(formatBytes(d.downloaded));
+  if (d.status === "running" && d.kind === "torrent" && !d.total) parts.push("ищу пиров и метаданные");
   if (d.status === "running") {
     parts.push(`${formatBytes(d.speed)}/с`);
     if (eta !== null) parts.push(`осталось ${formatDuration(eta)}`);
-    if (d.connections > 1) parts.push(`${d.connections} соединений`);
+    if (d.kind === "torrent") parts.push(`пиров: ${d.connections}`);
+    else if (d.connections > 1) parts.push(`соединений: ${d.connections}`);
   }
 
   return (

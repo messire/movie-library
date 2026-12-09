@@ -13,7 +13,7 @@ crates/
   ml-library/       library: video file model, folder scanner, metadata
   ml-db/            SQLite storage and migrations
   ml-download/      HTTP download engine: multi-connection with work stealing, resumable
-  ml-torrent/       torrent client (magnet links, .torrent files)
+  ml-torrent/       torrent client (magnet links, .torrent files) on top of librqbit
   ml-manager/       download queue, persisted state, finished files -> library
 app/                React UI
   src-tauri/        Tauri shell: commands, events, window
@@ -51,3 +51,9 @@ npm run typecheck --prefix app
 cd app
 npm run tauri build    # installers in target/release/bundle/
 ```
+
+Note: the torrent library needs IPv6 sockets from the OS (present on Windows, macOS and normal
+Linux). Where they are missing, the app still runs and torrent downloads report that the client
+did not start; the torrent tests skip themselves there.
+
+Third-party components: [THIRD_PARTY.md](THIRD_PARTY.md).
