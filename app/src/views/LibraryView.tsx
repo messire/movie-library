@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { ask, open } from "@tauri-apps/plugin-dialog";
 import {
   addLibraryFolder,
@@ -27,6 +27,9 @@ export function LibraryView() {
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  // The latest search text, for reloads that finish after the user typed more.
+  const searchRef = useRef(search);
+  searchRef.current = search;
 
   const reload = useCallback(async (query: string) => {
     try {
@@ -54,7 +57,7 @@ export function LibraryView() {
       setError(String(e));
     } finally {
       setBusy(false);
-      await reload(search);
+      await reload(searchRef.current);
     }
   }
 
