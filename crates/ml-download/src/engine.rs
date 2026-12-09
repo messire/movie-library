@@ -268,6 +268,28 @@ impl Job {
         }
     }
 
+    /// Picks a free name in the target folder and creates its `.part` file exclusively,
+    /// so two downloads of the same name never share one file.
+    async fn reserve(
+        &self,
+        name: &str,
+    ) -> Result<(PathBuf, PathBuf, tokio::fs::File), DownloadError> {
+        loop {
+            let path = unique_path(&self.req.dir, name, &self.engine.config.part_suffix);
+            let part = self.part_path(&path);
+            match tokio::fs::OpenOptions::new()
+                .write(true)
+                .create_new(true)
+                .open(&part)
+                .await
+            {
+                Ok(file) => return Ok((path, part, file)),
+                Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => {}
+                Err(e) => return Err(e.into()),
+            }
+        }
+    }
+
     fn part_path(&self, path: &Path) -> PathBuf {
         let mut s = path.as_os_str().to_owned();
         s.push(&self.engine.config.part_suffix);
@@ -323,12 +345,7 @@ impl Job {
             .or_else(|| file_name_from_url(&final_url))
             .unwrap_or_else(|| "download".into());
         tokio::fs::create_dir_all(&self.req.dir).await?;
-        let path = unique_path(
-            &self.req.dir,
-            &sanitize_file_name(&name),
-            &self.engine.config.part_suffix,
-        );
-        let part = self.part_path(&path);
+        let (path, part, file) = self.reserve(&sanitize_file_name(&name)).await?;
 
         {
             let mut meta = self.shared.meta();
@@ -343,10 +360,9 @@ impl Job {
         }
 
         let Some(total) = range_total else {
-            return self.single_stream(resp, &part, &path).await;
+            return self.single_stream(resp, file, &part, &path).await;
         };
 
-        let file = tokio::fs::File::create(&part).await?;
         file.set_len(total).await?;
         drop(file);
         let table = Arc::new(Table::new(
@@ -366,6 +382,17 @@ impl Job {
         let part = self.part_path(&state.path);
         let on_disk = tokio::fs::metadata(&part).await.map(|m| m.len()).ok();
         if on_disk != Some(state.total) {
+            return Err(DownloadError::Changed);
+        }
+        // Without a validator there is no way to know the remote file is the same one:
+        // mixing old and new bytes would corrupt it, so start over.
+        let known = Meta {
+            etag: state.etag.clone(),
+            last_modified: state.last_modified.clone(),
+            ..Meta::default()
+        };
+        if validator(&known).is_none() {
+            let _ = tokio::fs::remove_file(&part).await;
             return Err(DownloadError::Changed);
         }
         {
@@ -391,8 +418,7 @@ impl Job {
             .client
             .get(&state.final_url)
             .header(RANGE, format!("bytes={from}-"));
-        let v = validator(&self.shared.meta());
-        if let Some(v) = v {
+        if let Some(v) = validator(&self.shared.meta()) {
             req = req.header(IF_RANGE, v);
         }
         let resp = self.send(req).await?;
@@ -493,11 +519,11 @@ impl Job {
     async fn single_stream(
         &self,
         resp: Response,
+        mut file: tokio::fs::File,
         part: &Path,
         path: &Path,
     ) -> Result<Completed, DownloadError> {
         let expected = resp.content_length();
-        let mut file = tokio::fs::File::create(part).await?;
         let mut stream = resp.bytes_stream();
         self.shared.connections.store(1, Ordering::Relaxed);
         let result: Result<(), DownloadError> = async {

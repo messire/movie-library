@@ -151,10 +151,12 @@ async fn serve(
         }
     };
     head.push_str(&format!(
-        "Content-Length: {}\r\nETag: {}\r\nConnection: close\r\n",
-        slice.len(),
-        opts.etag
+        "Content-Length: {}\r\nConnection: close\r\n",
+        slice.len()
     ));
+    if !opts.etag.is_empty() {
+        head.push_str(&format!("ETag: {}\r\n", opts.etag));
+    }
     if opts.ranges {
         head.push_str("Accept-Ranges: bytes\r\n");
     }
@@ -297,6 +299,57 @@ async fn starts_over_when_the_file_changed() {
     server.set(v2.clone(), "\"v2\"");
     let done = engine.start(req, Some(state)).wait().await.unwrap();
     assert_eq!(std::fs::read(&done.path).unwrap(), v2);
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn starts_over_when_the_server_gives_no_validator() {
+    let v1 = data(2 * 1024 * 1024, 1);
+    let opts = Options {
+        delay: Duration::from_millis(20),
+        etag: "",
+        ..Options::default()
+    };
+    let server = Server::start(v1, opts).await;
+    let dir = tempfile::tempdir().unwrap();
+    let engine = engine();
+    let req = DownloadRequest::new(&server.url, dir.path());
+
+    let h = engine.start(req.clone(), None);
+    tokio::time::sleep(Duration::from_millis(300)).await;
+    h.pause();
+    let _ = h.wait().await;
+    let state = h.resume_state().unwrap();
+    assert!(state.downloaded() > 0);
+
+    // Same size, different bytes, and nothing to tell them apart.
+    let v2 = data(2 * 1024 * 1024, 2);
+    server.set(v2.clone(), "");
+    let done = engine.start(req, Some(state)).wait().await.unwrap();
+    assert_eq!(std::fs::read(&done.path).unwrap(), v2);
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn simultaneous_downloads_of_one_name_get_separate_files() {
+    let body = data(1024 * 1024, 1);
+    let opts = Options {
+        delay: Duration::from_millis(5),
+        ..Options::default()
+    };
+    let server = Server::start(body.clone(), opts).await;
+    let dir = tempfile::tempdir().unwrap();
+    let engine = engine();
+    let handles: Vec<_> = (0..4)
+        .map(|_| engine.start(DownloadRequest::new(&server.url, dir.path()), None))
+        .collect();
+    let mut paths = Vec::new();
+    for h in handles {
+        let done = h.wait().await.unwrap();
+        assert_eq!(std::fs::read(&done.path).unwrap(), body);
+        paths.push(done.path);
+    }
+    paths.sort();
+    paths.dedup();
+    assert_eq!(paths.len(), 4, "{paths:?}");
 }
 
 #[tokio::test(flavor = "multi_thread")]
