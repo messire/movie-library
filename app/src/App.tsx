@@ -12,6 +12,8 @@ const SECTIONS: { id: Section; title: string }[] = [
 export function App() {
   const [section, setSection] = useState<Section>("library");
 
+  // Both views stay mounted, so switching sections keeps their state (search, selection,
+  // scroll position); only the active one is shown.
   return (
     <div className="layout">
       <nav className="sidebar">
@@ -26,8 +28,11 @@ export function App() {
           </button>
         ))}
       </nav>
-      <main className="content">
-        {section === "library" ? <LibraryView /> : <DownloadsView />}
+      <main className="content" hidden={section !== "library"}>
+        <LibraryView />
+      </main>
+      <main className="content" hidden={section !== "downloads"}>
+        <DownloadsView />
       </main>
     </div>
   );
