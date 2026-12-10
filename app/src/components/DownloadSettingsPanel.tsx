@@ -105,6 +105,14 @@ export function DownloadSettingsPanel({ onClose }: { onClose: () => void }) {
             aria-invalid={!limitValid}
           />
         </label>
+        <label className="check">
+          <input
+            type="checkbox"
+            checked={settings.addToLibrary}
+            onChange={(e) => set({ addToLibrary: e.target.checked })}
+          />
+          Добавлять скачанные видео в библиотеку
+        </label>
         {error && <p className="error">{error}</p>}
         {saved && <p className="muted">Сохранено.</p>}
         <button className="primary" type="submit" disabled={!limitValid}>
