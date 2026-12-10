@@ -240,9 +240,12 @@ export function LibraryProvider({ active, events, children }: { active: boolean;
   }, []);
 
   const savingRef = useRef(new Set<number>());
+  const draftsRef = useRef(drafts);
+  draftsRef.current = drafts;
   const saveDraft = useCallback(
     async (movie: Movie) => {
-      const draft = drafts[movie.id] ?? draftFromMovie(movie);
+      // The snapshot that is sent. Edits made while the request is in flight stay in the draft.
+      const draft = draftsRef.current[movie.id] ?? draftFromMovie(movie);
       const { details } = checkDraft(draft);
       // One write per click: a second submit while saving is ignored.
       if (!details || savingRef.current.has(movie.id)) return;
@@ -253,7 +256,13 @@ export function LibraryProvider({ active, events, children }: { active: boolean;
         const saved = await api.updateMovie(movie.id, details);
         setMovies((list) => list.map((x) => (x.id === saved.id ? saved : x)));
         setSelectedMovie((cur) => (cur?.id === saved.id ? saved : cur));
-        setDrafts(({ [movie.id]: _, ...rest }) => rest);
+        // Drop the draft only if nothing changed since the snapshot; later input stays unsaved.
+        setDrafts((d) => {
+          const cur = d[movie.id];
+          if (!cur || !sameDraft(cur, draft)) return d;
+          const { [movie.id]: _, ...rest } = d;
+          return rest;
+        });
       } catch (e) {
         setEditorErrors((m) => ({ ...m, [movie.id]: String(e) }));
       } finally {
@@ -261,7 +270,7 @@ export function LibraryProvider({ active, events, children }: { active: boolean;
         setSaving(({ [movie.id]: _, ...rest }) => rest);
       }
     },
-    [drafts],
+    [],
   );
 
   const dismissMessages = useCallback(() => {

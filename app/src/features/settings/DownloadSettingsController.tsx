@@ -76,25 +76,42 @@ export function DownloadSettingsProvider({ children }: { children: ReactNode }) 
     if (picked) update({ downloadDir: picked });
   }, [update]);
 
+  const limitRef = useRef(limit);
+  limitRef.current = limit;
+  const savingRef = useRef(false);
   const limitNumber = parseLimit(limit);
   const save = useCallback(async () => {
+    // Snapshot of what is sent; the form stays editable while the request is in flight.
     const d = draftRef.current;
-    if (!d || limitNumber === null || saving) return;
+    const sentLimit = limitRef.current;
+    const n = parseLimit(sentLimit);
+    // One write at a time: a repeated submit while saving is ignored.
+    if (!d || n === null || savingRef.current) return;
+    savingRef.current = true;
     setSaving(true);
     setError(null);
     setSaved(false);
     try {
-      const s = await api.setDownloadSettings({ ...d, speedLimit: Math.round(limitNumber * MB) });
+      const s = await api.setDownloadSettings({ ...d, speedLimit: Math.round(n * MB) });
       setStored(s);
-      setDraft(s);
-      setLimitText(limitText(s));
+      // Per field: take the server value only where the user has not changed it since the snapshot.
+      setDraft((cur) => {
+        if (!cur) return s;
+        const next = { ...cur };
+        for (const k of Object.keys(s) as (keyof DownloadSettings)[]) {
+          if (k === "speedLimit" || Object.is(cur[k], d[k])) (next as Record<string, unknown>)[k] = s[k];
+        }
+        return next;
+      });
+      setLimitText((cur) => (cur === sentLimit ? limitText(s) : cur));
       setSaved(true);
     } catch (e) {
       setError(String(e));
     } finally {
+      savingRef.current = false;
       setSaving(false);
     }
-  }, [limitNumber, saving]);
+  }, []);
 
   const discard = useCallback(() => {
     if (!stored) return;
@@ -118,7 +135,8 @@ export function DownloadSettingsProvider({ children }: { children: ReactNode }) 
       limitValid: limitNumber !== null,
       dirty,
       saving,
-      saved,
+      // "Saved" is only claimed while nothing newer is pending.
+      saved: saved && !dirty,
       error,
       ensureLoaded,
       update,
