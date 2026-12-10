@@ -119,6 +119,19 @@ async fn downloads_a_torrent_and_reports_completion() {
         .unwrap();
     let port = seeder.listen_port().unwrap();
     tracker_peer.store(port, std::sync::atomic::Ordering::SeqCst);
+    // The seeder checks its file before it serves anyone. A leecher that knocks earlier is
+    // turned away and retries only after a back-off longer than this test waits; that is what
+    // failed on slow first runs (a freshly built binary being scanned on Windows).
+    for _ in 0..300 {
+        if seeder.progress(&hash).is_ok_and(|p| p.finished) {
+            break;
+        }
+        tokio::time::sleep(Duration::from_millis(100)).await;
+    }
+    assert!(
+        seeder.progress(&hash).unwrap().finished,
+        "seeder did not get ready"
+    );
 
     // The leecher's session learns about the seeder before the manager adds the torrent.
     let out = dir.path().join("dl");
@@ -160,7 +173,6 @@ async fn downloads_a_torrent_and_reports_completion() {
     assert_eq!(r.path.as_deref(), Some(path.to_str().unwrap()));
     assert_eq!(std::fs::read(&path).unwrap(), content);
     assert_eq!(*done.lock().unwrap(), [Some(path.display().to_string())]);
-    let _ = hash;
 
     // Removing with files deletes the data and drops it from the session.
     m.remove(rec.id, true).unwrap();
