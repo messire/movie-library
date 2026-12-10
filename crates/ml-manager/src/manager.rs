@@ -139,6 +139,9 @@ impl Manager {
             .engine
             .global_limiter()
             .set_limit(settings.speed_limit);
+        if let Some(t) = &self.inner.torrents {
+            t.set_limits(settings.speed_limit, 0);
+        }
         *lock(&self.inner.settings) = settings.clone();
         self.schedule();
         Ok(settings)

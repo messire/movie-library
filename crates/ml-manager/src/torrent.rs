@@ -77,13 +77,25 @@ impl Manager {
         let db = self.inner.db.clone();
         let stopped = || stop.load(Ordering::SeqCst);
 
+        // A torrent the session already has (paused, or kept over a restart) is picked up by
+        // its hash, so the original .torrent file is not needed again.
+        let known = saved_hash(&record).filter(|h| client.contains(h));
         // Adding a magnet link waits for metadata from peers; keep an eye on pause/remove.
-        let add = client.add(TorrentAdd {
-            source: record.source.clone(),
-            output_dir: PathBuf::from(&record.dir),
-            paused: false,
-            peers: vec![],
-        });
+        let add = async {
+            match known {
+                Some(hash) => Ok(hash),
+                None => {
+                    client
+                        .add(TorrentAdd {
+                            source: record.source.clone(),
+                            output_dir: PathBuf::from(&record.dir),
+                            paused: false,
+                            peers: vec![],
+                        })
+                        .await
+                }
+            }
+        };
         tokio::pin!(add);
         let added = loop {
             tokio::select! {
@@ -104,6 +116,7 @@ impl Manager {
                     let _ = db.set_download_status(id, DownloadStatus::Paused, None);
                 }
                 self.leave(id);
+                self.schedule();
                 return;
             }
             Some(Err(e)) => {
@@ -113,6 +126,7 @@ impl Manager {
                     Some(&format!("не удалось добавить торрент: {e}")),
                 );
                 self.leave(id);
+                self.schedule();
                 return;
             }
             Some(Ok(hash)) => hash,
