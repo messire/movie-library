@@ -1,0 +1,83 @@
+:root {
+  color-scheme: light dark;
+  --bg: #f6f7f9;
+  --panel: #ffffff;
+  --sidebar: #eceef2;
+  --text: #1c1f24;
+  --muted: #6b7280;
+  --border: #dde1e7;
+  --accent: #2f6fde;
+  --accent-text: #ffffff;
+  --error: #c2362b;
+  font-family: "Segoe UI", system-ui, sans-serif;
+  font-size: 14px;
+  color: var(--text);
+  background: var(--bg);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #17191d;
+    --panel: #1f2227;
+    --sidebar: #121417;
+    --text: #e6e8eb;
+    --muted: #9aa1ab;
+    --border: #2e3239;
+    --accent: #5b8ff0;
+    --error: #f0776c;
+  }
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; }
+
+.layout { display: flex; height: 100vh; }
+
+.sidebar {
+  width: 200px;
+  flex-shrink: 0;
+  padding: 16px 8px;
+  background: var(--sidebar);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.brand { font-weight: 600; padding: 4px 12px 16px; }
+.nav-item {
+  text-align: left;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.nav-item:hover { background: var(--border); }
+.nav-item.active { background: var(--accent); color: var(--accent-text); }
+
+.content { flex: 1; overflow: auto; }
+.view { padding: 20px 24px; }
+.view-header { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.view-header h1 { font-size: 20px; margin: 0; }
+
+button.primary {
+  padding: 7px 14px;
+  border: 0;
+  border-radius: 6px;
+  background: var(--accent);
+  color: var(--accent-text);
+  font: inherit;
+  cursor: pointer;
+}
+button.primary:disabled { opacity: 0.6; cursor: default; }
+
+.muted { color: var(--muted); }
+.error { color: var(--error); }
+.empty { margin-top: 48px; text-align: center; color: var(--muted); }
+
+.table { width: 100%; margin-top: 12px; border-collapse: collapse; background: var(--panel); }
+.table th, .table td { padding: 7px 10px; border-bottom: 1px solid var(--border); text-align: left; }
+.table th { font-weight: 600; color: var(--muted); }
+.table .num { text-align: right; white-space: nowrap; }
