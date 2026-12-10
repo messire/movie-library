@@ -193,6 +193,10 @@ impl Manager {
                 self.schedule();
                 return;
             }
+            // Resuming while the torrent still checked its files did not take; ask again.
+            if p.state == TorrentState::Paused {
+                let _ = client.resume(&hash).await;
+            }
             if p.state == TorrentState::Error {
                 save();
                 let message = p.error.clone().unwrap_or_else(|| "ошибка торрента".into());

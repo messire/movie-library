@@ -233,15 +233,23 @@ impl TorrentClient {
 
     pub async fn pause(&self, info_hash: &str) -> Result<()> {
         let h = self.handle(info_hash)?;
-        if !h.is_paused() {
+        if matches!(
+            h.stats().state,
+            TorrentStatsState::Live | TorrentStatsState::Initializing { .. }
+        ) {
             self.session.pause(&h).await?;
         }
         Ok(())
     }
 
+    /// Starts a paused torrent. A torrent still checking its files is left alone: the session
+    /// would accept the call but ignore it and stay paused once the check ends, so callers ask
+    /// again while [`progress`](Self::progress) reports [`TorrentState::Paused`].
     pub async fn resume(&self, info_hash: &str) -> Result<()> {
         let h = self.handle(info_hash)?;
-        if h.is_paused() {
+        // Go by the actual state: the session's own "paused" flag is cleared by an ignored
+        // call, which would hide a torrent that never started.
+        if matches!(h.stats().state, TorrentStatsState::Paused) {
             self.session.unpause(&h).await?;
         }
         Ok(())

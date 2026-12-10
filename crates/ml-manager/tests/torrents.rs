@@ -380,3 +380,85 @@ async fn a_torrent_already_in_the_session_goes_to_the_chosen_folder() {
     seeder.stop().await;
     leecher.stop().await;
 }
+
+/// Starting a download whose torrent the session is still checking (a paused torrent with a
+/// large file on disk) must not leave it paused for good. The session takes a resume during
+/// the check without error but ignores it; the download then sat at "Running" with 0 bytes.
+#[tokio::test(flavor = "multi_thread")]
+async fn a_torrent_resumed_during_its_file_check_still_starts() {
+    use ml_torrent::TorrentState;
+    use sha1::{Digest, Sha1};
+    if std::net::UdpSocket::bind("[::]:0").is_err() {
+        eprintln!("skipped: this system has no IPv6 sockets");
+        return;
+    }
+    // 256 MiB of ones, described piece by piece; the file on disk is sparse zeros, so the
+    // check reads and hashes all of it and finds nothing.
+    const LEN: u64 = 256 * 1024 * 1024;
+    const PIECE_LEN: u64 = 1024 * 1024;
+    let name = "Stalker (1979).mkv";
+    let hash = Sha1::digest(vec![1u8; PIECE_LEN as usize]);
+    let mut t = format!(
+        "d4:infod6:lengthi{LEN}e4:name{}:{name}12:piece lengthi{PIECE_LEN}e6:pieces{}:",
+        name.len(),
+        (LEN / PIECE_LEN) * 20
+    )
+    .into_bytes();
+    for _ in 0..LEN / PIECE_LEN {
+        t.extend_from_slice(&hash);
+    }
+    t.extend_from_slice(b"ee");
+    let dir = tempfile::tempdir().unwrap();
+    let torrent = dir.path().join("t.torrent");
+    std::fs::write(&torrent, t).unwrap();
+    let out = dir.path().join("dl");
+    std::fs::create_dir_all(&out).unwrap();
+    std::fs::File::create(out.join(name))
+        .unwrap()
+        .set_len(LEN)
+        .unwrap();
+
+    let c = client(&dir.path().join("state"), &out).await;
+    let hash = c
+        .add(TorrentAdd {
+            source: torrent.display().to_string(),
+            output_dir: out.clone(),
+            paused: true,
+            peers: vec![],
+        })
+        .await
+        .unwrap();
+    let checking = c.progress(&hash).unwrap().state == TorrentState::Initializing;
+
+    let db = Arc::new(Db::open_in_memory().unwrap());
+    let engine = Engine::new(EngineConfig::default(), tokio::runtime::Handle::current()).unwrap();
+    let m = Manager::new(
+        db.clone(),
+        engine,
+        Some(c.clone()),
+        tokio::runtime::Handle::current(),
+        &out,
+    )
+    .unwrap();
+    let rec = m.add(&torrent.display().to_string(), None).unwrap();
+    let mut state = TorrentState::Initializing;
+    for _ in 0..1200 {
+        state = c.progress(&hash).unwrap().state;
+        if state == TorrentState::Live {
+            break;
+        }
+        tokio::time::sleep(Duration::from_millis(100)).await;
+    }
+    assert_eq!(
+        state,
+        TorrentState::Live,
+        "checking when started: {checking}"
+    );
+    assert_eq!(db.download(rec.id).unwrap().status, DownloadStatus::Running);
+    if !checking {
+        eprintln!("note: the file check ended before the download started; race not exercised");
+    }
+    m.pause(rec.id).unwrap();
+    wait_for(&db, rec.id, DownloadStatus::Paused).await;
+    c.stop().await;
+}
