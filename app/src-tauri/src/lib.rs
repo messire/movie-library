@@ -1,39 +1,28 @@
-//! Tauri shell: commands the UI calls and the app setup.
+//! Tauri shell: app setup, shared state and the commands the UI calls.
 
-use std::path::PathBuf;
+mod commands;
 
-use serde::Serialize;
+use std::sync::Arc;
 
-/// A row of the library table.
-#[derive(Debug, Serialize)]
-#[serde(rename_all = "camelCase")]
-struct VideoItem {
-    path: String,
-    file_name: String,
-    extension: String,
-    size: u64,
-    size_text: String,
+use ml_db::Db;
+use tauri::Manager;
+
+/// State shared by all commands.
+pub struct AppState {
+    pub db: Arc<Db>,
 }
 
-impl From<ml_library::VideoFile> for VideoItem {
-    fn from(f: ml_library::VideoFile) -> Self {
-        Self {
-            path: f.path.display().to_string(),
-            size_text: ml_library::format_size(f.size),
-            file_name: f.file_name,
-            extension: f.extension,
-            size: f.size,
-        }
-    }
-}
-
-/// Scans a folder (with subfolders) for video files.
-#[tauri::command]
-async fn scan_folder(path: String) -> Result<Vec<VideoItem>, String> {
-    tokio::task::spawn_blocking(move || ml_library::scan_folder(&PathBuf::from(path)))
+/// Runs blocking work (disk, database) off the async runtime and turns errors into strings
+/// for the UI.
+pub(crate) async fn blocking<T, E, F>(f: F) -> Result<T, String>
+where
+    T: Send + 'static,
+    E: std::fmt::Display + Send + 'static,
+    F: FnOnce() -> Result<T, E> + Send + 'static,
+{
+    tauri::async_runtime::spawn_blocking(f)
         .await
         .map_err(|e| e.to_string())?
-        .map(|files| files.into_iter().map(VideoItem::from).collect())
         .map_err(|e| e.to_string())
 }
 
@@ -44,7 +33,24 @@ async fn scan_folder(path: String) -> Result<Vec<VideoItem>, String> {
 pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
-        .invoke_handler(tauri::generate_handler![scan_folder])
+        .plugin(tauri_plugin_opener::init())
+        .setup(|app| {
+            let dir = app.path().app_data_dir()?;
+            std::fs::create_dir_all(&dir)?;
+            let db = Db::open(&dir.join("library.db"))?;
+            app.manage(AppState { db: Arc::new(db) });
+            Ok(())
+        })
+        .invoke_handler(tauri::generate_handler![
+            commands::library::library_folders,
+            commands::library::add_library_folder,
+            commands::library::remove_library_folder,
+            commands::library::rescan_library,
+            commands::library::list_movies,
+            commands::library::update_movie,
+            commands::library::open_movie,
+            commands::library::reveal_movie,
+        ])
         .run(tauri::generate_context!())
         .expect("error while running the application");
 }
