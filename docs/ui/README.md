@@ -71,6 +71,23 @@ Only `features/` and `platform/` import `@tauri-apps/*` or call `api.ts`.
 | Download settings | `update`, `setLimit`, `chooseDir`, `save` | `download_settings`, `set_download_settings` |
 | Auto-import refresh | listener on `library-changed` | event from backend |
 
+## Saving while the user keeps typing
+
+Forms stay editable during a save. The editor (`LibraryProvider.saveDraft`) and the download
+settings (`DownloadSettingsProvider.save`) keep three things apart:
+
+- the **snapshot** that was sent;
+- the **confirmed** state the backend returned (movie in the list, `stored` settings);
+- the **current draft** the user sees.
+
+When the response arrives, the confirmed state is updated, but the draft is only replaced where it
+still equals the snapshot: a movie draft is dropped only if unchanged since the click; settings are
+merged per field, and the speed-limit text is kept if it was retyped (even if invalid). So `dirty`
+stays true for later input, and "Сохранено." is shown only while nothing newer is pending. On an
+error the draft and the retry stay. A repeated submit during a request is ignored (one write at a
+time), and a late response only touches the movie it was for. Tests: `src/test/drafts.test.tsx`
+(the mock backend's `hold(cmd)` keeps a command in flight until `release()` / `fail()`).
+
 ## Fallbacks
 
 | Problem | Result |

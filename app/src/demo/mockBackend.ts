@@ -24,6 +24,17 @@ export interface MockBackend {
   tick: (seconds: number) => void;
   count: (cmd: string) => number;
   emitLibraryChanged: (added: number) => Promise<void>;
+  /**
+   * Test control for in-flight requests: the following calls of `cmd` wait until `release()`
+   * (then run normally) or `fail(message)` (then reject). `pending` counts the waiting calls.
+   */
+  hold: (cmd: string) => Gate;
+}
+
+export interface Gate {
+  release: () => void;
+  fail: (message: string) => void;
+  readonly pending: number;
 }
 
 const GB = 1024 ** 3;
@@ -153,15 +164,43 @@ export function installMockBackend(fixture: Fixture = typeof window !== "undefin
     },
     count: (cmd) => b.calls.filter((c) => c.cmd === cmd).length,
     emitLibraryChanged: (added) => emit("library-changed", { added, updated: 0, missing: 0 }),
+    hold(cmd) {
+      let open: (error: string | null) => void = () => {};
+      const opened = new Promise<string | null>((r) => (open = r));
+      let pending = 0;
+      const gate = {
+        wait: async () => {
+          pending++;
+          const error = await opened;
+          pending--;
+          if (error !== null) throw error;
+        },
+      };
+      held.set(cmd, gate);
+      const done = (error: string | null) => {
+        if (held.get(cmd) === gate) held.delete(cmd);
+        open(error);
+      };
+      return {
+        release: () => done(null),
+        fail: (message) => done(message),
+        get pending() {
+          return pending;
+        },
+      };
+    },
   };
+  const held = new Map<string, { wait: () => Promise<void> }>();
 
   let last = Date.now();
   const find = (id: unknown) => b.downloads.find((d) => d.id === id);
 
   mockIPC(
-    (cmd, payload) => {
+    async (cmd, payload) => {
       const args = (payload ?? {}) as Record<string, unknown>;
       b.calls.push({ cmd, args });
+      const gate = held.get(cmd);
+      if (gate) await gate.wait();
       switch (cmd) {
         case "library_folders":
           return b.folders.map((f) => ({ ...f }));
