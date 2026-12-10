@@ -10,7 +10,8 @@
     "tauri": "tauri",
     "demo": "vite --mode demo",
     "build:demo": "tsc --noEmit -p . && vite build --mode demo --outDir dist-demo",
-    "test": "vitest run"
+    "test": "vitest run",
+    "e2e": "node e2e/smoke.cjs"
   },
   "dependencies": {
     "@fontsource/alice": "^5.3.1",
@@ -47,6 +48,7 @@
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
     "jsdom": "^31.0.1",
+    "playwright": "^1.63.0",
     "typescript": "^5.9.3",
     "vite": "^8.4.2",
     "vitest": "^5.1.2"

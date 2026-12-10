@@ -1,0 +1,811 @@
+{
+  "level": "Chromium + mock backend",
+  "results": [
+    {
+      "name": "media-station × arctic @desktop/standard",
+      "ok": true,
+      "problems": [],
+      "minStatusContrast": null
+    },
+    {
+      "name": "media-station × midnight-cinema @desktop/standard",
+      "ok": true,
+      "problems": [],
+      "minStatusContrast": null
+    },
+    {
+      "name": "media-station × noir @desktop/standard",
+      "ok": true,
+      "problems": [],
+      "minStatusContrast": null
+    },
+    {
+      "name": "media-station × cyberpunk @desktop/standard",
+      "ok": true,
+      "problems": [],
+      "minStatusContrast": null
+    },
+    {
+      "name": "media-station × synthwave @desktop/standard",
+      "ok": true,
+      "problems": [],
+      "minStatusContrast": null
+    },
+    {
+      "name": "media-station × retro-vhs @desktop/standard",
+      "ok": true,
+      "problems": [],
+      "minStatusContrast": null
+    },
+    {
+      "name": "media-station × rpg @desktop/standard",
+      "ok": true,
+      "problems": [],
+      "minStatusContrast": null
+    },
+    {
+      "name": "media-station × ronin @desktop/standard",
+      "ok": true,
+      "problems": [],
+      "minStatusContrast": null
+    },
+    {
+      "name": "media-station × corsair @desktop/standard",
+      "ok": true,
+      "problems": [],
+      "minStatusContrast": null
+    },
+    {
+      "name": "media-station × solarpunk @desktop/standard",
+      "ok": true,
+      "problems": [],
+      "minStatusContrast": null
+    },
+    {
+      "name": "cinema × arctic @desktop/standard",
+      "ok": true,
+      "problems": [],
+      "minStatusContrast": 6.2
+    },
+    {
+      "name": "cinema × midnight-cinema @desktop/standard",
+      "ok": true,
+      "problems": [],
+      "minStatusContrast": 7.72
+    },
+    {
+      "name": "cinema × noir @desktop/standard",
+      "ok": true,
+      "problems": [],
+      "minStatusContrast": null
+    },
+    {
+      "name": "cinema × cyberpunk @desktop/standard",
+      "ok": true,
+      "problems": [],
+      "minStatusContrast": 7.41
+    },
+    {
+      "name": "cinema × synthwave @desktop/standard",
+      "ok": true,
+      "problems": [],
+      "minStatusContrast": 8.23
+    },
+    {
+      "name": "cinema × retro-vhs @desktop/standard",
+      "ok": true,
+      "problems": [],
+      "minStatusContrast": 7.66
+    },
+    {
+      "name": "cinema × rpg @desktop/standard",
+      "ok": true,
+      "problems": [],
+      "minStatusContrast": null
+    },
+    {
+      "name": "cinema × ronin @desktop/standard",
+      "ok": true,
+      "problems": [],
+      "minStatusContrast": 6.63
+    },
+    {
+      "name": "cinema × corsair @desktop/standard",
+      "ok": true,
+      "problems": [],
+      "minStatusContrast": null
+    },
+    {
+      "name": "cinema × solarpunk @desktop/standard",
+      "ok": true,
+      "problems": [],
+      "minStatusContrast": 6.88
+    },
+    {
+      "name": "archive × arctic @desktop/standard",
+      "ok": true,
+      "problems": [],
+      "minStatusContrast": null
+    },
+    {
+      "name": "archive × midnight-cinema @desktop/standard",
+      "ok": true,
+      "problems": [],
+      "minStatusContrast": null
+    },
+    {
+      "name": "archive × noir @desktop/standard",
+      "ok": true,
+      "problems": [],
+      "minStatusContrast": null
+    },
+    {
+      "name": "archive × cyberpunk @desktop/standard",
+      "ok": true,
+      "problems": [],
+      "minStatusContrast": null
+    },
+    {
+      "name": "archive × synthwave @desktop/standard",
+      "ok": true,
+      "problems": [],
+      "minStatusContrast": null
+    },
+    {
+      "name": "archive × retro-vhs @desktop/standard",
+      "ok": true,
+      "problems": [],
+      "minStatusContrast": null
+    },
+    {
+      "name": "archive × rpg @desktop/standard",
+      "ok": true,
+      "problems": [],
+      "minStatusContrast": null
+    },
+    {
+      "name": "archive × ronin @desktop/standard",
+      "ok": true,
+      "problems": [],
+      "minStatusContrast": null
+    },
+    {
+      "name": "archive × corsair @desktop/standard",
+      "ok": true,
+      "problems": [],
+      "minStatusContrast": null
+    },
+    {
+      "name": "archive × solarpunk @desktop/standard",
+      "ok": true,
+      "problems": [],
+      "minStatusContrast": null
+    },
+    {
+      "name": "showcase × arctic @desktop/standard",
+      "ok": true,
+      "problems": [],
+      "minStatusContrast": null
+    },
+    {
+      "name": "showcase × midnight-cinema @desktop/standard",
+      "ok": true,
+      "problems": [],
+      "minStatusContrast": null
+    },
+    {
+      "name": "showcase × noir @desktop/standard",
+      "ok": true,
+      "problems": [],
+      "minStatusContrast": null
+    },
+    {
+      "name": "showcase × cyberpunk @desktop/standard",
+      "ok": true,
+      "problems": [],
+      "minStatusContrast": null
+    },
+    {
+      "name": "showcase × synthwave @desktop/standard",
+      "ok": true,
+      "problems": [],
+      "minStatusContrast": null
+    },
+    {
+      "name": "showcase × retro-vhs @desktop/standard",
+      "ok": true,
+      "problems": [],
+      "minStatusContrast": null
+    },
+    {
+      "name": "showcase × rpg @desktop/standard",
+      "ok": true,
+      "problems": [],
+      "minStatusContrast": null
+    },
+    {
+      "name": "showcase × ronin @desktop/standard",
+      "ok": true,
+      "problems": [],
+      "minStatusContrast": null
+    },
+    {
+      "name": "showcase × corsair @desktop/standard",
+      "ok": true,
+      "problems": [],
+      "minStatusContrast": null
+    },
+    {
+      "name": "showcase × solarpunk @desktop/standard",
+      "ok": true,
+      "problems": [],
+      "minStatusContrast": null
+    },
+    {
+      "name": "media-station × arctic @min/compact",
+      "ok": true,
+      "problems": [],
+      "minStatusContrast": null
+    },
+    {
+      "name": "media-station × midnight-cinema @min/compact",
+      "ok": true,
+      "problems": [],
+      "minStatusContrast": null
+    },
+    {
+      "name": "media-station × noir @min/compact",
+      "ok": true,
+      "problems": [],
+      "minStatusContrast": null
+    },
+    {
+      "name": "media-station × cyberpunk @min/compact",
+      "ok": true,
+      "problems": [],
+      "minStatusContrast": null
+    },
+    {
+      "name": "media-station × synthwave @min/compact",
+      "ok": true,
+      "problems": [],
+      "minStatusContrast": null
+    },
+    {
+      "name": "media-station × retro-vhs @min/compact",
+      "ok": true,
+      "problems": [],
+      "minStatusContrast": null
+    },
+    {
+      "name": "media-station × rpg @min/compact",
+      "ok": true,
+      "problems": [],
+      "minStatusContrast": null
+    },
+    {
+      "name": "media-station × ronin @min/compact",
+      "ok": true,
+      "problems": [],
+      "minStatusContrast": null
+    },
+    {
+      "name": "media-station × corsair @min/compact",
+      "ok": true,
+      "problems": [],
+      "minStatusContrast": null
+    },
+    {
+      "name": "media-station × solarpunk @min/compact",
+      "ok": true,
+      "problems": [],
+      "minStatusContrast": null
+    },
+    {
+      "name": "cinema × arctic @min/compact",
+      "ok": true,
+      "problems": [],
+      "minStatusContrast": null
+    },
+    {
+      "name": "cinema × midnight-cinema @min/compact",
+      "ok": true,
+      "problems": [],
+      "minStatusContrast": null
+    },
+    {
+      "name": "cinema × noir @min/compact",
+      "ok": true,
+      "problems": [],
+      "minStatusContrast": null
+    },
+    {
+      "name": "cinema × cyberpunk @min/compact",
+      "ok": true,
+      "problems": [],
+      "minStatusContrast": null
+    },
+    {
+      "name": "cinema × synthwave @min/compact",
+      "ok": true,
+      "problems": [],
+      "minStatusContrast": null
+    },
+    {
+      "name": "cinema × retro-vhs @min/compact",
+      "ok": true,
+      "problems": [],
+      "minStatusContrast": null
+    },
+    {
+      "name": "cinema × rpg @min/compact",
+      "ok": true,
+      "problems": [],
+      "minStatusContrast": null
+    },
+    {
+      "name": "cinema × ronin @min/compact",
+      "ok": true,
+      "problems": [],
+      "minStatusContrast": null
+    },
+    {
+      "name": "cinema × corsair @min/compact",
+      "ok": true,
+      "problems": [],
+      "minStatusContrast": null
+    },
+    {
+      "name": "cinema × solarpunk @min/compact",
+      "ok": true,
+      "problems": [],
+      "minStatusContrast": null
+    },
+    {
+      "name": "archive × arctic @min/compact",
+      "ok": true,
+      "problems": [],
+      "minStatusContrast": null
+    },
+    {
+      "name": "archive × midnight-cinema @min/compact",
+      "ok": true,
+      "problems": [],
+      "minStatusContrast": null
+    },
+    {
+      "name": "archive × noir @min/compact",
+      "ok": true,
+      "problems": [],
+      "minStatusContrast": null
+    },
+    {
+      "name": "archive × cyberpunk @min/compact",
+      "ok": true,
+      "problems": [],
+      "minStatusContrast": null
+    },
+    {
+      "name": "archive × synthwave @min/compact",
+      "ok": true,
+      "problems": [],
+      "minStatusContrast": null
+    },
+    {
+      "name": "archive × retro-vhs @min/compact",
+      "ok": true,
+      "problems": [],
+      "minStatusContrast": null
+    },
+    {
+      "name": "archive × rpg @min/compact",
+      "ok": true,
+      "problems": [],
+      "minStatusContrast": null
+    },
+    {
+      "name": "archive × ronin @min/compact",
+      "ok": true,
+      "problems": [],
+      "minStatusContrast": null
+    },
+    {
+      "name": "archive × corsair @min/compact",
+      "ok": true,
+      "problems": [],
+      "minStatusContrast": null
+    },
+    {
+      "name": "archive × solarpunk @min/compact",
+      "ok": true,
+      "problems": [],
+      "minStatusContrast": null
+    },
+    {
+      "name": "showcase × arctic @min/compact",
+      "ok": true,
+      "problems": [],
+      "minStatusContrast": null
+    },
+    {
+      "name": "showcase × midnight-cinema @min/compact",
+      "ok": true,
+      "problems": [],
+      "minStatusContrast": null
+    },
+    {
+      "name": "showcase × noir @min/compact",
+      "ok": true,
+      "problems": [],
+      "minStatusContrast": null
+    },
+    {
+      "name": "showcase × cyberpunk @min/compact",
+      "ok": true,
+      "problems": [],
+      "minStatusContrast": null
+    },
+    {
+      "name": "showcase × synthwave @min/compact",
+      "ok": true,
+      "problems": [],
+      "minStatusContrast": null
+    },
+    {
+      "name": "showcase × retro-vhs @min/compact",
+      "ok": true,
+      "problems": [],
+      "minStatusContrast": null
+    },
+    {
+      "name": "showcase × rpg @min/compact",
+      "ok": true,
+      "problems": [],
+      "minStatusContrast": null
+    },
+    {
+      "name": "showcase × ronin @min/compact",
+      "ok": true,
+      "problems": [],
+      "minStatusContrast": null
+    },
+    {
+      "name": "showcase × corsair @min/compact",
+      "ok": true,
+      "problems": [],
+      "minStatusContrast": null
+    },
+    {
+      "name": "showcase × solarpunk @min/compact",
+      "ok": true,
+      "problems": [],
+      "minStatusContrast": null
+    },
+    {
+      "name": "media-station × arctic @wide/standard",
+      "ok": true,
+      "problems": [],
+      "minStatusContrast": null
+    },
+    {
+      "name": "media-station × midnight-cinema @wide/standard",
+      "ok": true,
+      "problems": [],
+      "minStatusContrast": null
+    },
+    {
+      "name": "media-station × noir @wide/standard",
+      "ok": true,
+      "problems": [],
+      "minStatusContrast": null
+    },
+    {
+      "name": "media-station × cyberpunk @wide/standard",
+      "ok": true,
+      "problems": [],
+      "minStatusContrast": null
+    },
+    {
+      "name": "media-station × synthwave @wide/standard",
+      "ok": true,
+      "problems": [],
+      "minStatusContrast": null
+    },
+    {
+      "name": "media-station × retro-vhs @wide/standard",
+      "ok": true,
+      "problems": [],
+      "minStatusContrast": null
+    },
+    {
+      "name": "media-station × rpg @wide/standard",
+      "ok": true,
+      "problems": [],
+      "minStatusContrast": null
+    },
+    {
+      "name": "media-station × ronin @wide/standard",
+      "ok": true,
+      "problems": [],
+      "minStatusContrast": null
+    },
+    {
+      "name": "media-station × corsair @wide/standard",
+      "ok": true,
+      "problems": [],
+      "minStatusContrast": null
+    },
+    {
+      "name": "media-station × solarpunk @wide/standard",
+      "ok": true,
+      "problems": [],
+      "minStatusContrast": null
+    },
+    {
+      "name": "cinema × arctic @wide/standard",
+      "ok": true,
+      "problems": [],
+      "minStatusContrast": 6.2
+    },
+    {
+      "name": "cinema × midnight-cinema @wide/standard",
+      "ok": true,
+      "problems": [],
+      "minStatusContrast": 7.72
+    },
+    {
+      "name": "cinema × noir @wide/standard",
+      "ok": true,
+      "problems": [],
+      "minStatusContrast": null
+    },
+    {
+      "name": "cinema × cyberpunk @wide/standard",
+      "ok": true,
+      "problems": [],
+      "minStatusContrast": 7.41
+    },
+    {
+      "name": "cinema × synthwave @wide/standard",
+      "ok": true,
+      "problems": [],
+      "minStatusContrast": 8.23
+    },
+    {
+      "name": "cinema × retro-vhs @wide/standard",
+      "ok": true,
+      "problems": [],
+      "minStatusContrast": 7.66
+    },
+    {
+      "name": "cinema × rpg @wide/standard",
+      "ok": true,
+      "problems": [],
+      "minStatusContrast": null
+    },
+    {
+      "name": "cinema × ronin @wide/standard",
+      "ok": true,
+      "problems": [],
+      "minStatusContrast": 6.63
+    },
+    {
+      "name": "cinema × corsair @wide/standard",
+      "ok": true,
+      "problems": [],
+      "minStatusContrast": null
+    },
+    {
+      "name": "cinema × solarpunk @wide/standard",
+      "ok": true,
+      "problems": [],
+      "minStatusContrast": 6.88
+    },
+    {
+      "name": "archive × arctic @wide/standard",
+      "ok": true,
+      "problems": [],
+      "minStatusContrast": null
+    },
+    {
+      "name": "archive × midnight-cinema @wide/standard",
+      "ok": true,
+      "problems": [],
+      "minStatusContrast": null
+    },
+    {
+      "name": "archive × noir @wide/standard",
+      "ok": true,
+      "problems": [],
+      "minStatusContrast": null
+    },
+    {
+      "name": "archive × cyberpunk @wide/standard",
+      "ok": true,
+      "problems": [],
+      "minStatusContrast": null
+    },
+    {
+      "name": "archive × synthwave @wide/standard",
+      "ok": true,
+      "problems": [],
+      "minStatusContrast": null
+    },
+    {
+      "name": "archive × retro-vhs @wide/standard",
+      "ok": true,
+      "problems": [],
+      "minStatusContrast": null
+    },
+    {
+      "name": "archive × rpg @wide/standard",
+      "ok": true,
+      "problems": [],
+      "minStatusContrast": null
+    },
+    {
+      "name": "archive × ronin @wide/standard",
+      "ok": true,
+      "problems": [],
+      "minStatusContrast": null
+    },
+    {
+      "name": "archive × corsair @wide/standard",
+      "ok": true,
+      "problems": [],
+      "minStatusContrast": null
+    },
+    {
+      "name": "archive × solarpunk @wide/standard",
+      "ok": true,
+      "problems": [],
+      "minStatusContrast": null
+    },
+    {
+      "name": "showcase × arctic @wide/standard",
+      "ok": true,
+      "problems": [],
+      "minStatusContrast": null
+    },
+    {
+      "name": "showcase × midnight-cinema @wide/standard",
+      "ok": true,
+      "problems": [],
+      "minStatusContrast": null
+    },
+    {
+      "name": "showcase × noir @wide/standard",
+      "ok": true,
+      "problems": [],
+      "minStatusContrast": null
+    },
+    {
+      "name": "showcase × cyberpunk @wide/standard",
+      "ok": true,
+      "problems": [],
+      "minStatusContrast": null
+    },
+    {
+      "name": "showcase × synthwave @wide/standard",
+      "ok": true,
+      "problems": [],
+      "minStatusContrast": null
+    },
+    {
+      "name": "showcase × retro-vhs @wide/standard",
+      "ok": true,
+      "problems": [],
+      "minStatusContrast": null
+    },
+    {
+      "name": "showcase × rpg @wide/standard",
+      "ok": true,
+      "problems": [],
+      "minStatusContrast": null
+    },
+    {
+      "name": "showcase × ronin @wide/standard",
+      "ok": true,
+      "problems": [],
+      "minStatusContrast": null
+    },
+    {
+      "name": "showcase × corsair @wide/standard",
+      "ok": true,
+      "problems": [],
+      "minStatusContrast": null
+    },
+    {
+      "name": "showcase × solarpunk @wide/standard",
+      "ok": true,
+      "problems": [],
+      "minStatusContrast": null
+    },
+    {
+      "name": "fixture empty in media-station",
+      "ok": true,
+      "problems": []
+    },
+    {
+      "name": "fixture large in media-station",
+      "ok": true,
+      "problems": []
+    },
+    {
+      "name": "fixture empty in cinema",
+      "ok": true,
+      "problems": []
+    },
+    {
+      "name": "fixture large in cinema",
+      "ok": true,
+      "problems": []
+    },
+    {
+      "name": "fixture empty in archive",
+      "ok": true,
+      "problems": []
+    },
+    {
+      "name": "fixture large in archive",
+      "ok": true,
+      "problems": []
+    },
+    {
+      "name": "fixture empty in showcase",
+      "ok": true,
+      "problems": []
+    },
+    {
+      "name": "fixture large in showcase",
+      "ok": true,
+      "problems": []
+    },
+    {
+      "name": "themes load lazily",
+      "ok": true,
+      "problems": []
+    },
+    {
+      "name": "appearance survives a restart",
+      "ok": true,
+      "problems": []
+    },
+    {
+      "name": "unknown theme and layout fall back",
+      "ok": true,
+      "problems": []
+    },
+    {
+      "name": "starts without local storage",
+      "ok": true,
+      "problems": []
+    },
+    {
+      "name": "a theme that fails to load falls back to Arctic with a message",
+      "ok": true,
+      "problems": [],
+      "note": "expected console errors for the aborted request"
+    },
+    {
+      "name": "ambient runs with animations on",
+      "ok": true,
+      "problems": []
+    },
+    {
+      "name": "animations off: no ambient",
+      "ok": true,
+      "problems": []
+    },
+    {
+      "name": "reduced motion wins over animations on",
+      "ok": true,
+      "problems": []
+    },
+    {
+      "name": "no completion effect at start, no audio elements",
+      "ok": true,
+      "problems": []
+    }
+  ]
+}
