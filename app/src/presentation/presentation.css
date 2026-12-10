@@ -126,7 +126,7 @@
 .ambient-layer, .effect-layer { position: fixed; inset: 0; pointer-events: none; overflow: hidden; }
 .ambient-layer { z-index: 0; }
 .effect-layer { z-index: 70; }
-.app-root { position: relative; z-index: 1; height: 100%; }
+.app-root { position: relative; z-index: 1; height: 100%; overflow: clip; } /* section-enter transforms must not widen the window */
 
 /* Movie grid and cards */
 .library-scroll--grid, .library-scroll--dashboard { border: 0; overflow: auto; min-height: 0; }

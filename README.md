@@ -60,7 +60,11 @@ cargo fmt --all -- --check
 npm run typecheck --prefix app
 npm test --prefix app            # frontend unit, contract and integration tests (mock backend)
 npm run build --prefix app
+npm run e2e --prefix app         # browser smoke over 4 layouts × 10 themes (Chromium + mock backend;
+                                 # once: npx --prefix app playwright install chromium)
 ```
+
+Integration results, screenshots and known limitations: [docs/ui/integration-report.md](docs/ui/integration-report.md).
 
 UI without the desktop shell: `npm run demo --prefix app` serves the interface in a browser on
 an in-memory **mock** backend (sample library and downloads; nothing touches the disk).

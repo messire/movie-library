@@ -55,6 +55,8 @@
 [data-theme="cyberpunk"] h1 { color: #00e5ff; text-shadow: 0 0 12px rgb(0 229 255 / 0.5); }
 [data-theme="cyberpunk"] h1::before { content: "// "; color: #ff2bd6; }
 [data-theme="cyberpunk"] .ui-card, [data-theme="cyberpunk"] .movie-card, [data-theme="cyberpunk"] .ui-button { clip-path: var(--cut); }
+/* The cut corners would clip the focus ring. */
+[data-theme="cyberpunk"] .ui-button:focus-visible, [data-theme="cyberpunk"] .movie-card:focus-visible, [data-theme="cyberpunk"] .ui-card:focus-visible { clip-path: none; }
 [data-theme="cyberpunk"] .ui-button--primary { box-shadow: none; text-transform: uppercase; letter-spacing: 0.06em; }
 [data-theme="cyberpunk"] .ui-panel__header { position: relative; background: linear-gradient(90deg, rgb(0 229 255 / 0.10), transparent 60%); }
 [data-theme="cyberpunk"] .ui-panel__header::after { content: ""; position: absolute; left: 0; bottom: -1px; width: 64px; height: 2px; background: #ff2bd6; }

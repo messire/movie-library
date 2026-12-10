@@ -24,6 +24,8 @@ h1 { font-size: var(--font-size-xl); }
 h2 { font-size: var(--font-size-lg); }
 h3 { font-size: var(--font-size-md); }
 :focus-visible { outline: none; box-shadow: var(--focus-ring); }
+/* Themes restyle shadows on components; the focus ring must still win over them. */
+html[data-theme] :focus-visible { box-shadow: var(--focus-ring); }
 ::selection { background: var(--color-selection); }
 
 [data-motion="off"] *, [data-motion="off"] *::before, [data-motion="off"] *::after {
@@ -239,5 +241,8 @@ h3 { font-size: var(--font-size-md); }
 .ui-splitter { flex-shrink: 0; background: var(--color-border); position: relative; z-index: 2; }
 .ui-splitter[aria-orientation="vertical"] { width: var(--border-width); cursor: col-resize; }
 .ui-splitter[aria-orientation="horizontal"] { height: var(--border-width); cursor: row-resize; }
-.ui-splitter::after { content: ""; position: absolute; inset: -4px; }
+/* Wider hit area along the cross axis only, so a full-width splitter never widens the page. */
+.ui-splitter::after { content: ""; position: absolute; }
+.ui-splitter[aria-orientation="vertical"]::after { inset: 0 -4px; }
+.ui-splitter[aria-orientation="horizontal"]::after { inset: -4px 0; }
 .ui-splitter:hover, .ui-splitter:focus-visible { background: var(--color-accent); }
