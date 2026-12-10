@@ -5,6 +5,8 @@
 # Node / UI
 node_modules/
 /app/dist/
+/app/dist-demo/
+/app/test-results/
 
 # Tauri
 /app/src-tauri/gen/schemas/

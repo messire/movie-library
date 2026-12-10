@@ -1,0 +1,113 @@
+import type { Movie } from "../../api";
+import type { EditorState } from "../../features/library/LibraryController";
+import type { MovieDraft } from "../../features/library/model";
+import { formatDate } from "../../format";
+import { useRenderers } from "../../themes/renderers";
+import { Alert, Badge, Button, Field, IconButton, Input, Select, Textarea } from "../../ui/primitives";
+
+export interface MovieInspectorProps {
+  movie: Movie;
+  editor: EditorState;
+  onEdit: (patch: Partial<MovieDraft>) => void;
+  onSave: () => void;
+  onReset: () => void;
+  onOpen: () => void;
+  onReveal: () => void;
+  onClose: () => void;
+  /** Show the poster placeholder on top (card-oriented layouts). */
+  withPoster?: boolean;
+}
+
+export function MovieInspector({ movie, editor, onEdit, onSave, onReset, onOpen, onReveal, onClose, withPoster }: MovieInspectorProps) {
+  const { Poster } = useRenderers();
+  const { draft } = editor;
+  return (
+    <aside className="inspector ui-panel" aria-label="Фильм">
+      <header className="ui-panel__header">
+        <h2 className="ellipsis">{movie.title}</h2>
+        <IconButton icon="close" label="Закрыть" onClick={onClose} />
+      </header>
+      <div className="ui-panel__body stack">
+        {withPoster && (
+          <div className="inspector__poster">
+            <Poster movie={movie} />
+          </div>
+        )}
+        <div className="inspector__meta">
+          <div className="mono small ellipsis" title={movie.path}>
+            {movie.fileName}
+          </div>
+          <div className="row small muted">
+            <span>{movie.sizeText}</span>
+            <span>·</span>
+            <span>добавлен {formatDate(movie.addedAt)}</span>
+            {movie.missing && (
+              <Badge tone="danger" icon="missing">
+                файл не найден
+              </Badge>
+            )}
+          </div>
+        </div>
+        <div className="row">
+          <Button icon="play" variant="primary" onClick={onOpen} disabled={movie.missing}>
+            Открыть
+          </Button>
+          <Button icon="reveal" onClick={onReveal} disabled={movie.missing}>
+            Показать в папке
+          </Button>
+        </div>
+
+        <form
+          className="stack inspector__form"
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (editor.canSave) onSave();
+          }}
+        >
+          <Field label="Название">
+            <Input value={draft.title} onChange={(e) => onEdit({ title: e.target.value })} required />
+          </Field>
+          <div className="ui-field-row">
+            <Field label="Год">
+              <Input
+                value={draft.year}
+                onChange={(e) => onEdit({ year: e.target.value })}
+                inputMode="numeric"
+                aria-invalid={!editor.yearValid}
+              />
+            </Field>
+            <Field label="Оценка">
+              <Select value={draft.rating} onChange={(e) => onEdit({ rating: e.target.value })}>
+                <option value="">—</option>
+                {Array.from({ length: 10 }, (_, i) => i + 1).map((n) => (
+                  <option key={n} value={n}>
+                    {n}
+                  </option>
+                ))}
+              </Select>
+            </Field>
+          </div>
+          <Field label="Жанры (через запятую)">
+            <Input value={draft.genres} onChange={(e) => onEdit({ genres: e.target.value })} />
+          </Field>
+          <Field label="Комментарий">
+            <Textarea rows={5} value={draft.comment} onChange={(e) => onEdit({ comment: e.target.value })} />
+          </Field>
+          {!editor.yearValid && <Alert>Год должен быть числом от 1880 до 2100.</Alert>}
+          {editor.error && <Alert>{editor.error}</Alert>}
+          <div className="row">
+            <Button variant="primary" type="submit" disabled={!editor.canSave || !editor.dirty}>
+              {editor.saving ? "Сохраняю…" : "Сохранить"}
+            </Button>
+            {editor.dirty && (
+              <Button variant="ghost" onClick={onReset} disabled={editor.saving}>
+                Отменить изменения
+              </Button>
+            )}
+            {editor.dirty && <span className="small muted">Есть несохранённые изменения</span>}
+          </div>
+        </form>
+      </div>
+    </aside>
+  );
+}
