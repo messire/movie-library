@@ -13,13 +13,19 @@ use ml_torrent::{TorrentAdd, TorrentClient, TorrentConfig};
 const PIECE: usize = 32 * 1024;
 
 fn torrent_file(name: &str, content: &[u8]) -> Vec<u8> {
+    torrent_file_with(name, content, None)
+}
+
+/// A .torrent; with `announce`, it names an HTTP tracker.
+fn torrent_file_with(name: &str, content: &[u8], announce: Option<&str>) -> Vec<u8> {
     use sha1::{Digest, Sha1};
     let mut pieces = Vec::new();
     for chunk in content.chunks(PIECE) {
         pieces.extend_from_slice(&Sha1::digest(chunk));
     }
+    let head = announce.map_or_else(String::new, |a| format!("8:announce{}:{a}", a.len()));
     let mut t = format!(
-        "d4:infod6:lengthi{}e4:name{}:{name}",
+        "d{head}4:infod6:lengthi{}e4:name{}:{name}",
         content.len(),
         name.len()
     )
@@ -28,6 +34,46 @@ fn torrent_file(name: &str, content: &[u8]) -> Vec<u8> {
     t.extend_from_slice(&pieces);
     t.extend_from_slice(b"ee");
     t
+}
+
+/// A minimal HTTP tracker on 127.0.0.1 that always names one peer (the local seeder, whose port
+/// is set once known). Peers given only when adding a paused torrent can be lost by the time it
+/// is resumed; a tracker is asked again, so the download does not depend on that timing.
+async fn tracker() -> (String, Arc<std::sync::atomic::AtomicU16>) {
+    use tokio::io::{AsyncReadExt, AsyncWriteExt};
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let url = format!("http://{}/announce", listener.local_addr().unwrap());
+    let peer = Arc::new(std::sync::atomic::AtomicU16::new(0));
+    let p = peer.clone();
+    tokio::spawn(async move {
+        loop {
+            let Ok((mut conn, _)) = listener.accept().await else {
+                return;
+            };
+            let port = p.load(std::sync::atomic::Ordering::SeqCst);
+            tokio::spawn(async move {
+                let mut buf = Vec::new();
+                let mut b = [0u8; 512];
+                while !buf.windows(4).any(|w| w == b"\r\n\r\n") {
+                    match conn.read(&mut b).await {
+                        Ok(0) | Err(_) => return,
+                        Ok(n) => buf.extend_from_slice(&b[..n]),
+                    }
+                }
+                let mut body = b"d8:intervali5e5:peers6:".to_vec();
+                body.extend_from_slice(&[127, 0, 0, 1]);
+                body.extend_from_slice(&port.to_be_bytes());
+                body.push(b'e');
+                let head = format!(
+                    "HTTP/1.1 200 OK\r\nContent-Length: {}\r\nConnection: close\r\n\r\n",
+                    body.len()
+                );
+                let _ = conn.write_all(head.as_bytes()).await;
+                let _ = conn.write_all(&body).await;
+            });
+        }
+    });
+    (url, peer)
 }
 
 async fn client(state: &Path, out: &Path) -> TorrentClient {
@@ -51,7 +97,12 @@ async fn downloads_a_torrent_and_reports_completion() {
     let content: Vec<u8> = (0..700_000).map(|i| (i % 241) as u8).collect();
     let dir = tempfile::tempdir().unwrap();
     let torrent = dir.path().join("t.torrent");
-    std::fs::write(&torrent, torrent_file("Alien (1979).mkv", &content)).unwrap();
+    let (announce, tracker_peer) = tracker().await;
+    std::fs::write(
+        &torrent,
+        torrent_file_with("Alien (1979).mkv", &content, Some(&announce)),
+    )
+    .unwrap();
 
     let seed_out = dir.path().join("seed");
     std::fs::create_dir_all(&seed_out).unwrap();
@@ -67,6 +118,7 @@ async fn downloads_a_torrent_and_reports_completion() {
         .await
         .unwrap();
     let port = seeder.listen_port().unwrap();
+    tracker_peer.store(port, std::sync::atomic::Ordering::SeqCst);
 
     // The leecher's session learns about the seeder before the manager adds the torrent.
     let out = dir.path().join("dl");
