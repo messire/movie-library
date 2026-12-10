@@ -12,7 +12,7 @@ Cargo.toml          Rust workspace
 crates/
   ml-library/       library: video file model, folder scanner, metadata
   ml-db/            SQLite storage and migrations
-  ml-download/      HTTP download engine (multi-connection, resumable)
+  ml-download/      HTTP download engine: multi-connection with work stealing, resumable
   ml-torrent/       torrent client (magnet links, .torrent files)
   ml-manager/       download queue, persisted state, finished files -> library
 app/                React UI

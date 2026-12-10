@@ -1,13 +1,16 @@
 //! Storage: SQLite with schema migrations, and repositories for the library and downloads.
 
+mod downloads;
 mod library;
 mod migrations;
+mod settings;
 
 use std::path::Path;
 use std::sync::{Mutex, MutexGuard};
 
 use rusqlite::Connection;
 
+pub use downloads::{DownloadKind, DownloadRecord, DownloadStatus, NewDownload};
 pub use library::{Folder, Movie, MovieDetails, ScannedFile, SyncReport};
 
 #[derive(Debug, thiserror::Error)]
