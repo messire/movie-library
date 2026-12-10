@@ -230,3 +230,84 @@ async fn resumes_a_paused_torrent_without_its_file() {
     assert_eq!(r.status, DownloadStatus::Running, "{r:?}");
     c.stop().await;
 }
+
+/// A torrent the session already holds for another folder (seeding from an earlier download,
+/// or left after its entry was removed) must still be saved where the new download asks.
+#[tokio::test(flavor = "multi_thread")]
+async fn a_torrent_already_in_the_session_goes_to_the_chosen_folder() {
+    if std::net::UdpSocket::bind("[::]:0").is_err() {
+        eprintln!("skipped: this system has no IPv6 sockets");
+        return;
+    }
+    let content: Vec<u8> = (0..300_000).map(|i| (i % 239) as u8).collect();
+    let dir = tempfile::tempdir().unwrap();
+    let torrent = dir.path().join("t.torrent");
+    std::fs::write(&torrent, torrent_file("Old Place (1990).mkv", &content)).unwrap();
+    let seed_out = dir.path().join("seed");
+    std::fs::create_dir_all(&seed_out).unwrap();
+    std::fs::write(seed_out.join("Old Place (1990).mkv"), &content).unwrap();
+    let seeder = client(&dir.path().join("seed-state"), &seed_out).await;
+    seeder
+        .add(TorrentAdd {
+            source: torrent.display().to_string(),
+            output_dir: seed_out,
+            paused: false,
+            peers: vec![],
+        })
+        .await
+        .unwrap();
+    let port = seeder.listen_port().unwrap();
+
+    // The leecher's session already has the torrent, for an old folder.
+    let old = dir.path().join("old");
+    let chosen = dir.path().join("chosen");
+    let leecher = client(&dir.path().join("leech-state"), &old).await;
+    leecher
+        .add(TorrentAdd {
+            source: torrent.display().to_string(),
+            output_dir: old.clone(),
+            paused: true,
+            peers: vec![SocketAddr::from(([127, 0, 0, 1], port))],
+        })
+        .await
+        .unwrap();
+
+    let db = Arc::new(Db::open_in_memory().unwrap());
+    let engine = Engine::new(EngineConfig::default(), tokio::runtime::Handle::current()).unwrap();
+    let m = Manager::new(
+        db.clone(),
+        engine,
+        Some(leecher.clone()),
+        tokio::runtime::Handle::current(),
+        &old,
+    )
+    .unwrap();
+    let rec = m
+        .add(
+            &torrent.display().to_string(),
+            Some(chosen.to_str().unwrap()),
+        )
+        .unwrap();
+    // Once the manager has (re)added it, the session saves into the chosen folder.
+    let mut where_to = None;
+    for _ in 0..100 {
+        let r = db.download(rec.id).unwrap();
+        assert_ne!(r.status, DownloadStatus::Failed, "{r:?}");
+        let hash = r
+            .resume
+            .as_deref()
+            .and_then(|j| serde_json::from_str::<serde_json::Value>(j).ok())
+            .and_then(|v| v["info_hash"].as_str().map(str::to_string));
+        if let Some(p) = hash
+            .and_then(|h| leecher.progress(&h).ok())
+            .and_then(|p| p.content_path)
+        {
+            where_to = Some(p);
+            break;
+        }
+        tokio::time::sleep(Duration::from_millis(100)).await;
+    }
+    assert_eq!(where_to, Some(chosen.join("Old Place (1990).mkv")));
+    seeder.stop().await;
+    leecher.stop().await;
+}

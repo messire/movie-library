@@ -8,7 +8,7 @@ use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
 use ml_db::{DownloadRecord, DownloadStatus};
-use ml_torrent::{TorrentAdd, TorrentClient, TorrentProgress, TorrentState};
+use ml_torrent::{TorrentAdd, TorrentClient, TorrentError, TorrentProgress, TorrentState};
 use serde::{Deserialize, Serialize};
 
 use crate::manager::{
@@ -85,14 +85,33 @@ impl Manager {
             match known {
                 Some(hash) => Ok(hash),
                 None => {
-                    client
-                        .add(TorrentAdd {
-                            source: record.source.clone(),
-                            output_dir: PathBuf::from(&record.dir),
-                            paused: false,
-                            peers: vec![],
-                        })
-                        .await
+                    let request = || TorrentAdd {
+                        source: record.source.clone(),
+                        output_dir: PathBuf::from(&record.dir),
+                        paused: false,
+                        peers: vec![],
+                    };
+                    match client.add(request()).await {
+                        // The session still has this torrent from an earlier download (seeding,
+                        // or kept after its entry was removed) and would keep saving into that
+                        // old folder. If no other entry in the list owns it, move it here:
+                        // drop it from the session (files stay) and add it again.
+                        Err(TorrentError::ElsewhereManaged { info_hash, output }) => {
+                            let owned = db.downloads().unwrap_or_default().iter().any(|r| {
+                                r.id != id && saved_hash(r).as_deref() == Some(info_hash.as_str())
+                            });
+                            if owned {
+                                Err(TorrentError::Other(format!(
+                                    "этот торрент уже есть в списке загрузок и сохраняется в «{}»",
+                                    output.display()
+                                )))
+                            } else {
+                                client.remove(&info_hash, false).await?;
+                                client.add(request()).await
+                            }
+                        }
+                        r => r,
+                    }
                 }
             }
         };
