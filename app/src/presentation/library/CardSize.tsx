@@ -2,7 +2,7 @@
 export function CardSize({ value, onChange, min = 120, max = 220 }: { value: number; onChange: (v: number) => void; min?: number; max?: number }) {
   return (
     <label className="card-size small muted">
-      Размер карточек
+      <span className="card-size__label">Размер карточек</span>
       <input type="range" min={min} max={max} step={10} value={value} onChange={(e) => onChange(Number(e.target.value))} />
     </label>
   );

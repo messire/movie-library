@@ -18,6 +18,9 @@ const OUT = path.join(APP, "..", "docs", "ui", "matrix");
 const PORT = 1431;
 const BASE = `http://localhost:${PORT}`;
 const SHOTS = !process.argv.includes("--no-shots");
+// --only=group[,group]: run some groups (matrix-desktop, matrix-min, matrix-wide, extras, ms-min, behaviour).
+const ONLY = (process.argv.find((a) => a.startsWith("--only=")) || "").slice(7).split(",").filter(Boolean);
+const want = (g) => !ONLY.length || ONLY.includes(g);
 
 const LAYOUTS = ["media-station", "cinema", "archive", "showcase"];
 const THEMES = ["arctic", "midnight-cinema", "noir", "cyberpunk", "synthwave", "retro-vhs", "rpg", "ronin", "corsair", "solarpunk"];
@@ -151,6 +154,83 @@ async function inspect(page, required) {
   );
 }
 
+/**
+ * Real usability of the main movie list (#16): the part of the list's scroll area that is actually
+ * on screen (window ∩ every clipping ancestor), the column header, and how many rows/cards are
+ * fully inside it and not covered by anything else (hit-tested at their corners and centre).
+ * Then it checks that the list really scrolls when it has more content.
+ */
+async function listUsability(page) {
+  return page.evaluate(async () => {
+    const main = [...document.querySelectorAll(".library-scroll, .ui-table-wrap")].find((e) => !e.closest(".inspector, .pane--inspector, .ms-dock") && e.getBoundingClientRect().width > 0);
+    if (!main) return { found: false };
+    const clipRect = (el) => {
+      let r = el.getBoundingClientRect();
+      let box = { top: Math.max(r.top, 0), left: Math.max(r.left, 0), bottom: Math.min(r.bottom, innerHeight), right: Math.min(r.right, innerWidth) };
+      for (let a = el.parentElement; a; a = a.parentElement) {
+        const s = getComputedStyle(a);
+        if (s.overflowX === "visible" && s.overflowY === "visible" && s.clipPath === "none") continue;
+        const q = a.getBoundingClientRect();
+        box = { top: Math.max(box.top, q.top), left: Math.max(box.left, q.left), bottom: Math.min(box.bottom, q.bottom), right: Math.min(box.right, q.right) };
+      }
+      return box;
+    };
+    // The scroll container's own content box, cut by everything around it.
+    const outer = clipRect(main);
+    const ms = getComputedStyle(main);
+    const inner = {
+      top: Math.max(outer.top, main.getBoundingClientRect().top + main.clientTop),
+      left: outer.left,
+      bottom: Math.min(outer.bottom, main.getBoundingClientRect().top + main.clientTop + main.clientHeight),
+      right: Math.min(outer.right, main.getBoundingClientRect().left + main.clientLeft + main.clientWidth),
+    };
+    const height = Math.max(0, inner.bottom - inner.top);
+    const width = Math.max(0, inner.right - inner.left);
+    const reachable = (el) => {
+      const r = el.getBoundingClientRect();
+      if (r.width === 0 || r.height === 0) return false;
+      if (r.top < inner.top - 1 || r.bottom > inner.bottom + 1) return false;
+      // Inside rounded corners: a quarter in from each edge, and the centre.
+      const right = Math.min(r.right, inner.right);
+      const xs = [r.left + (right - r.left) * 0.25, r.left + (right - r.left) * 0.5, r.left + (right - r.left) * 0.75];
+      const pts = [[xs[0], r.top + r.height * 0.25], [xs[1], r.top + r.height / 2], [xs[2], r.top + r.height * 0.75]];
+      return pts.every(([x, y]) => {
+        const hit = document.elementFromPoint(x, y);
+        return hit && (hit === el || el.contains(hit));
+      });
+    };
+    // The header cells (sticky inside the scroll area), not the <thead> box that scrolls away.
+    const head = main.querySelector("thead th");
+    let headerVisible = null;
+    if (head) {
+      const r = head.getBoundingClientRect();
+      const hit = document.elementFromPoint(r.left + 10, r.top + r.height / 2);
+      headerVisible = r.height > 0 && r.top >= inner.top - 1 && r.bottom <= inner.bottom + 1 && !!hit && head.contains(hit);
+    }
+    const items = [...main.querySelectorAll("tbody tr, .movie-card")];
+    const full = items.filter(reachable).length;
+    let scrolls = null;
+    if (main.scrollHeight > main.clientHeight + 2) {
+      const before = main.scrollTop;
+      main.scrollTop = before + 40;
+      await new Promise((r) => requestAnimationFrame(() => r()));
+      scrolls = main.scrollTop !== before;
+      main.scrollTop = before;
+    }
+    return { found: true, height: Math.round(height), width: Math.round(width), clientHeight: main.clientHeight, headerVisible, items: items.length, full, scrolls, overflowY: ms.overflowY };
+  });
+}
+
+/** Problems for a list that is not really usable: < 2 whole rows/cards, hidden header, no scroll. */
+function listProblems(u, { minItems = 2 } = {}) {
+  if (!u.found) return ["movie list not found"];
+  const p = [];
+  if (u.items > 0 && u.full < Math.min(minItems, u.items)) p.push(`only ${u.full} whole row(s)/card(s) usable in the list (area ${u.width}×${u.height}px)`);
+  if (u.headerVisible === false) p.push("list column header hidden");
+  if (u.scrolls === false) p.push("list has more content but does not scroll");
+  return p;
+}
+
 async function focusRingVisible(page) {
   // Tab into the page and confirm the focused element draws a ring.
   const misses = [];
@@ -276,6 +356,87 @@ async function extras(browser) {
   }
 }
 
+async function setView(page, view) {
+  const radio = page.getByRole("radiogroup", { name: "Вид библиотеки" }).getByRole("radio", { name: view === "grid" ? "Карточки" : "Таблица" });
+  if (await radio.count()) await radio.click();
+  await page.waitForTimeout(200);
+}
+
+// #16: Media Station at the minimum window with the inspector, filters and the dock open.
+async function mediaStationMinimum(browser) {
+  for (const theme of THEMES) {
+    for (const density of ["compact", "standard"]) {
+      for (const view of ["table", "grid"]) {
+        const tag = `#16 media-station min ${theme}/${density}/${view}: list usable with inspector + dock`;
+        const { page, errors } = await open(browser, { layout: "media-station", theme, density, size: "min" });
+        try {
+          await setView(page, view);
+          await libraryWithInspector(page, "media-station");
+          const dockOpen = await page.getByRole("button", { name: "Свернуть панель загрузок" }).isVisible();
+          const u = await listUsability(page);
+          const lib = await inspect(page, LIB_ACTIONS);
+          const problems = [...(dockOpen ? [] : ["dock is not expanded"]), ...listProblems(u), ...lib.problems];
+          if (theme === "arctic" || theme === "noir") await shot(page, `sizes/media-station-min-${density}-${view}-${theme}.jpg`);
+          record(tag, [...problems, ...errors], { list: u });
+        } catch (e) {
+          record(tag, [...errors, `step failed: ${e.message.split("\n")[0]}`]);
+        }
+        await page.close();
+      }
+    }
+  }
+  // Large and empty catalogue, keyboard, dock toggling and restoring sizes on a bigger window.
+  {
+    const { page, errors } = await open(browser, { layout: "media-station", density: "standard", size: "min", query: "?frozen&fixture=large" });
+    await libraryWithInspector(page, "media-station");
+    const u = await listUsability(page);
+    const problems = listProblems(u);
+    // Keyboard: arrows move the selection and keep it in view.
+    await page.locator("tbody tr[aria-selected=true]").first().focus();
+    for (let i = 0; i < 8; i++) await page.keyboard.press("ArrowDown");
+    await page.waitForTimeout(150);
+    const sel = await page.evaluate(() => {
+      const row = document.querySelector("tbody tr[aria-selected=true]");
+      const wrap = row?.closest(".ui-table-wrap, .library-scroll");
+      if (!row || !wrap) return null;
+      const r = row.getBoundingClientRect(), w = wrap.getBoundingClientRect();
+      return { inView: r.top >= w.top - 1 && r.bottom <= w.bottom + 1, focused: document.activeElement === row };
+    });
+    if (!sel || !sel.inView) problems.push(`keyboard selection left the visible list: ${JSON.stringify(sel)}`);
+    record("#16 media-station min, 600 movies: list usable, keyboard keeps selection in view", [...problems, ...errors], { list: u });
+    // Collapse → more room; expand → same as before; the stored height is untouched.
+    const h0 = u.height;
+    await page.getByRole("button", { name: "Свернуть панель загрузок" }).click();
+    await page.waitForTimeout(150);
+    const collapsed = await listUsability(page);
+    await page.getByRole("button", { name: "Развернуть панель загрузок" }).click();
+    await page.waitForTimeout(150);
+    const expanded = await listUsability(page);
+    const p2 = [];
+    if (!(collapsed.height > h0)) p2.push(`collapsing the dock did not give the list more room (${h0} → ${collapsed.height})`);
+    if (Math.abs(expanded.height - h0) > 1) p2.push(`expanding again changed the list area (${h0} → ${expanded.height})`);
+    // A bigger window restores the stored dock height (190 px by default).
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.waitForTimeout(250);
+    const dockH = await page.evaluate(() => Math.round(document.querySelector(".ms-dock").getBoundingClientRect().height));
+    if (Math.abs(dockH - 190) > 2) p2.push(`dock height on 1280×800 is ${dockH}px, stored 190px`);
+    const big = await listUsability(page);
+    p2.push(...listProblems(big, { minItems: 8 }));
+    await page.setViewportSize({ width: 800, height: 500 });
+    await page.waitForTimeout(250);
+    const back = await listUsability(page);
+    if (Math.abs(back.height - h0) > 1) p2.push(`back at 800×500 the list area is ${back.height}px, was ${h0}px`);
+    record("#16 media-station: dock collapse/expand and window resize keep sizes", p2);
+    await page.close();
+  }
+  {
+    const { page, errors } = await open(browser, { layout: "media-station", density: "compact", size: "min", query: "?frozen&fixture=empty" });
+    const ok = await page.getByRole("button", { name: "Добавить папку" }).first().isVisible();
+    record("#16 media-station min, empty library: add-folder reachable", [...(ok ? [] : ["no visible add-folder action"]), ...(await inspect(page, ["Добавить папку"])).problems, ...errors]);
+    await page.close();
+  }
+}
+
 async function behaviour(browser) {
   // Lazy themes: only the chosen theme's module is fetched; another loads when picked.
   {
@@ -352,17 +513,18 @@ async function behaviour(browser) {
   const vite = await startServer();
   const browser = await chromium.launch(process.env.PW_CHROMIUM ? { executablePath: process.env.PW_CHROMIUM } : {});
   try {
-    await matrix(browser, "desktop", "standard", SHOTS);
-    await matrix(browser, "min", "compact", false);
-    await matrix(browser, "wide", "standard", false);
-    await extras(browser);
-    await behaviour(browser);
+    if (want("matrix-desktop")) await matrix(browser, "desktop", "standard", SHOTS);
+    if (want("matrix-min")) await matrix(browser, "min", "compact", false);
+    if (want("matrix-wide")) await matrix(browser, "wide", "standard", false);
+    if (want("extras")) await extras(browser);
+    if (want("ms-min")) await mediaStationMinimum(browser);
+    if (want("behaviour")) await behaviour(browser);
   } finally {
     await browser.close();
     vite.kill();
   }
   fs.mkdirSync(OUT, { recursive: true });
-  fs.writeFileSync(path.join(OUT, "results.json"), JSON.stringify({ level: "Chromium + mock backend", results }, null, 2) + "\n");
+  if (!ONLY.length) fs.writeFileSync(path.join(OUT, "results.json"), JSON.stringify({ level: "Chromium + mock backend", results }, null, 2) + "\n");
   console.log(`\n${results.length - failures}/${results.length} passed`);
   process.exit(failures ? 1 : 0);
 })();

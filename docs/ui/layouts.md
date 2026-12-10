@@ -12,6 +12,26 @@ Four workspace layouts over the same slots (see [README](README.md)). Chosen in
 
 The `showcase` id keeps the Noir (Dashboard) layout apart from the Noir theme.
 
+## Media Station in a small window (#16)
+
+At the 800×500 minimum, with the inspector, filters and the dock all open, the movie list keeps
+its column header and at least two whole rows (or two whole cards) and scrolls; nothing has to be
+collapsed by hand. Structure only, no theme involvement:
+
+- the content area claims `min(340px, 100% − 150px)` of the height, so the dock gives way (its body
+  scrolls) instead of squeezing the list; the stored dock height is kept and comes back as soon as
+  the window has room (e.g. 190 px at 1280×800);
+- the inspector never takes more than half the width;
+- when the library column is ≤ 440 px tall (container query on `.ms-main`): folder chips form one
+  row that scrolls sideways, the header keeps title and actions on one row, and cards show a low
+  poster strip without the genre line; when it is also ≤ 620 px wide, the search takes one row and
+  the selects share the next, and header buttons show icons only (names and tooltips stay).
+
+Browser regression: `npm run e2e -- --only=ms-min` (10 themes × compact/standard × table/grid,
+600-movie and empty catalogues, keyboard, dock collapse/expand, window resize). It measures the
+part of the list that is really on screen (window ∩ clipping ancestors), hit-tests rows/cards for
+overlap, checks the sticky header and that the list scrolls. Before/after: `docs/ui/issue-16/`.
+
 ## Shared behaviour
 
 - Every layout exposes the same operations: add/remove folders (with the system confirmation),
