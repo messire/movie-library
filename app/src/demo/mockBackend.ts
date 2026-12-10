@@ -231,9 +231,13 @@ export function installMockBackend(fixture: Fixture = typeof window !== "undefin
         case "set_download_settings":
           b.settings = { ...(args.settings as DownloadSettings) };
           return { ...b.settings };
-        case "plugin:dialog|ask":
-        case "plugin:dialog|confirm":
-          return b.dialog.ask;
+        case "plugin:dialog|message": {
+          // ask(): the plugin compares the answer with the OK label.
+          b.calls.push({ cmd: "dialog:confirm", args });
+          const buttons = args.buttons as { OkCancelCustom?: [string, string] } | string | undefined;
+          const [ok, cancel] = typeof buttons === "object" && buttons.OkCancelCustom ? buttons.OkCancelCustom : ["Yes", "No"];
+          return b.dialog.ask ? ok : cancel;
+        }
         case "plugin:dialog|open":
           return b.dialog.open;
         default:

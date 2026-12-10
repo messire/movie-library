@@ -1,6 +1,7 @@
 import { afterEach } from "vitest";
 import { cleanup } from "@testing-library/react";
 import { clearMocks } from "@tauri-apps/api/mocks";
+import { __resetLayoutPrefs } from "../appearance/layoutPrefs";
 
 // jsdom lacks these browser APIs.
 if (!window.matchMedia) {
@@ -23,4 +24,5 @@ afterEach(async () => {
   await new Promise((r) => setTimeout(r, 0));
   clearMocks();
   localStorage.clear();
+  __resetLayoutPrefs();
 });

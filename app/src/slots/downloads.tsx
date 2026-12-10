@@ -10,9 +10,13 @@ import {
   DownloadSettingsForm,
   DownloadsEmpty,
   DownloadSummaryView,
+  downloadMenuItems,
   type DownloadActions,
 } from "../presentation/downloads/DownloadParts";
-import { Alert, Button, Panel } from "../ui/primitives";
+import { Alert, Button, Menu, Panel } from "../ui/primitives";
+import { useState } from "react";
+import { DownloadTable } from "../presentation/downloads/DownloadTable";
+import type { DownloadVM } from "../features/downloads/model";
 
 export const SETTINGS_PANEL = "download-settings";
 
@@ -62,10 +66,10 @@ export function DownloadListSlot({ scrollKey }: { scrollKey: string }) {
   );
 }
 
-export function DownloadSummarySlot({ withLink = true }: { withLink?: boolean }) {
+export function DownloadSummarySlot({ withLink = true, stacked }: { withLink?: boolean; stacked?: boolean }) {
   const d = useDownloadsFeed(SLOW_POLL);
   const nav = useNavigation();
-  return <DownloadSummaryView summary={d.summary} onOpenDownloads={withLink ? () => nav.go("downloads") : undefined} />;
+  return <DownloadSummaryView stacked={stacked} summary={d.summary} onOpenDownloads={withLink ? () => nav.go("downloads") : undefined} />;
 }
 
 export function DownloadSettingsSlot() {
@@ -119,5 +123,21 @@ export function ActiveDownloadsSlot({ limit, emptyText = "Активных за�
       ))}
       {limit && active.length > limit && <li className="small muted">и ещё {active.length - limit}</li>}
     </ul>
+  );
+}
+
+export function DownloadTableSlot({ scrollKey }: { scrollKey: string }) {
+  const d = useDownloadsFeed(FAST_POLL);
+  const actions = useDownloadActions();
+  const ref = useScrollMemory<HTMLDivElement>(scrollKey);
+  const [menu, setMenu] = useState<{ vm: DownloadVM; at: { x: number; y: number } } | null>(null);
+  if (!d.vms.length) return <DownloadsEmpty loaded={d.loaded} />;
+  return (
+    <div className="ui-table-wrap downloads-scroll library-scroll" ref={ref}>
+      <DownloadTable vms={d.vms} actions={actions} onContextMenu={(vm, at) => setMenu({ vm, at })} />
+      {menu && (
+        <Menu label={`Действия: ${menu.vm.title}`} at={menu.at} onClose={() => setMenu(null)} items={downloadMenuItems(menu.vm, actions)} />
+      )}
+    </div>
   );
 }

@@ -352,6 +352,8 @@ export interface MenuItem {
   onSelect: () => void;
   disabled?: boolean;
   danger?: boolean;
+  /** Makes it a checkable item (menuitemcheckbox). */
+  checked?: boolean;
 }
 
 /** A popup menu at a screen point. Arrow keys move, Enter selects, Escape closes. */
@@ -377,7 +379,7 @@ export function Menu({
       x: Math.max(4, Math.min(at.x, window.innerWidth - r.width - 4)),
       y: Math.max(4, Math.min(at.y, window.innerHeight - r.height - 4)),
     });
-    el.querySelector<HTMLElement>('[role="menuitem"]:not([aria-disabled="true"])')?.focus();
+    el.querySelector<HTMLElement>('[role^="menuitem"]:not([aria-disabled="true"])')?.focus();
   }, [at]);
 
   useEffect(() => {
@@ -393,7 +395,7 @@ export function Menu({
   }, [onClose]);
 
   const onKeyDown = (e: ReactKeyboardEvent) => {
-    const all = Array.from(ref.current?.querySelectorAll<HTMLElement>('[role="menuitem"]') ?? []);
+    const all = Array.from(ref.current?.querySelectorAll<HTMLElement>('[role^="menuitem"]') ?? []);
     const i = all.indexOf(document.activeElement as HTMLElement);
     if (e.key === "Escape" || e.key === "Tab") {
       e.preventDefault();
@@ -418,7 +420,8 @@ export function Menu({
         <button
           key={it.label}
           type="button"
-          role="menuitem"
+          role={it.checked === undefined ? "menuitem" : "menuitemcheckbox"}
+          aria-checked={it.checked}
           className={it.danger ? "danger" : undefined}
           aria-disabled={it.disabled || undefined}
           tabIndex={-1}
@@ -428,7 +431,11 @@ export function Menu({
             it.onSelect();
           }}
         >
-          {it.icon && <Icon name={it.icon} />}
+          {it.checked !== undefined ? (
+            <span className="ui-menu__check">{it.checked && <Icon name="check" />}</span>
+          ) : (
+            it.icon && <Icon name={it.icon} />
+          )}
           {it.label}
         </button>
       ))}

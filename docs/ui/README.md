@@ -1,6 +1,7 @@
 # UI architecture
 
-See [ADR 0001](../adr/0001-ui-v2-presentation-architecture.md) for the decision and its reasons.
+See [ADR 0001](../adr/0001-ui-v2-presentation-architecture.md) for the decision and its reasons,
+[layouts.md](layouts.md) for the four layouts.
 
 ## Who owns what
 
@@ -44,9 +45,10 @@ Only `features/` and `platform/` import `@tauri-apps/*` or call `api.ts`.
 | `LibraryHeaderSlot`, `LibraryFilterSlot`, `LibraryMessagesSlot` | Title, counts, add/rescan, search, genre/folder/availability filters, scan notices | — |
 | `FolderChipsSlot`, `FolderTreeSlot` | Library folders (remove with confirmation, filter) | — |
 | `LibraryTableSlot` | Sortable table, keyboard navigation, context menu | — |
+| `LibraryGridSlot`, `DashboardSlot`, `RandomMovieButton`, `SortSelect` | Card grid, collections dashboard, random available movie, sort | — |
 | `InspectorSlot` | Movie details editor, open/reveal | — |
 | `DownloadsHeaderSlot`, `AddDownloadSlot` | Title, settings toggle, link/magnet input, .torrent picker | — |
-| `DownloadListSlot`, `ActiveDownloadsSlot` | Full list / compact unfinished rows | fast |
+| `DownloadListSlot`, `DownloadTableSlot`, `ActiveDownloadsSlot` | Full card list / dense table / compact unfinished rows | fast |
 | `DownloadSummarySlot` | Counts, total measured speed, combined progress | slow |
 | `DownloadSettingsSlot`, `DownloadSettingsPanelSlot` | Settings form / side drawer | — |
 | `SettingsSlot`, `AppearanceSlot` | Settings screen: appearance + downloads | — |
