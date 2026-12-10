@@ -35,10 +35,10 @@ export function LibraryHeader({
       </div>
       <div className="row">
         {children}
-        <Button icon="refresh" onClick={onRescan} disabled={busy || !canRescan}>
+        <Button icon="refresh" onClick={onRescan} disabled={busy || !canRescan} title="Обновить: пересканировать папки">
           Обновить
         </Button>
-        <Button icon="folderPlus" variant="primary" onClick={onAddFolder} disabled={busy}>
+        <Button icon="folderPlus" variant="primary" onClick={onAddFolder} disabled={busy} title="Добавить папку в библиотеку">
           Добавить папку
         </Button>
       </div>

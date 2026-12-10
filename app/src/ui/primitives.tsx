@@ -42,7 +42,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       {...rest}
     >
       {icon && <Icon name={icon} />}
-      {children}
+      {icon && (typeof children === "string" || typeof children === "number") ? <span className="ui-button__label">{children}</span> : children}
     </button>
   );
 });
