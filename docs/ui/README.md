@@ -1,7 +1,7 @@
 # UI architecture
 
 See [ADR 0001](../adr/0001-ui-v2-presentation-architecture.md) for the decision and its reasons,
-[layouts.md](layouts.md) for the four layouts.
+[layouts.md](layouts.md) for the four layouts, [themes.md](themes.md) for the ten themes and the motion contract.
 
 ## Who owns what
 

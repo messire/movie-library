@@ -1,0 +1,82 @@
+[data-theme="solarpunk"] {
+  color-scheme: light;
+  --color-bg: #edf4e4;
+  --color-surface: #fbfdf7;
+  --color-surface-raised: #ffffff;
+  --color-surface-sunken: #f1f7ea;
+  --color-nav-bg: #dcebd0;
+  --color-nav-text: #1d2b1a;
+  --color-nav-active-bg: #2e7a31;
+  --color-nav-active-text: #ffffff;
+  --color-overlay: rgb(29 43 26 / 0.35);
+  --color-text: #1d2b1a;
+  --color-text-muted: #4a5e45;
+  --color-text-subtle: #687b62;
+  --color-text-inverse: #fbfdf7;
+  --color-border: #c9dcbb;
+  --color-border-strong: #8fb07c;
+  --color-accent: #2e7a31;
+  --color-accent-hover: #236126;
+  --color-accent-text: #ffffff;
+  --color-accent-soft: #dcefd6;
+  --color-selection: #d4ecc4;
+  --color-success: #286c2b;
+  --color-success-soft: #dcefd6;
+  --color-warning: #7a5600;
+  --color-warning-soft: #fbefc4;
+  --color-danger: #a83218;
+  --color-danger-soft: #f8e0d6;
+  --color-info: #1d6680;
+  --color-info-soft: #dbeef2;
+  --color-neutral: #4a5e45;
+  --color-neutral-soft: #e4eedb;
+  --color-progress-track: #dde9d1;
+  --focus-ring: 0 0 0 2px #fbfdf7, 0 0 0 4px #e0a400;
+  --font-body: "Nunito", "Segoe UI", sans-serif;
+  --font-heading: "Comfortaa", "Nunito", sans-serif;
+  --font-weight-heading: 700;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --shadow-1: 0 2px 10px rgb(46 122 49 / 0.10);
+  --shadow-2: 0 14px 40px rgb(46 122 49 / 0.20);
+  --app-backdrop: radial-gradient(circle at 92% -10%, rgb(255 214 90 / 0.45), transparent 35%), radial-gradient(ellipse at 0% 110%, rgb(120 180 90 / 0.25), transparent 45%);
+  --poster-bg: linear-gradient(160deg, #e6f2d8, #bcd9a6);
+  --poster-ink: #1f5a22;
+  --section-enter: sp-grow var(--motion-slow) cubic-bezier(0.2, 0.9, 0.3, 1.1);
+}
+@keyframes sp-grow { from { opacity: 0; transform: translateY(8px) scale(0.99); } to { opacity: 1; transform: none; } }
+
+[data-theme="solarpunk"] h1 { color: #1f5a22; }
+[data-theme="solarpunk"] .brand__mark { background: radial-gradient(circle at 30% 30%, #ffd65a, #e0a400); color: #1f5a22; border-radius: 50% 50% 50% 8px; }
+[data-theme="solarpunk"] .nav__item { border-radius: 999px; }
+[data-theme="solarpunk"] .ui-button { border-radius: 999px; }
+[data-theme="solarpunk"] .ui-table th { background: #e4eedb; color: #1f5a22; }
+[data-theme="solarpunk"] .ui-table-wrap, [data-theme="solarpunk"] .library-scroll { border-radius: 14px; }
+[data-theme="solarpunk"] .movie-card[aria-selected="true"] { box-shadow: 0 0 0 3px #e0a400; border-color: #e0a400; }
+
+/* Leaf placeholder */
+[data-theme="solarpunk"] .poster--leaf { border-radius: 14px 14px 0 0; }
+[data-theme="solarpunk"] .poster--leaf .poster__deco--1 { left: 50%; top: 50%; width: 64%; height: 46%; transform: translate(-50%, -54%) rotate(-24deg); background: linear-gradient(135deg, #6fae5a, #2e7a31); border-radius: 0 100% 0 100%; opacity: 0.35; }
+[data-theme="solarpunk"] .poster--leaf .poster__deco--2 { right: -10%; top: -10%; width: 50%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, rgb(255 214 90 / 0.8), transparent 65%); }
+[data-theme="solarpunk"] .poster--leaf .poster__initials { position: relative; font-family: "Comfortaa", sans-serif; }
+[data-theme="solarpunk"] .poster--leaf .poster__year { position: relative; }
+
+/* Vine progress: grows with the real value, a bud at the tip */
+[data-theme="solarpunk"] .ui-progress { height: 8px; overflow: visible; }
+[data-theme="solarpunk"] .ui-progress__bar { position: relative; background: linear-gradient(90deg, #8fc46f, #2e7a31); }
+[data-theme="solarpunk"] .ui-progress__bar::after { content: ""; position: absolute; right: -5px; top: -3px; width: 12px; height: 12px; border-radius: 0 100% 0 100%; background: #2e7a31; transform: rotate(-10deg); }
+[data-theme="solarpunk"] .ui-progress--indeterminate .ui-progress__bar::after, [data-theme="solarpunk"] .ui-progress[aria-valuenow="0"] .ui-progress__bar::after { display: none; }
+[data-theme="solarpunk"] .ui-progress--danger .ui-progress__bar { background: #a83218; }
+[data-theme="solarpunk"] .ui-progress--danger .ui-progress__bar::after { background: #a83218; }
+[data-theme="solarpunk"] .ui-progress--neutral .ui-progress__bar { background: #9db08f; }
+[data-theme="solarpunk"] .ui-progress--neutral .ui-progress__bar::after { background: #9db08f; }
+
+.sp-rays { position: absolute; right: -10vw; top: -10vh; width: 70vw; height: 70vh; background: repeating-conic-gradient(from 200deg at 100% 0%, rgb(255 214 90 / 0.10) 0deg 6deg, transparent 6deg 14deg); -webkit-mask: radial-gradient(circle at 100% 0%, #000, transparent 70%); mask: radial-gradient(circle at 100% 0%, #000, transparent 70%); animation: sp-turn 40s linear infinite alternate; transform-origin: 100% 0%; }
+@keyframes sp-turn { from { transform: rotate(-4deg); } to { transform: rotate(4deg); } }
+
+/* Completion: a sprout grows */
+[data-theme="solarpunk"] .fx-completion--sprout { border-radius: 18px; border: 2px solid #8fc46f; }
+[data-theme="solarpunk"] .fx-completion--sprout .fx-completion__mark { font-size: 26px; color: #2e7a31; transform-origin: bottom; animation: sp-sprout 600ms cubic-bezier(0.2, 1.4, 0.4, 1) both; }
+[data-theme="solarpunk"] .fx-completion--sprout .fx-completion__title { font-family: "Comfortaa", sans-serif; color: #1f5a22; }
+@keyframes sp-sprout { from { transform: scaleY(0); } to { transform: none; } }

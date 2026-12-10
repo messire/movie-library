@@ -1,0 +1,82 @@
+[data-theme="midnight-cinema"] {
+  color-scheme: dark;
+  --color-bg: #120d10;
+  --color-surface: #1d1519;
+  --color-surface-raised: #261b20;
+  --color-surface-sunken: #170f13;
+  --color-nav-bg: #0c0809;
+  --color-nav-text: #e9dcd2;
+  --color-nav-active-bg: #7a1f2b;
+  --color-nav-active-text: #fff3e6;
+  --color-overlay: rgb(0 0 0 / 0.6);
+  --color-text: #f1e6dc;
+  --color-text-muted: #b9a79a;
+  --color-text-subtle: #8f7d72;
+  --color-text-inverse: #120d10;
+  --color-border: #3a2a2f;
+  --color-border-strong: #5a4148;
+  --color-accent: #d4a24c;
+  --color-accent-hover: #e2b867;
+  --color-accent-text: #1a1206;
+  --color-accent-soft: #33261a;
+  --color-selection: #4a1f28;
+  --color-success: #8fd19a;
+  --color-success-soft: #1d3324;
+  --color-warning: #f0c36a;
+  --color-warning-soft: #3a2e15;
+  --color-danger: #ff9488;
+  --color-danger-soft: #3d1a1c;
+  --color-info: #e2b867;
+  --color-info-soft: #33261a;
+  --color-neutral: #c2b4aa;
+  --color-neutral-soft: #2e2427;
+  --color-progress-track: #2e2226;
+  --focus-ring: 0 0 0 2px #120d10, 0 0 0 4px #d4a24c;
+  --font-body: "PT Sans", "Segoe UI", sans-serif;
+  --font-heading: "Oswald", "PT Sans", sans-serif;
+  --font-weight-heading: 500;
+  --heading-transform: uppercase;
+  --heading-letter-spacing: 0.05em;
+  --radius-sm: 3px;
+  --radius-md: 4px;
+  --radius-lg: 8px;
+  --shadow-1: 0 2px 8px rgb(0 0 0 / 0.45);
+  --shadow-2: 0 12px 36px rgb(0 0 0 / 0.6), 0 0 0 1px #3a2a2f;
+  --app-backdrop: radial-gradient(ellipse 80% 60% at 50% -10%, rgb(212 162 76 / 0.10), transparent 70%), radial-gradient(ellipse at center, transparent 55%, rgb(0 0 0 / 0.55));
+  --poster-bg: linear-gradient(170deg, #3a1d24, #1a0f12 70%);
+  --poster-ink: #e9c98a;
+  --section-enter: mc-lights var(--motion-slow) ease-out;
+}
+@keyframes mc-lights { from { opacity: 0; filter: brightness(0.4); } to { opacity: 1; filter: none; } }
+
+[data-theme="midnight-cinema"] .nav { background-image: linear-gradient(180deg, #2a0c12, #0c0809 60%); }
+[data-theme="midnight-cinema"] .nav--top { background-image: linear-gradient(90deg, #2a0c12, #0c0809 40%, #0c0809 60%, #2a0c12); border-bottom: 1px solid #4a1f28; }
+[data-theme="midnight-cinema"] .brand__mark { background: #7a1f2b; color: #f0c36a; border-radius: 50%; }
+[data-theme="midnight-cinema"] .nav__item[aria-current="page"] { box-shadow: inset 0 -2px 0 #d4a24c; }
+[data-theme="midnight-cinema"] h1 { color: #f0c36a; text-shadow: 0 0 18px rgb(240 195 106 / 0.25); }
+
+/* Tickets: perforation between poster and stub, notched corners */
+[data-theme="midnight-cinema"] .movie-card { border-color: #4a3036; }
+[data-theme="midnight-cinema"] .movie-card__body { border-top: 2px dashed #5a4148; background: #241a1e; }
+[data-theme="midnight-cinema"] .movie-card[aria-selected="true"] { box-shadow: 0 0 0 2px #d4a24c, 0 0 22px rgb(212 162 76 / 0.25); }
+[data-theme="midnight-cinema"] .poster--ticket { border-radius: 0; }
+[data-theme="midnight-cinema"] .poster--ticket .poster__initials { font-family: "Oswald", sans-serif; letter-spacing: 0.08em; font-size: 30px; }
+[data-theme="midnight-cinema"] .poster--ticket .poster__deco--1 { inset: 8px; border: 1px solid rgb(233 201 138 / 0.35); }
+[data-theme="midnight-cinema"] .poster--ticket .poster__deco--2 { left: 0; right: 0; top: 0; height: 10px; background: repeating-linear-gradient(90deg, #0c0809 0 6px, transparent 6px 14px); opacity: 0.8; }
+
+/* Film-strip progress */
+[data-theme="midnight-cinema"] .ui-progress { height: 10px; border-radius: 2px; background: #0c0809; box-shadow: inset 0 0 0 1px #3a2a2f; }
+[data-theme="midnight-cinema"] .ui-progress::before { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(90deg, transparent 0 7px, rgb(255 255 255 / 0.10) 7px 10px); z-index: 1; pointer-events: none; }
+[data-theme="midnight-cinema"] .ui-progress__bar { border-radius: 0; background: linear-gradient(90deg, #a87a2c, #f0c36a); }
+
+[data-theme="midnight-cinema"] .ui-panel__header, [data-theme="midnight-cinema"] .ui-table th { background: #170f13; }
+[data-theme="midnight-cinema"] .ui-button--primary { box-shadow: 0 0 14px rgb(212 162 76 / 0.25); }
+
+/* Ambient: projector beam + dust */
+.mc-beam { position: absolute; left: 50%; top: -10%; width: 70vw; height: 120vh; transform: translateX(-50%); background: conic-gradient(from 168deg at 50% 0%, transparent 0deg, rgb(255 220 160 / 0.05) 10deg, rgb(255 220 160 / 0.08) 12deg, rgb(255 220 160 / 0.05) 14deg, transparent 24deg); animation: mc-flicker-free 9s ease-in-out infinite alternate; }
+@keyframes mc-flicker-free { from { opacity: 0.7; } to { opacity: 1; } }
+
+/* Completion: a ticket stub slides up */
+[data-theme="midnight-cinema"] .fx-completion--ticket { background: #f0dcb0; color: #2a0c12; border: 0; border-radius: 4px; border-left: 10px dotted #120d10; animation: fx-rise var(--motion-slow) var(--motion-ease); }
+[data-theme="midnight-cinema"] .fx-completion--ticket .fx-completion__title { font-family: "Oswald", sans-serif; text-transform: uppercase; letter-spacing: 0.08em; }
+[data-theme="midnight-cinema"] .fx-completion--ticket .fx-completion__mark { font-size: 22px; color: #7a1f2b; }

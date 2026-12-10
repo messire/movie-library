@@ -5,6 +5,7 @@ import { prepareApp } from "./shell/boot";
 import "./styles/tokens.css";
 import "./ui/ui.css";
 import "./presentation/presentation.css";
+import "./themes/fx/fx.css";
 
 async function start() {
   // A demo build ("vite --mode demo") runs in a browser against an in-memory backend; the

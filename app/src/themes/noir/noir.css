@@ -1,0 +1,82 @@
+[data-theme="noir"] {
+  color-scheme: light;
+  --color-bg: #d8d5cd;
+  --color-surface: #f2efe7;
+  --color-surface-raised: #f7f5ef;
+  --color-surface-sunken: #e8e4da;
+  --color-nav-bg: #1b1a19;
+  --color-nav-text: #ece8de;
+  --color-nav-active-bg: #ece8de;
+  --color-nav-active-text: #161514;
+  --color-overlay: rgb(20 20 20 / 0.5);
+  --color-text: #161514;
+  --color-text-muted: #4d4a45;
+  --color-text-subtle: #6b6760;
+  --color-text-inverse: #f2efe7;
+  --color-border: #bdb8ad;
+  --color-border-strong: #7d786f;
+  --color-accent: #161514;
+  --color-accent-hover: #3a3835;
+  --color-accent-text: #f2efe7;
+  --color-accent-soft: #e2ddd1;
+  --color-selection: #d4cdbd;
+  --color-success: #2f5d3a;
+  --color-success-soft: #dde6d8;
+  --color-warning: #7a5200;
+  --color-warning-soft: #ece1c8;
+  --color-danger: #a3121b;
+  --color-danger-soft: #f0d8d6;
+  --color-info: #2b3a4a;
+  --color-info-soft: #dde1e4;
+  --color-neutral: #4d4a45;
+  --color-neutral-soft: #e2ddd1;
+  --color-progress-track: #d8d3c7;
+  --color-progress-fill: #161514;
+  --focus-ring: 0 0 0 2px #f2efe7, 0 0 0 4px #a3121b;
+  --font-body: "PT Serif", Georgia, serif;
+  --font-heading: "Playfair Display", "PT Serif", serif;
+  --font-mono: "PT Mono", "Courier New", monospace;
+  --font-weight-heading: 700;
+  --radius-sm: 1px;
+  --radius-md: 2px;
+  --radius-lg: 2px;
+  --shadow-1: 1px 1px 0 #bdb8ad;
+  --shadow-2: 4px 4px 0 rgb(22 21 20 / 0.25);
+  --surface-texture: repeating-linear-gradient(0deg, transparent 0 23px, rgb(22 21 20 / 0.035) 23px 24px);
+  --app-backdrop: radial-gradient(ellipse at 30% 0%, rgb(255 255 255 / 0.35), transparent 60%);
+  --poster-bg: linear-gradient(180deg, #e9e3d3, #d9d1bd);
+  --poster-ink: #161514;
+  --section-enter: noir-file var(--motion-base) ease-out;
+}
+@keyframes noir-file { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+
+[data-theme="noir"] h1 { font-size: 24px; letter-spacing: -0.01em; border-bottom: 3px double #161514; padding-bottom: 2px; }
+[data-theme="noir"] .ui-panel__header { border-bottom: 2px solid #161514; }
+[data-theme="noir"] .ui-table th { background: #161514; color: #ece8de; text-transform: uppercase; letter-spacing: 0.06em; font-family: "PT Mono", monospace; font-size: 11px; }
+[data-theme="noir"] .ui-table tbody tr[aria-selected="true"] td { background: #d4cdbd; box-shadow: inset 3px 0 0 #a3121b; }
+[data-theme="noir"] .ui-badge { font-family: "PT Mono", monospace; text-transform: uppercase; letter-spacing: 0.04em; border: 1px solid currentColor; background: transparent; }
+[data-theme="noir"] .brand__mark { background: #a3121b; color: #f2efe7; border-radius: 0; transform: rotate(-4deg); }
+[data-theme="noir"] .nav__item { font-family: "PT Mono", monospace; text-transform: uppercase; font-size: 12px; letter-spacing: 0.06em; }
+
+/* Dossier cards: a folder tab and a paper clip */
+[data-theme="noir"] .movie-card { overflow: visible; margin-top: 10px; border-color: #9b9588; }
+[data-theme="noir"] .movie-card .poster { border-radius: 0; }
+[data-theme="noir"] .poster--dossier .poster__deco--1 { top: -9px; left: 12px; width: 44%; height: 10px; background: #e9e3d3; border: 1px solid #9b9588; border-bottom: 0; }
+[data-theme="noir"] .poster--dossier .poster__deco--2 { top: 10px; right: 14px; width: 10px; height: 34px; border: 2px solid #7d786f; border-radius: 6px; }
+[data-theme="noir"] .poster--dossier .poster__initials { font-family: "Playfair Display", serif; font-size: 34px; }
+[data-theme="noir"] .poster--dossier .poster__caption { font-family: "PT Mono", monospace; color: #a3121b; opacity: 1; letter-spacing: 0.05em; }
+[data-theme="noir"] .poster { overflow: visible; }
+
+/* Typewriter progress */
+[data-theme="noir"] .ui-progress { height: 8px; border-radius: 0; background: transparent; border: 1px solid #161514; }
+[data-theme="noir"] .ui-progress__bar { border-radius: 0; background: repeating-linear-gradient(90deg, #161514 0 5px, transparent 5px 7px); }
+[data-theme="noir"] .ui-progress--danger .ui-progress__bar { background: repeating-linear-gradient(90deg, #a3121b 0 5px, transparent 5px 7px); }
+
+.noir-smoke { position: absolute; inset: auto -20% -30% -20%; height: 60%; background: radial-gradient(ellipse at 30% 70%, rgb(120 118 112 / 0.18), transparent 60%), radial-gradient(ellipse at 70% 80%, rgb(120 118 112 / 0.14), transparent 55%); animation: noir-drift 28s ease-in-out infinite alternate; }
+@keyframes noir-drift { from { transform: translateX(-4%); } to { transform: translateX(4%); } }
+
+/* Completion: a red rubber stamp */
+[data-theme="noir"] .fx-completion--stamp { background: #f2efe7; border: 0; box-shadow: var(--shadow-2); flex-direction: column; align-items: flex-start; padding: var(--space-4) var(--space-5); }
+[data-theme="noir"] .fx-completion--stamp .fx-completion__title { display: inline-block; padding: 2px 10px; border: 3px solid #a3121b; color: #a3121b; font-family: "PT Mono", monospace; font-weight: 700; text-transform: uppercase; letter-spacing: 0.12em; transform: rotate(-6deg); animation: noir-stamp 360ms cubic-bezier(0.3, 1.6, 0.6, 1) both; }
+[data-theme="noir"] .fx-completion--stamp .fx-completion__text { margin-top: 8px; font-family: "PT Mono", monospace; }
+@keyframes noir-stamp { from { transform: rotate(-6deg) scale(2.2); opacity: 0; } to { transform: rotate(-6deg) scale(1); opacity: 1; } }

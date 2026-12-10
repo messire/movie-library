@@ -28,7 +28,10 @@ The interface is one app with interchangeable **layouts** (how the workspace is 
 **themes** (how it looks), chosen in *Настройки → Оформление*. Both are registered modules over
 the same feature controllers, so switching never loses unsaved input or restarts downloads.
 Layouts: Media Station (default), Cinema, Archive, Noir (Dashboard) — see
-[docs/ui/layouts.md](docs/ui/layouts.md). Defaults: layout Media Station, theme Arctic. Details: [docs/ui/README.md](docs/ui/README.md),
+[docs/ui/layouts.md](docs/ui/layouts.md). Themes: Arctic (default), Midnight Cinema, Noir, Cyberpunk,
+Synthwave, Retro VHS, RPG, Ronin, Corsair, Solarpunk — see [docs/ui/themes.md](docs/ui/themes.md)
+(screenshots in `docs/ui/themes/`). Animations can be turned off; the system reduced-motion setting
+always wins. Defaults: layout Media Station, theme Arctic. Details: [docs/ui/README.md](docs/ui/README.md),
 [ADR 0001](docs/adr/0001-ui-v2-presentation-architecture.md).
 
 ## Requirements

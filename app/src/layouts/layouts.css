@@ -10,3 +10,6 @@
 .pane--side { overflow: auto; background: var(--color-surface-sunken); padding: var(--space-3) var(--space-2); }
 .pane > .inspector { flex: 1; min-height: 0; }
 .ly-toolbar { display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap; }
+
+/* Section transitions: themes pick the keyframes through --section-enter (none by default). */
+[data-motion="on"] .ly-main, [data-motion="on"] .ms-main { animation: var(--section-enter, none); }

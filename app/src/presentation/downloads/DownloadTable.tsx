@@ -22,11 +22,10 @@ export function DownloadTable({
           <th>Тип</th>
           <th>Статус</th>
           <th>Прогресс</th>
-          <th className="num">Получено</th>
-          <th className="num">Размер</th>
+          <th className="num">Получено / размер</th>
           <th className="num">Скорость</th>
           <th className="num">Осталось</th>
-          <th className="num">Связи</th>
+          <th className="num" title="Пиры (торрент) или соединения (HTTP)">Связи</th>
           <th>Действия</th>
         </tr>
       </thead>
@@ -60,11 +59,14 @@ export function DownloadTable({
               <DownloadProgress state={vm.state} value={vm.percent} indeterminate={vm.indeterminate} label={`Прогресс: ${vm.title}`} />
               <span className="small mono">{vm.percent === null ? "?" : `${Math.floor(vm.percent)}%`}</span>
             </td>
-            <td className="num mono">{vm.downloadedText}</td>
-            <td className="num mono">{vm.totalText ?? "неизвестно"}</td>
+            <td className="num mono">
+              {vm.downloadedText} / {vm.totalText ?? "?"}
+            </td>
             <td className="num mono">{vm.speedText ?? (vm.state === "running" || vm.state === "metadata" ? "измеряется" : "—")}</td>
             <td className="num mono">{vm.etaText ?? "—"}</td>
-            <td className="num mono">{vm.connectionsText ?? "—"}</td>
+            <td className="num mono" title={vm.connectionsText ?? undefined}>
+              {vm.connectionsText ? vm.connectionsText.replace(/^\D+: /, "") : "—"}
+            </td>
             <td>
               <DownloadButtons vm={vm} actions={actions} compact />
             </td>
