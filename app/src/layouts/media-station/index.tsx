@@ -3,12 +3,14 @@
 import { isBool, isNumber, useLayoutPref } from "../../appearance/layoutPrefs";
 import { useNavigation } from "../../features/navigation";
 import { DownloadSummarySlot, ActiveDownloadsSlot, AddDownloadSlot, DownloadListSlot, DownloadSettingsPanelSlot, DownloadsHeaderSlot } from "../../slots/downloads";
-import { FolderChipsSlot, InspectorSlot, LibraryFilterSlot, LibraryHeaderSlot, LibraryMessagesSlot, LibraryTableSlot, useLibraryColumns } from "../../slots/library";
+import { FolderChipsSlot, LibraryFilterSlot, LibraryGridSlot, LibraryHeaderSlot, LibraryMessagesSlot, LibraryTableSlot, SortSelect, useCardWidth, useLibraryColumns, useLibraryView } from "../../slots/library";
+import { CardSize } from "../../presentation/library/CardSize";
+import { InspectorPane, ViewToggle } from "../shared";
 import { SettingsSlot } from "../../slots/settings";
 import { NavigationSlot, SectionSwitch } from "../../slots/shell";
-import { useLibrary } from "../../features/library/LibraryController";
 import { Button, IconButton, Splitter } from "../../ui/primitives";
 import type { LayoutDefinition } from "../types";
+import "../layouts.css";
 import "./media-station.css";
 
 const ID = "media-station";
@@ -50,26 +52,26 @@ function Dock() {
 }
 
 function LibrarySection() {
-  const lib = useLibrary();
   const [columns] = useLibraryColumns(ID);
-  const [width, setWidth] = useLayoutPref(`${ID}.inspectorWidth`, 360, isNumber);
+  const [view, setView] = useLibraryView(ID, "table");
+  const [cardWidth, setCardWidth] = useCardWidth(ID, 140);
   return (
     <div className="ms-library">
       <div className="ms-main">
-        <LibraryHeaderSlot />
+        <LibraryHeaderSlot>
+          {view === "grid" && <CardSize value={cardWidth} onChange={setCardWidth} />}
+          <ViewToggle value={view} onChange={setView} />
+        </LibraryHeaderSlot>
         <FolderChipsSlot />
-        <LibraryFilterSlot />
+        <LibraryFilterSlot>{view === "grid" && <SortSelect />}</LibraryFilterSlot>
         <LibraryMessagesSlot />
-        <LibraryTableSlot scrollKey={`${ID}.library`} columns={columns} />
+        {view === "table" ? (
+          <LibraryTableSlot scrollKey={`${ID}.library`} columns={columns} />
+        ) : (
+          <LibraryGridSlot scrollKey={`${ID}.grid`} cardWidth={cardWidth} />
+        )}
       </div>
-      {lib.selected && (
-        <>
-          <Splitter orientation="vertical" invert value={width} min={280} max={560} onChange={setWidth} label="Ширина панели фильма" />
-          <div className="ms-inspector" style={{ width }}>
-            <InspectorSlot />
-          </div>
-        </>
-      )}
+      <InspectorPane layoutId={ID} withPoster={view === "grid"} />
     </div>
   );
 }

@@ -1,0 +1,8 @@
+.showcase-home { overflow: hidden; }
+.showcase-hero { display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap; }
+.showcase-hero > .stack { gap: 0; margin-right: auto; }
+.showcase-search { width: min(320px, 100%); }
+.showcase-activity { padding: var(--space-2) var(--space-3); display: flex; flex-direction: column; gap: var(--space-1); }
+.showcase-activity .download-summary { flex-direction: row; align-items: center; gap: var(--space-3); }
+.showcase-activity .download-summary > .row { flex: 1; min-width: 0; }
+.showcase-activity .download-summary .ui-progress { width: 140px; }

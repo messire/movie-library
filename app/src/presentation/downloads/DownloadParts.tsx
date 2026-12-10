@@ -144,8 +144,58 @@ export function summaryLine(s: DownloadSummary): string {
 }
 
 /** Combined activity: what is running, the total measured speed and combined progress. */
-export function DownloadSummaryView({ summary, onOpenDownloads }: { summary: DownloadSummary; onOpenDownloads?: () => void }) {
+export function DownloadSummaryView({
+  summary,
+  onOpenDownloads,
+  stacked,
+}: {
+  summary: DownloadSummary;
+  onOpenDownloads?: () => void;
+  /** One fact per line, for narrow places. */
+  stacked?: boolean;
+}) {
   const { DownloadProgress } = useRenderers();
+  if (stacked) {
+    const lines: [string, number][] = [
+      ["Загружаются", summary.running],
+      ["В очереди", summary.queued],
+      ["На паузе", summary.paused],
+      ["С ошибкой", summary.failed],
+      ["Готово", summary.done],
+    ];
+    return (
+      <div className="download-summary download-summary--stacked small">
+        {summary.total === 0 ? (
+          <span className="muted">Загрузок нет</span>
+        ) : (
+          <ul className="download-summary__lines">
+            {lines
+              .filter(([, n]) => n > 0)
+              .map(([label, n]) => (
+                <li key={label}>
+                  <span className="muted">{label}</span>
+                  <span>{n}</span>
+                </li>
+              ))}
+            {summary.running > 0 && (
+              <li>
+                <span className="muted">Скорость</span>
+                <span className="mono">{summary.speedText ?? "измеряется"}</span>
+              </li>
+            )}
+          </ul>
+        )}
+        {summary.active > 0 && (
+          <DownloadProgress value={summary.percent} indeterminate={summary.percent === null && summary.running > 0} label="Общий прогресс активных загрузок" />
+        )}
+        {onOpenDownloads && (
+          <Button size="small" variant="ghost" onClick={onOpenDownloads}>
+            Все загрузки
+          </Button>
+        )}
+      </div>
+    );
+  }
   return (
     <div className="download-summary">
       <div className="row">

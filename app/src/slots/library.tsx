@@ -2,9 +2,12 @@
 // hold no state of their own beyond view-local UI (menus), so any number can be re-mounted.
 import type { ReactNode } from "react";
 import { useLibrary } from "../features/library/LibraryController";
-import { folderTree, hasFilters } from "../features/library/model";
-import { useScrollMemory } from "../features/navigation";
-import { useLayoutPref, isStringList } from "../appearance/layoutPrefs";
+import { collections, folderTree, hasFilters, type SortDir, type SortKey } from "../features/library/model";
+import { useNavigation, useScrollMemory } from "../features/navigation";
+import { useLayoutPref, isNumber, isStringList, oneOf } from "../appearance/layoutPrefs";
+import { MovieGrid } from "../presentation/library/MovieGrid";
+import { Dashboard } from "../presentation/library/Dashboard";
+import { Button, Select } from "../ui/primitives";
 import {
   FilterBar,
   FolderChips,
@@ -162,5 +165,103 @@ export function InspectorSlot({ withPoster }: { withPoster?: boolean }) {
       onReveal={() => void lib.revealMovie(m.id)}
       onClose={() => lib.select(null)}
     />
+  );
+}
+
+export const useCardWidth = (layoutId: string, fallback = 150) => useLayoutPref<number>(`${layoutId}.cardWidth`, fallback, isNumber);
+export const useLibraryView = (layoutId: string, fallback: "table" | "grid") =>
+  useLayoutPref<"table" | "grid">(`${layoutId}.libraryView`, fallback, oneOf("table", "grid"));
+
+export function LibraryGridSlot({ scrollKey, cardWidth }: { scrollKey: string; cardWidth: number }) {
+  const lib = useLibrary();
+  const scrollRef = useScrollMemory<HTMLDivElement>(scrollKey);
+  const { openMenu, element } = useMovieMenu();
+  if (!lib.visible.length) return <LibraryEmptySlot />;
+  return (
+    <div className="library-scroll library-scroll--grid" ref={scrollRef}>
+      <MovieGrid
+        movies={lib.visible}
+        selectedId={lib.selectedId}
+        onSelect={lib.select}
+        onOpen={lib.openMovie}
+        onContextMenu={openMenu}
+        cardWidth={cardWidth}
+      />
+      {element}
+    </div>
+  );
+}
+
+export function RandomMovieButton() {
+  const lib = useLibrary();
+  const nav = useNavigation();
+  return (
+    <Button
+      icon="shuffle"
+      disabled={!lib.movies.some((m) => !m.missing)}
+      onClick={() => {
+        lib.selectRandom();
+        nav.setLibraryMode("catalog");
+      }}
+    >
+      Случайный фильм
+    </Button>
+  );
+}
+
+export function SortSelect() {
+  const lib = useLibrary();
+  return (
+    <Select
+      aria-label="Сортировка"
+      value={`${lib.sort.key}:${lib.sort.dir}`}
+      onChange={(e) => {
+        const [key, dir] = e.target.value.split(":") as [SortKey, SortDir];
+        lib.setSort({ key, dir });
+      }}
+    >
+      {SORTS.map((s) => (
+        <option key={s.value} value={s.value}>
+          {s.label}
+        </option>
+      ))}
+    </Select>
+  );
+}
+
+const SORTS: { value: `${SortKey}:${SortDir}`; label: string }[] = [
+  { value: "title:asc", label: "По названию" },
+  { value: "addedAt:desc", label: "Сначала новые" },
+  { value: "rating:desc", label: "По оценке" },
+  { value: "year:desc", label: "По году, новые" },
+  { value: "year:asc", label: "По году, старые" },
+  { value: "size:desc", label: "По размеру" },
+];
+
+export function DashboardSlot({ cardWidth, scrollKey }: { cardWidth: number; scrollKey: string }) {
+  const lib = useLibrary();
+  const nav = useNavigation();
+  const scrollRef = useScrollMemory<HTMLDivElement>(scrollKey);
+  const { openMenu, element } = useMovieMenu();
+  const list = collections(lib.movies);
+  if (!list.length) return <LibraryEmptySlot />;
+  return (
+    <div className="library-scroll library-scroll--dashboard" ref={scrollRef}>
+      <Dashboard
+        collections={list}
+        selectedId={lib.selectedId}
+        onSelect={lib.select}
+        onOpen={lib.openMovie}
+        onContextMenu={openMenu}
+        cardWidth={cardWidth}
+        onShowAll={(c) => {
+          lib.clearFilters();
+          if (c.catalog.filters) lib.setFilters(c.catalog.filters);
+          if (c.catalog.sort) lib.setSort(c.catalog.sort);
+          nav.setLibraryMode("catalog");
+        }}
+      />
+      {element}
+    </div>
   );
 }

@@ -186,14 +186,15 @@ h3 { font-size: var(--font-size-md); }
   border: var(--panel-border); border-radius: var(--radius-md);
   background: var(--color-surface-raised); box-shadow: var(--shadow-2);
 }
-.ui-menu [role="menuitem"] {
+.ui-menu [role^="menuitem"] {
   display: flex; align-items: center; gap: var(--space-2); width: 100%;
   height: var(--control-height); padding: 0 var(--space-2);
   border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--color-text); font: inherit; text-align: left; cursor: pointer;
 }
-.ui-menu [role="menuitem"]:hover, .ui-menu [role="menuitem"]:focus-visible { background: var(--color-accent-soft); box-shadow: none; }
-.ui-menu [role="menuitem"][aria-disabled="true"] { opacity: 0.5; cursor: default; }
-.ui-menu [role="menuitem"].danger { color: var(--color-danger); }
+.ui-menu [role^="menuitem"]:hover, .ui-menu [role^="menuitem"]:focus-visible { background: var(--color-accent-soft); box-shadow: none; }
+.ui-menu [role^="menuitem"][aria-disabled="true"] { opacity: 0.5; cursor: default; }
+.ui-menu__check { display: inline-flex; width: var(--icon-size); }
+.ui-menu [role^="menuitem"].danger { color: var(--color-danger); }
 
 /* Dialog */
 .ui-dialog-backdrop { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; background: var(--color-overlay); }
