@@ -71,7 +71,7 @@ isolated temp data, local HTTP/tracker/seeder fixtures):
 
 ```bash
 cargo build --release -p ml-torrent --example native_fixtures
-cd app && npx tauri build && node e2e/native.cjs
+cd app && npx tauri build && node e2e/native.cjs   # system dialogs answered via UI Automation (native-dialog.ps1)
 ```
 
 `MOVIE_LIBRARY_DATA_DIR=<folder>` makes the app keep its database and torrent state in that folder

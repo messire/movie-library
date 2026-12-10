@@ -297,7 +297,7 @@ async fn a_torrent_already_in_the_session_goes_to_the_chosen_folder() {
             .resume
             .as_deref()
             .and_then(|j| serde_json::from_str::<serde_json::Value>(j).ok())
-            .and_then(|v| v["info_hash"].as_str().map(str::to_string));
+            .and_then(|v| v["infoHash"].as_str().map(str::to_string));
         if let Some(p) = hash
             .and_then(|h| leecher.progress(&h).ok())
             .and_then(|p| p.content_path)
