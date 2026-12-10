@@ -16,7 +16,7 @@ const ARCHIVE_COLUMNS = ["title", "year", "genres", "rating", "size", "addedAt"]
 function LibrarySection() {
   const [columns, setColumns] = useLibraryColumns(ID, [...ARCHIVE_COLUMNS]);
   return (
-    <div className="ly-section">
+    <div className="ly-section lib-section">
       <SidePane layoutId={ID} name="tree" label="Папки" initial={240}>
         <h2 className="archive-pane-title">Папки</h2>
         <FolderTreeSlot />

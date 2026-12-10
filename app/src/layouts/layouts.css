@@ -13,3 +13,43 @@
 
 /* Section transitions: themes pick the keyframes through --section-enter (none by default). */
 [data-motion="on"] .ly-main, [data-motion="on"] .ms-main { animation: var(--section-enter, none); }
+
+/* Limited space (#16, #17), every layout. At the 800×500 minimum window with the inspector,
+   folder tree, filters and dock open, the movie list keeps a header and whole rows/cards.
+   - Panes give way before the main column does: the main column keeps at least 320 px, the
+     inspector and side panes shrink down to their minimum (stored widths are untouched) and the
+     inspector never takes more than half of its section.
+   - When the main column itself is short or narrow, its header, folder chips, filters and cards
+     condense (container queries; structure only, no theme involvement). */
+.lib-section > .ms-main, .lib-section > .ly-main { min-width: min(320px, 100%); container: lib-main / size; }
+.lib-section > .pane--inspector { flex-shrink: 1; min-width: 260px; max-width: 50%; }
+.lib-section > .pane--side { flex-shrink: 1; min-width: 150px; }
+.lib-section .filter-bar .ui-search { min-width: 0; }
+
+@container lib-main (max-height: 540px) {
+  .lib-section :is(.view-header, .folder-chips, .filter-bar, .messages) { flex-shrink: 0; }
+  .lib-section :is(.library-scroll, .ui-table-wrap) { flex: 1 1 auto; min-height: 0; }
+  /* Folder chips: one row that scrolls sideways (focused chips scroll into view). */
+  .lib-section .folder-chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: thin; padding-bottom: 2px; }
+  .lib-section .folder-chip { flex-shrink: 0; max-width: 260px; }
+  /* Header: title and actions on one row. */
+  .lib-section .view-header { flex-wrap: nowrap; }
+  .lib-section .view-header__title { flex: 1 1 auto; overflow: hidden; }
+  .lib-section .view-header__title > * { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .lib-section .view-header > :not(.view-header__title) { flex-shrink: 0; flex-wrap: nowrap; }
+  /* Cards: a low poster strip and no genre line, so whole cards fit the short grid. The year is
+     still in the card text; captions/years drawn on the poster are left out of the strip. */
+  .lib-section .movie-grid .movie-card .poster { aspect-ratio: 4 / 1; }
+  .lib-section .movie-grid .movie-card .poster .poster__initials { font-size: 18px; }
+  .lib-section .movie-grid .movie-card :is(.poster__year, .poster__caption, .movie-card__genres) { display: none; }
+}
+
+@container lib-main (max-height: 540px) and (max-width: 620px) {
+  /* Filters: search on one row, the selects share the next one. */
+  .lib-section .filter-bar .ui-search { flex: 1 1 100%; }
+  .lib-section .filter-bar .ui-select { flex: 1 1 0; min-width: 0; max-width: none; }
+  .lib-section .filter-bar { row-gap: var(--space-1); }
+  /* Header actions keep their icons, tooltips and accessible names; the visible words go. */
+  .lib-section .view-header :is(.ui-button__label, .card-size__label) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .lib-section .view-header .card-size input { width: 90px; }
+}

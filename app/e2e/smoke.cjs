@@ -1,14 +1,19 @@
 // Browser smoke over the integration matrix (#9).
 //
-// Level of verification: the real UI bundle in Chromium against the in-memory demo backend
-// (src/demo/mockBackend.ts). It checks rendering, layout defects, accessibility basics and
-// front-end behaviour; it does NOT exercise the Rust backend, the file system or the network.
+// Level of verification: the PRODUCTION UI bundle (vite build --mode demo → dist-demo, served by
+// vite preview; marked html[data-backend=mock]) in Chromium against the in-memory MOCK backend
+// (src/demo/mockBackend.ts). It checks rendering, real reachability of actions, measured contrast,
+// layout defects and front-end behaviour; it does NOT exercise the Rust backend, the file system
+// or the network (see docs/ui/integration-report.md for the native checks).
 //
 // Usage (from app/):  npm run e2e            # all checks + screenshots into docs/ui/matrix/
 //                     npm run e2e -- --no-shots
+//                     npm run e2e -- --server=dev       # Vite dev server instead of the bundle
+//                     npm run e2e -- --only=ms-min      # some groups (see `want` below)
 // Needs Chromium for Playwright once: npx playwright install chromium
 // (or set PW_CHROMIUM to a Chromium executable).
 const { chromium } = require("playwright");
+const { reachability, contrastAudit, stateAudit, failures: contrastFailures } = require("./checks.cjs");
 const { spawn } = require("node:child_process");
 const fs = require("node:fs");
 const path = require("node:path");
@@ -18,12 +23,18 @@ const OUT = path.join(APP, "..", "docs", "ui", "matrix");
 const PORT = 1431;
 const BASE = `http://localhost:${PORT}`;
 const SHOTS = !process.argv.includes("--no-shots");
+const DEV = process.argv.includes("--server=dev");
 // --only=group[,group]: run some groups (matrix-desktop, matrix-min, matrix-wide, extras, ms-min, behaviour).
 const ONLY = (process.argv.find((a) => a.startsWith("--only=")) || "").slice(7).split(",").filter(Boolean);
 const want = (g) => !ONLY.length || ONLY.includes(g);
 
-const LAYOUTS = ["media-station", "cinema", "archive", "showcase"];
-const THEMES = ["arctic", "midnight-cinema", "noir", "cyberpunk", "synthwave", "retro-vhs", "rpg", "ronin", "corsair", "solarpunk"];
+const arg = (k) => (process.argv.find((a) => a.startsWith(`--${k}=`)) || "").slice(k.length + 3).split(",").filter(Boolean);
+const ALL_LAYOUTS = ["media-station", "cinema", "archive", "showcase"];
+const ALL_THEMES = ["arctic", "midnight-cinema", "noir", "cyberpunk", "synthwave", "retro-vhs", "rpg", "ronin", "corsair", "solarpunk"];
+// --layouts=a,b / --themes=x,y narrow the matrix while debugging (results.json is not written then).
+const LAYOUTS = arg("layouts").length ? arg("layouts") : ALL_LAYOUTS;
+const THEMES = arg("themes").length ? arg("themes") : ALL_THEMES;
+const PARTIAL = LAYOUTS.length < ALL_LAYOUTS.length || THEMES.length < ALL_THEMES.length;
 const STATES = ["В очереди", "Поиск метаданных", "Загружается", "Пауза", "Ошибка", "Готово", "Готово, раздаётся"];
 const SIZES = { min: [800, 500], desktop: [1280, 800], wide: [1920, 1080] };
 
@@ -38,10 +49,14 @@ function record(name, problems, extra = {}) {
 }
 
 async function startServer() {
-  const vite = spawn(process.execPath, [path.join(APP, "node_modules", "vite", "bin", "vite.js"), "--mode", "demo", "--port", String(PORT), "--strictPort"], {
-    cwd: APP,
-    stdio: ["ignore", "pipe", "pipe"],
-  });
+  const viteBin = path.join(APP, "node_modules", "vite", "bin", "vite.js");
+  if (!DEV) {
+    // Production bundle of the demo build (same code as the app, mock backend instead of Tauri).
+    const { status } = require("node:child_process").spawnSync(process.execPath, [viteBin, "build", "--mode", "demo", "--outDir", "dist-demo", "--logLevel", "warn"], { cwd: APP, stdio: "inherit" });
+    if (status !== 0) throw new Error("demo build failed");
+  }
+  const args = DEV ? [viteBin, "--mode", "demo", "--port", String(PORT), "--strictPort"] : [viteBin, "preview", "--outDir", "dist-demo", "--port", String(PORT), "--strictPort"];
+  const vite = spawn(process.execPath, args, { cwd: APP, stdio: ["ignore", "pipe", "pipe"] });
   await new Promise((resolve, reject) => {
     const t = setTimeout(() => reject(new Error("vite did not start")), 30000);
     vite.stdout.on("data", (d) => String(d).includes("Local") && (clearTimeout(t), resolve()));
@@ -78,7 +93,7 @@ const navTo = (page, name) => page.getByRole("navigation", { name: "Раздел
 /** Generic defect checks for whatever is on screen. */
 async function inspect(page, required) {
   return page.evaluate(
-    ({ required, STATES }) => {
+    ({ required }) => {
       const problems = [];
       const vw = innerWidth;
       const doc = document.scrollingElement;
@@ -109,48 +124,10 @@ async function inspect(page, required) {
           problems.push(`clipped text: <${el.tagName.toLowerCase()}> "${name(el).slice(0, 40)}"`);
         }
       }
-      // Contrast of status words over their real background.
-      const rgba = (c) => (c.match(/[\d.]+/g) || []).map(Number);
-      const lum = ([r, g, b]) => {
-        const f = (v) => ((v /= 255) <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
-        return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
-      };
-      const bgOf = (el) => {
-        const layers = [];
-        for (let e = el; e; e = e.parentElement) {
-          const s = getComputedStyle(e);
-          if (s.backgroundImage !== "none") return null; // gradient/texture: measured by eye
-          const c = rgba(s.backgroundColor);
-          if ((c[3] ?? 1) > 0) {
-            layers.push(c);
-            if ((c[3] ?? 1) >= 1) break;
-          }
-        }
-        let out = [255, 255, 255];
-        for (const c of layers.reverse()) {
-          const a = c[3] ?? 1;
-          out = out.map((v, i) => v * (1 - a) + c[i] * a);
-        }
-        return out;
-      };
-      const contrasts = [];
-      for (const label of STATES) {
-        const els = [...document.querySelectorAll("body *")].filter((e) => e.childElementCount === 0 && e.textContent.trim() === label && visible(e));
-        for (const el of els.slice(0, 1)) {
-          const bg = bgOf(el);
-          if (!bg) continue;
-          const fg = rgba(getComputedStyle(el).color);
-          const a = fg[3] ?? 1;
-          const mixed = fg.slice(0, 3).map((v, i) => v * a + bg[i] * (1 - a));
-          const [x, y] = [lum(mixed), lum(bg)].sort((p, q) => q - p);
-          const ratio = (x + 0.05) / (y + 0.05);
-          contrasts.push(ratio);
-          if (ratio < 4.5) problems.push(`status "${label}" contrast ${ratio.toFixed(2)} < 4.5`);
-        }
-      }
-      return { problems, minContrast: contrasts.length ? Math.min(...contrasts) : null };
+      // Contrast is measured separately on rendered pixels (checks.cjs: contrastAudit).
+      return { problems };
     },
-    { required, STATES },
+    { required },
   );
 }
 
@@ -289,31 +266,58 @@ async function downloadsWithSettings(page) {
   await page.waitForTimeout(250);
 }
 
+const SETTINGS_ACTIONS = ["Одновременно", "Соединений на файл", "Выбрать"];
+
+/** One screen: real reachability of the actions, generic defects, and (desktop) measured contrast. */
+async function screen(page, name, actions, { contrast, list }) {
+  const out = { problems: [] };
+  const reach = await reachability(page, actions);
+  out.reach = reach.actions;
+  out.problems.push(...reach.problems.map((p) => `${name}: ${p}`));
+  const generic = await inspect(page, []);
+  out.problems.push(...generic.problems.map((p) => `${name}: ${p}`));
+  if (list) {
+    out.list = await listUsability(page);
+    out.problems.push(...listProblems(out.list).map((p) => `${name}: ${p}`));
+  }
+  if (contrast) {
+    const a = await contrastAudit(page);
+    const st = await stateAudit(page);
+    out.contrast = { base: a.summary, states: st.summary };
+    out.contrastItems = [...a.items, ...st.items].filter((i) => i.method !== "measured" || !i.pass).map(({ box, fillBox, trackBox, color, opacity, ...rest }) => rest);
+    out.problems.push(...[...contrastFailures(a), ...contrastFailures(st)].map((p) => `${name}: ${p}`));
+  }
+  return out;
+}
+
 async function matrix(browser, size, density, withShots) {
+  const contrast = size === "desktop";
   for (const layout of LAYOUTS) {
     for (const theme of THEMES) {
       const tag = `${layout} × ${theme} @${size}/${density}`;
       const { page, errors } = await open(browser, { layout, theme, density, size });
       const problems = [];
+      const screens = {};
       try {
         if ((await page.evaluate(() => document.documentElement.dataset.theme)) !== theme) problems.push("theme not applied");
+        if ((await page.evaluate(() => document.documentElement.dataset.backend)) !== "mock") problems.push("demo bundle is not marked as mock");
         if (layout === "showcase") {
           await page.getByRole("heading", { name: "Недавно добавленные" }).waitFor();
-          problems.push(...(await inspect(page, ["Весь каталог"])).problems);
+          screens.dashboard = await screen(page, "dashboard", ["Весь каталог"], { contrast });
           if (withShots) await shot(page, `${layout}/${theme}-dashboard.jpg`);
         }
         await libraryWithInspector(page, layout);
-        const lib = await inspect(page, LIB_ACTIONS);
-        problems.push(...lib.problems.map((p) => `library: ${p}`));
+        screens.library = await screen(page, "library", LIB_ACTIONS, { contrast, list: true });
         if (withShots) await shot(page, `${layout}/${theme}-library.jpg`);
         if (size === "desktop") problems.push(...(await focusRingVisible(page)).map((p) => `library: ${p}`));
         await downloadsWithSettings(page);
-        const dl = await inspect(page, DL_ACTIONS);
-        problems.push(...dl.problems.map((p) => `downloads: ${p}`));
+        screens.downloads = await screen(page, "downloads", [...DL_ACTIONS, ...SETTINGS_ACTIONS], { contrast });
         if (withShots) await shot(page, `${layout}/${theme}-downloads.jpg`);
-        record(tag, [...problems, ...errors], { minStatusContrast: dl.minContrast && Number(dl.minContrast.toFixed(2)) });
+        for (const sc of Object.values(screens)) problems.push(...sc.problems);
+        for (const sc of Object.values(screens)) delete sc.problems;
+        record(tag, [...problems, ...errors], { layout, theme, size, density, screens });
       } catch (e) {
-        record(tag, [...problems, ...errors, `step failed: ${e.message.split("\n")[0]}`]);
+        record(tag, [...problems, ...errors, `step failed: ${e.message.split("\n")[0]}`], { layout, theme, size, density, screens });
       }
       await page.close();
     }
@@ -438,19 +442,62 @@ async function mediaStationMinimum(browser) {
 }
 
 async function behaviour(browser) {
+  // Production demo bundle is marked as mock, and its assets are hashed build files.
+  {
+    const { page } = await open(browser, { query: "" });
+    const info = await page.evaluate(() => ({
+      backend: document.documentElement.dataset.backend,
+      title: document.title,
+      scripts: [...document.querySelectorAll("script[src]")].map((s) => s.getAttribute("src")),
+    }));
+    const prod = info.scripts.some((s) => /\/assets\/[^/]+-[A-Za-z0-9_-]{6,}\.js$/.test(s));
+    record(`bundle is ${DEV ? "the dev server" : "the production build"} and marked as mock`, [
+      ...(info.backend === "mock" && /мок/.test(info.title) ? [] : [`marker: ${JSON.stringify(info)}`]),
+      ...(DEV || prod ? [] : [`not a production bundle: ${info.scripts.join(", ")}`]),
+    ]);
+    await page.close();
+  }
+  // Drafts survive layout and theme switches in the real bundle (#14 scenario, without a save).
+  {
+    const { page, errors } = await open(browser, { query: "?frozen" });
+    await libraryWithInspector(page, "media-station");
+    await page.getByLabel("Название").fill("Черновик B");
+    await navTo(page, "Загрузки");
+    await page.getByLabel("Ссылка на файл или magnet").fill("https://example.org/draft.mkv");
+    await navTo(page, "Настройки");
+    await page.getByLabel("Одновременно").fill("9");
+    await page.getByRole("radiogroup", { name: "Компоновка" }).getByRole("radio", { name: /^Archive/ }).click();
+    await page.getByRole("radiogroup", { name: "Тема" }).getByRole("radio", { name: /^RPG/ }).click();
+    await page.waitForSelector('html[data-theme="rpg"]');
+    await page.getByRole("radiogroup", { name: "Компоновка" }).getByRole("radio", { name: /^Cinema/ }).click();
+    const settings = await page.getByLabel("Одновременно").inputValue();
+    await navTo(page, "Загрузки");
+    const link = await page.getByLabel("Ссылка на файл или magnet").first().inputValue();
+    await navTo(page, "Библиотека");
+    const title = await page.getByLabel("Название").inputValue();
+    const problems = [];
+    if (title !== "Черновик B") problems.push(`movie draft: ${title}`);
+    if (link !== "https://example.org/draft.mkv") problems.push(`link: ${link}`);
+    if (settings !== "9") problems.push(`settings draft: ${settings}`);
+    record("drafts survive layout/theme switches (browser)", [...problems, ...errors]);
+    await page.close();
+  }
   // Lazy themes: only the chosen theme's module is fetched; another loads when picked.
+  // Dev server: /themes/<id>/… URLs. Production bundle: lazy chunks named assets/theme-<hash>.
   {
     const { page } = await open(browser, { theme: "arctic", query: "" });
     const seen = [];
     page.on("request", (r) => seen.push(r.url()));
     const initial = await page.evaluate(() => performance.getEntriesByType("resource").map((e) => e.name));
-    const others = initial.filter((u) => /\/themes\/(?!arctic\/|fx\/)[a-z-]+\/(?!index\.ts)/.test(u));
+    const isThemeChunk = (u) => (DEV ? /\/themes\/(?!fx\/)[a-z-]+\/(?!index\.ts)/.test(u) : /\/assets\/theme-[^/]+\.(js|css)$/.test(u));
+    const atStart = initial.filter(isThemeChunk);
+    const others = DEV ? atStart.filter((u) => !u.includes("/themes/arctic/")) : atStart.filter((u) => u.endsWith(".js")).slice(1);
     await navTo(page, "Настройки");
     await page.getByRole("radiogroup", { name: "Тема" }).getByRole("radio", { name: /^Synthwave/ }).click();
     await page.waitForSelector('html[data-theme="synthwave"]');
-    const fetched = seen.some((u) => u.includes("/themes/synthwave/"));
+    const fetched = seen.some((u) => (DEV ? u.includes("/themes/synthwave/") : isThemeChunk(u)));
     record("themes load lazily", [
-      ...(others.length ? [`fetched at start: ${others.join(", ")}`] : []),
+      ...(others.length ? [`other themes fetched at start: ${others.join(", ")}`] : []),
       ...(fetched ? [] : ["picking Synthwave fetched nothing"]),
     ]);
     // Persistence across a restart.
@@ -476,7 +523,8 @@ async function behaviour(browser) {
   }
   {
     const { page, errors } = await open(browser, { theme: "noir" });
-    await page.route("**/themes/cyberpunk/**", (r) => r.abort());
+    // Every theme chunk requested from now on fails (Noir's is loaded already).
+    await page.route(DEV ? "**/themes/cyberpunk/**" : "**/assets/theme-*", (r) => r.abort());
     await navTo(page, "Настройки");
     await page.getByRole("radiogroup", { name: "Тема" }).getByRole("radio", { name: /^Cyberpunk/ }).click();
     await page.waitForTimeout(1500);
@@ -509,12 +557,74 @@ async function behaviour(browser) {
   }
 }
 
+let browserVersion = null;
+
+function contrastTotals(filter = () => true) {
+  const t = { measured: 0, pass: 0, fail: 0, manual: 0, skip: 0 };
+  for (const r of results.filter(filter)) {
+    for (const sc of Object.values(r.screens || {})) {
+      for (const part of Object.values(sc.contrast || {})) for (const k of Object.keys(t)) t[k] += part[k];
+    }
+  }
+  return t;
+}
+
+function totals() {
+  const matrix = results.filter((r) => r.layout);
+  return {
+    checks: results.length,
+    passed: results.filter((r) => r.ok).length,
+    combinations: new Set(matrix.map((r) => `${r.layout}/${r.theme}`)).size,
+    matrixRuns: matrix.length,
+    matrixPassed: matrix.filter((r) => r.ok).length,
+    contrast: contrastTotals((r) => !!r.layout),
+  };
+}
+
+function summaryMarkdown(meta) {
+  const t = totals();
+  const lines = [
+    "# Browser matrix — summary",
+    "",
+    `Generated by \`npm run e2e\` (app/e2e/smoke.cjs). Level: ${meta.level}. Bundle: ${meta.bundle}.`,
+    `Commit: \`${meta.commit}\`, Chromium ${meta.chromium}, ${meta.date}.`,
+    "",
+    `Checks: **${t.passed}/${t.checks}** passed. Matrix: ${t.combinations} combinations, ${t.matrixPassed}/${t.matrixRuns} runs passed`,
+    "(4 layouts × 10 themes × 1280×800/standard, 800×500/compact, 800×500/standard, 1920×1080/standard).",
+    "",
+    `Contrast (measured on rendered pixels, 1280×800, library + downloads [+ dashboard], base + hover/focus states):`,
+    `measured **${t.contrast.measured}** (pass ${t.contrast.pass}, fail ${t.contrast.fail}), manual ${t.contrast.manual}, skipped ${t.contrast.skip}.`,
+    "Manual = text painted by a gradient/clip or indeterminate progress (see integration-report.md); skipped = disabled controls.",
+    "",
+    "| Layout × theme | 1280×800 | 800×500 compact | 800×500 standard | 1920×1080 | Contrast measured pass/fail · manual · skip | Min ratio |",
+    "|---|---|---|---|---|---|---|",
+  ];
+  for (const layout of LAYOUTS) {
+    for (const theme of THEMES) {
+      const rs = results.filter((r) => r.layout === layout && r.theme === theme);
+      const cell = (size, density) => {
+        const r = rs.find((x) => x.size === size && x.density === density);
+        return !r ? "—" : r.ok ? "✓" : "✗";
+      };
+      const c = contrastTotals((r) => r.layout === layout && r.theme === theme);
+      let min = null;
+      for (const r of rs) for (const sc of Object.values(r.screens || {})) for (const part of Object.values(sc.contrast || {})) if (part.min !== null && (min === null || part.min < min)) min = part.min;
+      lines.push(`| ${layout} × ${theme} | ${cell("desktop", "standard")} | ${cell("min", "compact")} | ${cell("min", "standard")} | ${cell("wide", "standard")} | ${c.pass}/${c.fail} · ${c.manual} · ${c.skip} | ${min ?? "—"} |`);
+    }
+  }
+  const other = results.filter((r) => !r.layout);
+  lines.push("", "## Other checks", "", ...other.map((r) => `- ${r.ok ? "✓" : "✗"} ${r.name}${r.ok ? "" : ` — ${r.problems.join("; ")}`}`), "");
+  return lines.join("\n");
+}
+
 (async () => {
   const vite = await startServer();
   const browser = await chromium.launch(process.env.PW_CHROMIUM ? { executablePath: process.env.PW_CHROMIUM } : {});
+  browserVersion = browser.version();
   try {
     if (want("matrix-desktop")) await matrix(browser, "desktop", "standard", SHOTS);
     if (want("matrix-min")) await matrix(browser, "min", "compact", false);
+    if (want("matrix-min")) await matrix(browser, "min", "standard", false);
     if (want("matrix-wide")) await matrix(browser, "wide", "standard", false);
     if (want("extras")) await extras(browser);
     if (want("ms-min")) await mediaStationMinimum(browser);
@@ -524,7 +634,23 @@ async function behaviour(browser) {
     vite.kill();
   }
   fs.mkdirSync(OUT, { recursive: true });
-  if (!ONLY.length) fs.writeFileSync(path.join(OUT, "results.json"), JSON.stringify({ level: "Chromium + mock backend", results }, null, 2) + "\n");
+  if (!ONLY.length && !PARTIAL) {
+    const meta = {
+      level: "Chromium (Playwright) + MOCK backend; not the Rust backend",
+      bundle: DEV ? "Vite dev server (--server=dev)" : "production bundle: vite build --mode demo (dist-demo) served by vite preview, html[data-backend=mock]",
+      commit: (() => {
+        try {
+          return require("node:child_process").execSync("git rev-parse --short HEAD", { cwd: APP }).toString().trim();
+        } catch {
+          return null;
+        }
+      })(),
+      chromium: browserVersion,
+      date: new Date().toISOString(),
+    };
+    fs.writeFileSync(path.join(OUT, "results.json"), JSON.stringify({ ...meta, totals: totals(), results }, null, 2) + "\n");
+    fs.writeFileSync(path.join(OUT, "summary.md"), summaryMarkdown(meta));
+  }
   console.log(`\n${results.length - failures}/${results.length} passed`);
   process.exit(failures ? 1 : 0);
 })();

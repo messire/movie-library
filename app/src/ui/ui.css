@@ -93,7 +93,7 @@ html[data-theme] :focus-visible { box-shadow: var(--focus-ring); }
 .ui-search .ui-icon { position: absolute; left: var(--space-2); color: var(--color-text-subtle); pointer-events: none; }
 .ui-search .ui-input { padding-left: calc(var(--space-2) * 2 + var(--icon-size)); }
 .ui-field { display: flex; flex-direction: column; gap: var(--space-1); font-size: var(--font-size-sm); color: var(--color-text-muted); min-width: 0; }
-.ui-field > .ui-field__hint { font-size: var(--font-size-xs); color: var(--color-text-subtle); }
+.ui-field > .ui-field__hint { font-size: var(--font-size-xs); color: var(--color-text-muted); }
 .ui-field-row { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); }
 .ui-check { display: flex; align-items: center; gap: var(--space-2); cursor: pointer; }
 .ui-check input { width: 16px; height: 16px; accent-color: var(--color-accent); }

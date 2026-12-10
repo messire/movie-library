@@ -86,7 +86,7 @@ function LibrarySection() {
   const nav = useNavigation();
   const [cardWidth, setCardWidth] = useCardWidth(ID, 130);
   return (
-    <div className="ly-section">
+    <div className="ly-section lib-section">
       {nav.libraryMode === "dashboard" ? <Home cardWidth={cardWidth} /> : <Catalog cardWidth={cardWidth} setCardWidth={setCardWidth} />}
       <InspectorPane layoutId={ID} withPoster />
     </div>

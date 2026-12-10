@@ -38,7 +38,13 @@ pub fn run() {
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_opener::init())
         .setup(|app| {
-            let dir = app.path().app_data_dir()?;
+            // MOVIE_LIBRARY_DATA_DIR keeps all app data (library database, torrent state) in
+            // another folder: used by the native end-to-end check (app/e2e/native.cjs) so it
+            // never touches the user's own library; also handy for a portable setup.
+            let dir = match std::env::var_os("MOVIE_LIBRARY_DATA_DIR") {
+                Some(d) if !d.is_empty() => std::path::PathBuf::from(d),
+                _ => app.path().app_data_dir()?,
+            };
             std::fs::create_dir_all(&dir)?;
             let db = Arc::new(Db::open(&dir.join("library.db"))?);
 

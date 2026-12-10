@@ -20,15 +20,15 @@
   --color-accent-text: #ffffff;
   --color-accent-soft: #f5e1dc;
   --color-selection: #efe0d0;
-  --color-success: #3d6b4a;
+  --color-success: #2f5a3b;
   --color-success-soft: #e1ebe0;
-  --color-warning: #7d5300;
+  --color-warning: #6b4700;
   --color-warning-soft: #f2e6cc;
   --color-danger: #a3241a;
   --color-danger-soft: #f5dcd8;
   --color-info: #2f4f6f;
   --color-info-soft: #e0e7ee;
-  --color-neutral: #5e5850;
+  --color-neutral: #4f4a43;
   --color-neutral-soft: #ebe5da;
   --color-progress-track: #e6dfd2;
   --color-progress-fill: #1c1a17;
@@ -55,7 +55,7 @@
 [data-theme="ronin"] .brand__mark { background: #b8322a; color: #fff; border-radius: 0; }
 [data-theme="ronin"] .nav { border-color: #1c1a17; }
 [data-theme="ronin"] .nav--top { border-bottom-width: 2px; }
-[data-theme="ronin"] .ui-table th { background: transparent; border-bottom: 2px solid #1c1a17; color: #1c1a17; font-family: "Noto Serif", serif; }
+[data-theme="ronin"] .ui-table th { background: var(--color-surface); border-bottom: 2px solid #1c1a17; color: #1c1a17; font-family: "Noto Serif", serif; }
 [data-theme="ronin"] .ui-table tbody tr[aria-selected="true"] td { box-shadow: inset 3px 0 0 #b8322a; }
 [data-theme="ronin"] .movie-card { border-color: #ddd4c4; box-shadow: none; }
 [data-theme="ronin"] .movie-card[aria-selected="true"] { box-shadow: 0 0 0 1px #b8322a; border-color: #b8322a; }
@@ -69,9 +69,9 @@
 /* Ink-stroke progress with a tapered edge */
 [data-theme="ronin"] .ui-progress { height: 6px; border-radius: 0; background: #e6dfd2; }
 [data-theme="ronin"] .ui-progress__bar { border-radius: 0 6px 6px 0; background: linear-gradient(90deg, rgb(28 26 23 / 0.6), #1c1a17 40%); }
-[data-theme="ronin"] .ui-progress--success .ui-progress__bar { background: linear-gradient(90deg, rgb(61 107 74 / 0.6), #3d6b4a 40%); }
+[data-theme="ronin"] .ui-progress--success .ui-progress__bar { background: linear-gradient(90deg, rgb(47 90 59 / 0.75), #2f5a3b 40%); }
 [data-theme="ronin"] .ui-progress--danger .ui-progress__bar { background: #b8322a; }
-[data-theme="ronin"] .ui-progress--neutral .ui-progress__bar { background: #a89c86; }
+[data-theme="ronin"] .ui-progress--neutral .ui-progress__bar { background: #6e6456; }
 
 /* Completion: a vermilion hanko seal pressed beside a brush stroke */
 [data-theme="ronin"] .fx-completion--hanko { background: #fbf8f2; border: 1px solid #1c1a17; border-radius: 0; }
