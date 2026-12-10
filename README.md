@@ -15,9 +15,20 @@ crates/
   ml-download/      HTTP download engine: multi-connection with work stealing, resumable
   ml-torrent/       torrent client (magnet links, .torrent files) on top of librqbit
   ml-manager/       download queue, persisted state, finished files -> library
-app/                React UI
+app/                React UI (layouts × themes over shared feature controllers)
   src-tauri/        Tauri shell: commands, events, window
+docs/
+  adr/              architecture decisions
+  ui/               UI architecture: state ownership, slots, extension rules
 ```
+
+## UI
+
+The interface is one app with interchangeable **layouts** (how the workspace is arranged) and
+**themes** (how it looks), chosen in *Настройки → Оформление*. Both are registered modules over
+the same feature controllers, so switching never loses unsaved input or restarts downloads.
+Defaults: layout Media Station, theme Arctic. Details: [docs/ui/README.md](docs/ui/README.md),
+[ADR 0001](docs/adr/0001-ui-v2-presentation-architecture.md).
 
 ## Requirements
 
@@ -43,7 +54,12 @@ cargo test --workspace
 cargo clippy --workspace --all-targets -- -D warnings
 cargo fmt --all -- --check
 npm run typecheck --prefix app
+npm test --prefix app            # frontend unit, contract and integration tests (mock backend)
+npm run build --prefix app
 ```
+
+UI without the desktop shell: `npm run demo --prefix app` serves the interface in a browser on
+an in-memory **mock** backend (sample library and downloads; nothing touches the disk).
 
 ## Release build
 

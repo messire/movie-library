@@ -1,0 +1,249 @@
+// In-memory stand-in for the Tauri backend: used by tests, the browser demo build
+// ("npm run demo") and the screenshot matrix. It is a MOCK: it checks the UI against the same
+// command names and payloads, not the real Rust engine.
+import { clearMocks, mockIPC } from "@tauri-apps/api/mocks";
+import { emit } from "@tauri-apps/api/event";
+import type { Download, DownloadSettings, Folder, Movie, MovieDetails } from "../api";
+
+export type Fixture = "demo" | "empty" | "large";
+
+export interface MockCall {
+  cmd: string;
+  args: Record<string, unknown>;
+}
+
+export interface MockBackend {
+  calls: MockCall[];
+  movies: Movie[];
+  folders: Folder[];
+  downloads: Download[];
+  settings: DownloadSettings;
+  /** Dialog answers: what `ask` returns and what `open` picks. */
+  dialog: { ask: boolean; open: string | string[] | null };
+  /** Moves time forward for progressing downloads (seconds). */
+  tick: (seconds: number) => void;
+  count: (cmd: string) => number;
+  emitLibraryChanged: (added: number) => Promise<void>;
+}
+
+const GB = 1024 ** 3;
+const MB = 1024 ** 2;
+
+const TITLES: [string, number | null, number | null, string[], string][] = [
+  ["Северный ветер", 2019, 8, ["драма"], "Смотрели всей семьёй."],
+  ["Тихая гавань", 2011, 7, ["драма", "мелодрама"], ""],
+  ["Город под дождём", 1998, 9, ["нуар", "детектив"], "Пересмотреть зимой."],
+  ["Последний рейс на юг", 2005, 6, ["приключения"], ""],
+  ["Механическое сердце", 2021, 8, ["фантастика"], ""],
+  ["Звёздная пыль над пустыней", 2016, 7, ["фантастика", "приключения"], ""],
+  ["Шёпот старого дома", 2014, 5, ["ужасы"], ""],
+  ["Капитан туманного залива", 1987, 8, ["приключения"], "Любимый с детства."],
+  ["Лето в Калиновке", 2009, 7, ["комедия"], ""],
+  ["Неоновый квартал", 2023, 6, ["фантастика", "боевик"], ""],
+  ["Хроники забытого королевства: Часть вторая, в которой всё только начинается", 2013, 8, ["фэнтези", "приключения"], "Очень длинное название для проверки вёрстки."],
+  ["Сад камней", 2002, 9, ["драма"], ""],
+  ["Скорый поезд", 1979, 7, ["комедия"], ""],
+  ["Глубина", 2018, null, [], ""],
+  ["Птицы над рекой", 2020, 8, ["документальный"], ""],
+  ["Ночной сеанс", 1995, 7, ["нуар"], ""],
+  ["Пятый элемент таблицы", 2010, 4, ["комедия"], ""],
+  ["Остров сокровищ Корсара", 1991, 8, ["приключения"], ""],
+  ["Солнечный город", 2024, 7, ["фантастика", "драма"], ""],
+  ["Кассета № 7", 1989, 6, ["триллер"], ""],
+];
+
+function makeMovies(fixture: Fixture): { folders: Folder[]; movies: Movie[] } {
+  if (fixture === "empty") return { folders: [], movies: [] };
+  const folders: Folder[] = [
+    { id: 1, path: "D:\\Фильмы", movieCount: 0 },
+    { id: 2, path: "E:\\Архив\\Очень длинный путь к папке с семейными фильмами и записями", movieCount: 0 },
+  ];
+  const subdirs = ["", "Классика", "Классика\\СССР", "Новинки", "Сериалы\\Сезон 1"];
+  const n = fixture === "large" ? 600 : TITLES.length;
+  const movies: Movie[] = [];
+  const base = 1_765_000_000;
+  for (let i = 0; i < n; i++) {
+    const [t, year, rating, genres, comment] = TITLES[i % TITLES.length];
+    const title = i < TITLES.length ? t : `${t} (${Math.floor(i / TITLES.length) + 1})`;
+    const folder = folders[i % 5 === 4 ? 1 : 0];
+    const sub = subdirs[i % subdirs.length];
+    const fileName = `${title.replace(/[:]/g, "")} ${year ?? ""}.mkv`.replace("  ", " ");
+    const size = Math.round((0.7 + ((i * 37) % 90) / 10) * GB);
+    movies.push({
+      id: i + 1,
+      folderId: folder.id,
+      path: [folder.path, sub, fileName].filter(Boolean).join("\\"),
+      fileName,
+      extension: "mkv",
+      size,
+      sizeText: `${(size / GB).toFixed(1)} ГБ`,
+      missing: i === 6,
+      addedAt: base - i * 86_400 * 3,
+      title,
+      year,
+      rating,
+      genres,
+      comment,
+    });
+  }
+  for (const f of folders) f.movieCount = movies.filter((m) => m.folderId === f.id).length;
+  return { folders, movies };
+}
+
+function makeDownloads(fixture: Fixture): Download[] {
+  if (fixture === "empty") return [];
+  const now = 1_765_100_000;
+  const d = (o: Partial<Download> & Pick<Download, "id" | "status">): Download => ({
+    kind: "http",
+    source: "https://example.org/files/video.mkv",
+    dir: "C:\\Users\\user\\Downloads",
+    name: null,
+    path: null,
+    total: null,
+    downloaded: 0,
+    error: null,
+    addedAt: now,
+    finishedAt: null,
+    speed: 0,
+    connections: 0,
+    ...o,
+  });
+  const list = [
+    d({ id: 1, status: "running", name: "Механическое сердце 2021.mkv", total: 4.2 * GB, downloaded: 1.7 * GB, speed: 12.4 * MB, connections: 8 }),
+    d({ id: 2, kind: "torrent", status: "running", source: "magnet:?xt=urn:btih:0123456789abcdef", name: null, total: null, downloaded: 0, speed: 0, connections: 3 }),
+    d({ id: 3, kind: "torrent", status: "running", name: "Птицы над рекой [1080p]", total: 2.1 * GB, downloaded: 0.4 * GB, speed: 3.1 * MB, connections: 27 }),
+    d({ id: 4, status: "queued", name: "Сад камней 2002.mkv", source: "https://example.org/garden.mkv" }),
+    d({ id: 5, status: "paused", name: "Скорый поезд 1979.avi", total: 1.4 * GB, downloaded: 0.9 * GB }),
+    d({ id: 6, status: "failed", name: "Ночной сеанс.mkv", total: null, downloaded: 12 * MB, error: "Сервер ответил 404: файл не найден" }),
+    d({ id: 7, status: "completed", name: "Лето в Калиновке 2009.mkv", total: 1.9 * GB, downloaded: 1.9 * GB, path: "C:\\Users\\user\\Downloads\\Лето в Калиновке 2009.mkv", finishedAt: now }),
+    d({ id: 8, kind: "torrent", status: "completed", name: "Кассета № 7 (1989) — очень длинное имя раздачи с подробностями о качестве и озвучке", total: 3.3 * GB, downloaded: 3.3 * GB, finishedAt: now }),
+  ];
+  if (fixture === "large") {
+    for (let i = 9; i <= 120; i++) list.push(d({ id: i, status: i % 3 ? "completed" : "queued", name: `Файл ${i}.mkv`, total: GB, downloaded: i % 3 ? GB : 0 }));
+  }
+  return list;
+}
+
+export function fixtureFromUrl(): Fixture {
+  const f = new URLSearchParams(window.location.search).get("fixture");
+  return f === "empty" || f === "large" ? f : "demo";
+}
+
+export function installMockBackend(fixture: Fixture = typeof window !== "undefined" ? fixtureFromUrl() : "demo"): MockBackend {
+  const { folders, movies } = makeMovies(fixture);
+  const frozen = typeof window !== "undefined" && new URLSearchParams(window.location.search).has("frozen");
+  const b: MockBackend = {
+    calls: [],
+    movies,
+    folders,
+    downloads: makeDownloads(fixture),
+    settings: { downloadDir: "C:\\Users\\user\\Downloads", maxActive: 3, speedLimit: 0, connections: 8, addToLibrary: true },
+    dialog: { ask: true, open: null },
+    tick(seconds) {
+      for (const d of b.downloads) {
+        if (d.status !== "running" || !d.total || !d.speed) continue;
+        d.downloaded = Math.min(d.total, d.downloaded + d.speed * seconds);
+        if (d.downloaded >= d.total) {
+          d.status = "completed";
+          d.speed = 0;
+          d.connections = 0;
+          d.finishedAt = Math.floor(Date.now() / 1000);
+        }
+      }
+    },
+    count: (cmd) => b.calls.filter((c) => c.cmd === cmd).length,
+    emitLibraryChanged: (added) => emit("library-changed", { added, updated: 0, missing: 0 }),
+  };
+
+  let last = Date.now();
+  const find = (id: unknown) => b.downloads.find((d) => d.id === id);
+
+  mockIPC(
+    (cmd, payload) => {
+      const args = (payload ?? {}) as Record<string, unknown>;
+      b.calls.push({ cmd, args });
+      switch (cmd) {
+        case "library_folders":
+          return b.folders.map((f) => ({ ...f }));
+        case "list_movies": {
+          const q = String(args.search ?? "").toLowerCase();
+          return b.movies
+            .filter((m) => !q || [m.title, m.comment, ...m.genres].some((s) => s.toLowerCase().includes(q)))
+            .map((m) => ({ ...m, genres: [...m.genres] }));
+        }
+        case "add_library_folder": {
+          const id = Math.max(0, ...b.folders.map((f) => f.id)) + 1;
+          const folder = { id, path: String(args.path), movieCount: 0 };
+          b.folders.push(folder);
+          return { folder, report: { added: 0, updated: 0, missing: 0 } };
+        }
+        case "remove_library_folder":
+          b.folders = b.folders.filter((f) => f.id !== args.id);
+          b.movies = b.movies.filter((m) => m.folderId !== args.id);
+          return null;
+        case "rescan_library":
+          return { report: { added: 0, updated: 0, missing: b.movies.filter((m) => m.missing).length }, errors: [] };
+        case "update_movie": {
+          const m = b.movies.find((x) => x.id === args.id);
+          if (!m) throw "Фильм не найден";
+          Object.assign(m, args.details as MovieDetails);
+          return { ...m };
+        }
+        case "open_movie":
+        case "reveal_movie":
+        case "open_download":
+        case "reveal_download":
+          return null;
+        case "list_downloads": {
+          if (!frozen) {
+            const now = Date.now();
+            b.tick((now - last) / 1000);
+            last = now;
+          }
+          return b.downloads.map((d) => ({ ...d }));
+        }
+        case "add_download": {
+          const id = Math.max(0, ...b.downloads.map((d) => d.id)) + 1;
+          const src = String(args.source);
+          const d: Download = {
+            id, kind: src.startsWith("magnet:") || src.endsWith(".torrent") ? "torrent" : "http", source: src,
+            dir: b.settings.downloadDir, name: null, path: null, status: "queued", total: null, downloaded: 0,
+            error: null, addedAt: Math.floor(Date.now() / 1000), finishedAt: null, speed: 0, connections: 0,
+          };
+          b.downloads.push(d);
+          return { ...d };
+        }
+        case "pause_download": {
+          const d = find(args.id);
+          if (d) Object.assign(d, { status: "paused", speed: 0, connections: 0 });
+          return null;
+        }
+        case "resume_download": {
+          const d = find(args.id);
+          if (d) Object.assign(d, { status: "queued", error: null });
+          return null;
+        }
+        case "remove_download":
+          b.downloads = b.downloads.filter((d) => d.id !== args.id);
+          return null;
+        case "download_settings":
+          return { ...b.settings };
+        case "set_download_settings":
+          b.settings = { ...(args.settings as DownloadSettings) };
+          return { ...b.settings };
+        case "plugin:dialog|ask":
+        case "plugin:dialog|confirm":
+          return b.dialog.ask;
+        case "plugin:dialog|open":
+          return b.dialog.open;
+        default:
+          // Event plumbing (plugin:event|listen etc.) is handled by shouldMockEvents.
+          return null;
+      }
+    },
+    { shouldMockEvents: true },
+  );
+  return b;
+}
+
+export { clearMocks };
