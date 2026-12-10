@@ -9,9 +9,10 @@
 // HTTP server with Range, a slow file, a tracker and a local seeder). The user's library, queue
 // and settings are never touched; no external torrents.
 //
-// One thing is stubbed, inside the page: the native OS dialogs (folder/file pickers and the
-// yes/no confirmation) can't be clicked by automation, so the page's calls to the dialog plugin
-// return the prepared test paths / "yes". Every other call goes to the real backend.
+// Nothing is stubbed: the native OS dialogs (folder/file pickers and the yes/no confirmation) are
+// the real Windows ones, answered through UI Automation by e2e/native-dialog.ps1 (it types the
+// prepared test path, or presses the confirming button). Download steps refuse to run unless the
+// download folder was first switched to the temp folder.
 //
 // Usage (from app/, Windows, after `npx tauri build` and
 //   `cargo build --release -p ml-torrent --example native_fixtures`):
@@ -31,6 +32,7 @@ const OUT = path.join(ROOT, "docs", "ui", "native");
 const WIN = process.platform === "win32";
 const EXE = process.env.ML_EXE || path.join(ROOT, "target", "release", WIN ? "movie-library.exe" : "movie-library");
 const FIXTURES = path.join(ROOT, "target", "release", "examples", WIN ? "native_fixtures.exe" : "native_fixtures");
+const DIALOG = path.join(__dirname, "native-dialog.ps1");
 const CDP_PORT = 9333;
 const KEEP = process.argv.includes("--keep");
 
@@ -131,42 +133,41 @@ async function main() {
     const pageErrors = [];
     page.on("pageerror", (e) => pageErrors.push(e.message));
 
-    // Native OS dialogs → prepared answers (see header).
-    const stubDialogs = () =>
-      page.evaluate(() => {
-        const internals = window.__TAURI_INTERNALS__;
-        if (internals.__mlStubbed) return true;
-        const real = internals.invoke.bind(internals);
-        window.__mlNative = { open: [], ask: true, asked: [] };
-        internals.invoke = (cmd, args, opts) => {
-          if (cmd === "plugin:dialog|open") return Promise.resolve(window.__mlNative.open.shift() ?? null);
-          if (cmd === "plugin:dialog|message") {
-            window.__mlNative.asked.push(args?.message);
-            const b = args?.buttons;
-            const ok = b && typeof b === "object" && b.OkCancelCustom ? b.OkCancelCustom[0] : b === "OkCancel" ? "Ok" : "Yes";
-            return Promise.resolve(window.__mlNative.ask ? ok : "Cancel");
-          }
-          return real(cmd, args, opts);
-        };
-        internals.__mlStubbed = true;
-        return internals.invoke !== real;
+    // Native OS dialogs: Tauri 2 freezes its IPC bridge in the page (__TAURI_INTERNALS__.invoke,
+    // window.ipc.postMessage are read-only and fetch is not used), so the dialogs can't be stubbed
+    // there. The REAL Windows dialog is answered instead, through UI Automation
+    // (e2e/native-dialog.ps1): start the answer, then click the button that opens the dialog.
+    const answerDialog = (kind, value = "") => {
+      const answer = new Promise((resolve, reject) => {
+        const p = spawn("powershell.exe", ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", DIALOG], {
+          env: { ...process.env, ML_PID: String(app.pid), ML_KIND: kind, ML_VALUE: value },
+          stdio: ["ignore", "pipe", "pipe"],
+        });
+        let out = "";
+        p.stdout.on("data", (d) => (out += d));
+        p.stderr.on("data", (d) => (out += d));
+        p.on("exit", (c) => (c === 0 ? resolve(out.trim()) : reject(new Error(`native dialog (${kind}): ${out.trim().split("\n")[0] || `exit ${c}`}`))));
       });
-    const answerOpen = (value) => page.evaluate((v) => window.__mlNative.open.push(v), value);
+      answer.catch(() => {}); // awaited by the step; never an unhandled rejection if the click fails first
+      return answer;
+    };
     const nav = (name) => page.getByRole("navigation", { name: "Разделы" }).getByRole("button", { name: new RegExp(`^${name}`) }).click();
     const noAlert = async () => {
       const alerts = await page.getByRole("alert").allInnerTexts();
       const bad = alerts.filter((t) => t.trim() && !/Сохранено/.test(t));
       if (bad.length) throw new Error(`error shown: ${bad.join(" | ")}`);
     };
-    await step("native dialogs answered by the test (the only stub)", async () => {
-      if (!(await stubDialogs())) throw new Error("could not wrap the dialog calls");
+    await step("native dialogs answered through UI Automation (no stub in the page)", async () => {
+      if (!WIN) throw new Error("the dialog helper is Windows-only");
+      if (!fs.existsSync(DIALOG)) throw new Error(`missing ${DIALOG}`);
     });
 
     // ── Library ────────────────────────────────────────────────────────────────────────────
     await step("library: add a folder (real scan of the temp folder)", async () => {
       await nav("Библиотека");
-      await answerOpen(dirs.library);
+      const answered = answerDialog("open", dirs.library);
       await page.getByRole("button", { name: "Добавить папку" }).first().click();
+      await answered;
       await page.getByText("Тестовый фильм").first().waitFor();
       await page.getByText("Второй фильм").first().waitFor();
       await noAlert();
@@ -191,7 +192,6 @@ async function main() {
       await noAlert();
       await page.reload();
       await page.getByRole("navigation", { name: "Разделы" }).waitFor();
-      await stubDialogs();
       await page.getByText("Тестовый фильм — правка").first().click();
       const year = await page.getByRole("complementary", { name: "Фильм" }).getByLabel("Год").inputValue();
       if (year !== "2001") throw new Error(`year after reload: ${year}`);
@@ -208,25 +208,31 @@ async function main() {
       return "no error from reveal_movie/open_movie";
     });
 
+    // Downloads must land in the temp folder, never in the default (the user's real Downloads).
+    let downloadsIsolated = false;
+    const isolated = () => {
+      if (!downloadsIsolated) throw new Error("skipped: the download folder was not switched to the temp folder");
+    };
     // ── Download settings ─────────────────────────────────────────────────────────────────
     await step("settings: change and save (persist after reload)", async () => {
       await nav("Загрузки");
       await page.getByRole("button", { name: "Настройки загрузок" }).click();
-      await answerOpen(dirs.downloads);
+      const answered = answerDialog("open", dirs.downloads);
       await page.getByRole("button", { name: "Выбрать" }).click();
+      await answered;
       await until("dir chosen", async () => (await page.getByLabel("Папка для загрузок").inputValue()) === dirs.downloads);
       await page.getByLabel("Одновременно").fill("2");
       await page.getByLabel("Соединений на файл").fill("4");
       await page.getByRole("button", { name: "Сохранить" }).click();
       await page.getByText("Сохранено.").waitFor();
       await page.reload();
-      await stubDialogs();
       await page.getByRole("navigation", { name: "Разделы" }).waitFor();
       await nav("Загрузки");
       await page.getByRole("button", { name: "Настройки загрузок" }).click();
       const got = { dir: await page.getByLabel("Папка для загрузок").inputValue(), max: await page.getByLabel("Одновременно").inputValue(), conns: await page.getByLabel("Соединений на файл").inputValue() };
       if (got.dir !== dirs.downloads || got.max !== "2" || got.conns !== "4") throw new Error(JSON.stringify(got));
       await page.getByRole("button", { name: "Настройки загрузок" }).click();
+      downloadsIsolated = true;
       return got;
     });
 
@@ -235,6 +241,7 @@ async function main() {
 
     // ── HTTP ──────────────────────────────────────────────────────────────────────────────
     await step("http: download from the local server, file on disk with the right size", async () => {
+      isolated();
       await page.getByLabel("Ссылка на файл или magnet").first().fill(fx.httpUrl);
       await page.getByRole("button", { name: "Скачать" }).first().click();
       await until("http completed", async () => /Готово/.test(await statusOf("Fixture Movie")), 90000, 500);
@@ -251,6 +258,7 @@ async function main() {
 
     // ── Pause / resume ────────────────────────────────────────────────────────────────────
     await step("http: pause and resume a slow download, then it completes", async () => {
+      isolated();
       await nav("Загрузки");
       await page.getByLabel("Ссылка на файл или magnet").first().fill(fx.slowUrl);
       await page.getByRole("button", { name: "Скачать" }).first().click();
@@ -272,8 +280,10 @@ async function main() {
 
     // ── Torrent ───────────────────────────────────────────────────────────────────────────
     await step("torrent: .torrent from the local tracker/seeder completes", async () => {
-      await answerOpen([fx.torrentPath]);
+      isolated();
+      const answered = answerDialog("open", fx.torrentPath);
       await page.getByRole("button", { name: "Открыть .torrent" }).first().click();
+      await answered;
       await until("torrent completed", async () => /Готово/.test(await statusOf("Fixture Torrent")), 120000, 1000);
       const file = path.join(dirs.downloads, fx.torrentName);
       const size = fs.existsSync(file) ? fs.statSync(file).size : -1;
@@ -284,7 +294,9 @@ async function main() {
 
     // ── Removing ──────────────────────────────────────────────────────────────────────────
     await step("downloads: remove with the file (confirmed) deletes it from disk", async () => {
+      const confirmed = answerDialog("ask");
       await row("Fixture Movie").getByRole("button", { name: "Убрать из списка" }).click();
+      await confirmed;
       await until("row gone", async () => (await page.locator("li, tr, [role=listitem]").filter({ hasText: "Fixture Movie" }).count()) === 0, 15000);
       await until("file deleted", async () => !fs.existsSync(path.join(dirs.downloads, fx.httpName)), 10000);
     });
@@ -292,7 +304,9 @@ async function main() {
       await nav("Библиотека");
       await page.getByText("Второй фильм").first().click();
       await page.getByRole("complementary", { name: "Фильм" }).waitFor();
+      const confirmed = answerDialog("ask");
       await page.getByRole("button", { name: `Убрать папку ${dirs.library}` }).first().click();
+      await confirmed;
       await until("inspector closed", async () => (await page.getByRole("complementary", { name: "Фильм" }).count()) === 0, 10000);
       if (await page.getByText("Второй фильм").count()) throw new Error("movie still listed");
       if (!fs.existsSync(path.join(dirs.library, "Классика", "Второй фильм (1975).avi"))) throw new Error("file was deleted from disk");
@@ -318,7 +332,7 @@ async function main() {
       }
     })();
     const report = {
-      level: "native: real app (Tauri + WebView2) + Rust backend + SQLite + file system + loopback network; native OS dialogs answered in the page",
+      level: "native: real app (Tauri + WebView2) + Rust backend + SQLite + file system + loopback network; real native OS dialogs answered through UI Automation",
       commit,
       platform: `${os.type()} ${os.release()} ${os.arch()}`,
       exe: EXE,
