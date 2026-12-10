@@ -1,6 +1,7 @@
-use std::path::Path;
+use std::path::{Path, PathBuf};
+use std::sync::Mutex;
 
-use ml_db::{Db, DbError, Folder, ScannedFile, SyncReport};
+use ml_db::{Db, DbError, DownloadStatus, Folder, ScannedFile, SyncReport};
 
 use crate::{ScanError, guess_title, is_video_file, scan_folder};
 
@@ -15,10 +16,30 @@ pub enum LibraryError {
     Overlaps { path: String, existing: String },
 }
 
+/// One scan at a time: a scan's file list is taken before its database write, so two
+/// overlapping scans could let the older list overwrite the newer one.
+static SCAN: Mutex<()> = Mutex::new(());
+
+/// Files of downloads that are not finished yet (torrents write straight to their final
+/// names), which must not show up in the library.
+fn unfinished_downloads(db: &Db) -> Result<Vec<PathBuf>, LibraryError> {
+    Ok(db
+        .downloads()?
+        .into_iter()
+        .filter(|d| d.status != DownloadStatus::Completed)
+        .filter_map(|d| d.path.map(PathBuf::from))
+        .collect())
+}
+
 /// Scans a library folder and records the result in the database.
 pub fn sync_folder(db: &Db, folder: &Folder) -> Result<SyncReport, LibraryError> {
+    let _scan = SCAN
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner);
+    let unfinished = unfinished_downloads(db)?;
     let files: Vec<ScannedFile> = scan_folder(Path::new(&folder.path))?
         .into_iter()
+        .filter(|f| !unfinished.iter().any(|d| f.path.starts_with(d)))
         .map(|f| {
             let (title, year) = guess_title(&f.file_name);
             ScannedFile {
@@ -146,6 +167,44 @@ mod tests {
         let (total, errors) = sync_all(&db).unwrap();
         assert!(errors.is_empty());
         assert_eq!(total.added, 1);
+    }
+
+    #[test]
+    fn leaves_out_unfinished_downloads() {
+        use ml_db::{DownloadKind, NewDownload};
+
+        let dir = tempfile::tempdir().unwrap();
+        let db = Db::open_in_memory().unwrap();
+        let running = dir.path().join("Solaris (1972)");
+        fs::create_dir_all(&running).unwrap();
+        fs::write(running.join("Solaris.mkv"), b"half").unwrap();
+        let d = db
+            .insert_download(&NewDownload {
+                kind: DownloadKind::Torrent,
+                source: "magnet:?xt=urn:btih:abc".into(),
+                dir: dir.path().display().to_string(),
+                name: None,
+            })
+            .unwrap();
+        db.save_download_progress(
+            d.id,
+            4,
+            Some(8),
+            None,
+            Some(running.to_str().unwrap()),
+            None,
+        )
+        .unwrap();
+        fs::write(dir.path().join("Alien (1979).mkv"), b"1").unwrap();
+
+        let (folder, report) = add_folder(&db, dir.path()).unwrap();
+        assert_eq!((folder.movie_count, report.added), (1, 1));
+
+        // Once it is finished, a rescan picks it up.
+        db.set_download_status(d.id, DownloadStatus::Completed, None)
+            .unwrap();
+        let (report, _) = sync_all(&db).unwrap();
+        assert_eq!(report.added, 1);
     }
 
     #[test]
