@@ -88,6 +88,15 @@ error the draft and the retry stay. A repeated submit during a request is ignore
 time), and a late response only touches the movie it was for. Tests: `src/test/drafts.test.tsx`
 (the mock backend's `hold(cmd)` keeps a command in flight until `release()` / `fail()`).
 
+## Removing a library folder
+
+`removeFolder` asks for confirmation; only after the backend confirms the removal (the movies of
+that folder are deleted, files on disk stay) does the controller forget them: the inspector of a
+removed movie closes, drafts and editor errors of removed movies are dropped (also of movies a
+search hid), and in-flight reloads and late save responses can no longer bring them back.
+Cancel or an error changes nothing. A search or filter that only hides the selected movie keeps the
+inspector open. Tests: `src/test/folders.test.tsx`.
+
 ## Fallbacks
 
 | Problem | Result |

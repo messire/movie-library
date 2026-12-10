@@ -90,6 +90,12 @@ export function LibraryProvider({ active, events, children }: { active: boolean;
   const [saving, setSaving] = useState<Record<number, boolean>>({});
   const [editorErrors, setEditorErrors] = useState<Record<number, string>>({});
 
+  // Folder of every movie with a draft, so drafts of movies hidden by a search can be dropped too.
+  const draftFolders = useRef(new Map<number, number | null>());
+  // Movies removed with their folder: late responses about them are ignored. An id is forgotten
+  // again when a reload that started after the removal returns it (SQLite may reuse ids).
+  const removedIds = useRef(new Set<number>());
+
   const searchRef = useRef(search);
   searchRef.current = search;
   // Responses of older reloads are dropped, so a slow query never overwrites a newer one.
@@ -100,10 +106,11 @@ export function LibraryProvider({ active, events, children }: { active: boolean;
     try {
       const [f, m] = await Promise.all([api.libraryFolders(), api.listMovies(query)]);
       if (n !== seq.current) return;
+      for (const x of m) removedIds.current.delete(x.id);
       setFolders(f);
       setMovies(m);
       setLoaded(true);
-      setSelectedMovie((cur) => (cur ? (m.find((x) => x.id === cur.id) ?? cur) : cur));
+      setSelectedMovie((cur) => (cur && !removedIds.current.has(cur.id) ? (m.find((x) => x.id === cur.id) ?? cur) : null));
     } catch (e) {
       if (n === seq.current) setError(String(e));
     }
@@ -165,6 +172,41 @@ export function LibraryProvider({ active, events, children }: { active: boolean;
     [run],
   );
 
+  const moviesRef = useRef(movies);
+  moviesRef.current = movies;
+  const selectedMovieRef = useRef(selectedMovie);
+  selectedMovieRef.current = selectedMovie;
+
+  // After a folder is removed (its movies are deleted by the backend): close the inspector of a
+  // removed movie and drop the drafts and errors of removed movies. Other folders are untouched.
+  const forgetFolder = useCallback((folderId: number) => {
+    const gone = new Set<number>();
+    for (const m of moviesRef.current) if (m.folderId === folderId) gone.add(m.id);
+    for (const [id, fid] of draftFolders.current) if (fid === folderId) gone.add(id);
+    // Responses of reloads started before the removal are stale now.
+    seq.current++;
+    const sel = selectedMovieRef.current;
+    if (sel && sel.folderId === folderId) gone.add(sel.id);
+    setSelectedMovie((cur) => (cur && gone.has(cur.id) ? null : cur));
+    setSelectedId((cur) => (cur !== null && gone.has(cur) ? null : cur));
+    for (const id of gone) {
+      removedIds.current.add(id);
+      draftFolders.current.delete(id);
+    }
+    const drop = <T,>(rec: Record<number, T>) => {
+      let changed = false;
+      const next: Record<number, T> = {};
+      for (const [k, v] of Object.entries(rec)) {
+        if (gone.has(Number(k))) changed = true;
+        else next[Number(k)] = v;
+      }
+      return changed ? next : rec;
+    };
+    setDrafts(drop);
+    setEditorErrors(drop);
+    setMovies((list) => list.filter((m) => !gone.has(m.id)));
+  }, []);
+
   const removeFolder = useCallback(
     (f: Folder) =>
       run(async () => {
@@ -173,10 +215,11 @@ export function LibraryProvider({ active, events, children }: { active: boolean;
         });
         if (!ok) return null;
         await api.removeLibraryFolder(f.id);
+        forgetFolder(f.id);
         setFilterState((cur) => (cur.folder?.folderId === f.id ? { ...cur, folder: null } : cur));
         return null;
       }),
-    [run],
+    [run, forgetFolder],
   );
 
   const select = useCallback(
@@ -231,10 +274,13 @@ export function LibraryProvider({ active, events, children }: { active: boolean;
   );
 
   const editDraft = useCallback((movie: Movie, patch: Partial<MovieDraft>) => {
+    if (removedIds.current.has(movie.id)) return;
+    draftFolders.current.set(movie.id, movie.folderId);
     setDrafts((d) => ({ ...d, [movie.id]: { ...(d[movie.id] ?? draftFromMovie(movie)), ...patch } }));
   }, []);
 
   const resetDraft = useCallback((id: number) => {
+    draftFolders.current.delete(id);
     setDrafts(({ [id]: _, ...rest }) => rest);
     setEditorErrors(({ [id]: _, ...rest }) => rest);
   }, []);
@@ -248,23 +294,25 @@ export function LibraryProvider({ active, events, children }: { active: boolean;
       const draft = draftsRef.current[movie.id] ?? draftFromMovie(movie);
       const { details } = checkDraft(draft);
       // One write per click: a second submit while saving is ignored.
-      if (!details || savingRef.current.has(movie.id)) return;
+      if (!details || savingRef.current.has(movie.id) || removedIds.current.has(movie.id)) return;
       savingRef.current.add(movie.id);
       setSaving((s) => ({ ...s, [movie.id]: true }));
       setEditorErrors(({ [movie.id]: _, ...rest }) => rest);
       try {
         const saved = await api.updateMovie(movie.id, details);
+        if (removedIds.current.has(saved.id)) return;
         setMovies((list) => list.map((x) => (x.id === saved.id ? saved : x)));
         setSelectedMovie((cur) => (cur?.id === saved.id ? saved : cur));
         // Drop the draft only if nothing changed since the snapshot; later input stays unsaved.
         setDrafts((d) => {
           const cur = d[movie.id];
           if (!cur || !sameDraft(cur, draft)) return d;
+          draftFolders.current.delete(movie.id);
           const { [movie.id]: _, ...rest } = d;
           return rest;
         });
       } catch (e) {
-        setEditorErrors((m) => ({ ...m, [movie.id]: String(e) }));
+        if (!removedIds.current.has(movie.id)) setEditorErrors((m) => ({ ...m, [movie.id]: String(e) }));
       } finally {
         savingRef.current.delete(movie.id);
         setSaving(({ [movie.id]: _, ...rest }) => rest);
