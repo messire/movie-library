@@ -47,7 +47,20 @@ pub fn run() {
                 .path()
                 .download_dir()
                 .unwrap_or_else(|_| dir.join("Downloads"));
-            let downloads = ml_manager::Manager::new(db.clone(), engine, rt, &download_dir)?;
+            // Torrents are optional: if the client cannot start, HTTP downloads still work
+            // and torrent downloads say why they fail.
+            let torrents = tauri::async_runtime::block_on(ml_torrent::TorrentClient::start(
+                ml_torrent::TorrentConfig {
+                    state_dir: dir.join("torrents"),
+                    default_output: download_dir.clone(),
+                    listen_port: None,
+                    dht: true,
+                },
+            ))
+            .inspect_err(|e| eprintln!("torrent client did not start: {e}"))
+            .ok();
+            let downloads =
+                ml_manager::Manager::new(db.clone(), engine, torrents, rt, &download_dir)?;
 
             app.manage(AppState { db, downloads });
             Ok(())

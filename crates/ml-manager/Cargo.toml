@@ -9,6 +9,7 @@ publish = false
 [dependencies]
 ml-db = { path = "../ml-db" }
 ml-download = { path = "../ml-download" }
+ml-torrent = { path = "../ml-torrent" }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 thiserror = "2"
@@ -18,3 +19,4 @@ url = "2.5"
 [dev-dependencies]
 tempfile = "3"
 tokio = { version = "1", features = ["rt-multi-thread", "net", "io-util", "macros"] }
+sha1 = "0.10"

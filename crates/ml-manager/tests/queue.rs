@@ -72,7 +72,7 @@ fn manager(db: Arc<Db>, dir: &Path) -> Manager {
         ..EngineConfig::default()
     };
     let engine = Engine::new(config, tokio::runtime::Handle::current()).unwrap();
-    Manager::new(db, engine, tokio::runtime::Handle::current(), dir).unwrap()
+    Manager::new(db, engine, None, tokio::runtime::Handle::current(), dir).unwrap()
 }
 
 async fn wait_for(db: &Db, id: i64, status: DownloadStatus) {
@@ -184,4 +184,20 @@ async fn rejects_unsupported_links() {
     let m = manager(db, dir.path());
     assert!(m.add("ftp://example.org/a", None).is_err());
     assert!(m.add("just text", None).is_err());
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn torrents_fail_clearly_without_a_client() {
+    let dir = tempfile::tempdir().unwrap();
+    let db = Arc::new(Db::open_in_memory().unwrap());
+    let m = manager(db.clone(), dir.path());
+    let a = m
+        .add(
+            "magnet:?xt=urn:btih:0123456789abcdef0123456789abcdef01234567",
+            None,
+        )
+        .unwrap();
+    let r = db.download(a.id).unwrap();
+    assert_eq!(r.status, DownloadStatus::Failed);
+    assert!(r.error.unwrap().contains("торренты недоступны"));
 }

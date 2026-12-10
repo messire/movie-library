@@ -3,6 +3,7 @@
 
 mod manager;
 mod settings;
+mod torrent;
 
 pub use manager::{DownloadView, Manager, ManagerError, OnComplete};
 pub use settings::DownloadSettings;

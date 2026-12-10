@@ -6,6 +6,7 @@ use std::time::{Duration, Instant};
 
 use ml_db::{Db, DbError, DownloadKind, DownloadRecord, DownloadStatus, NewDownload};
 use ml_download::{DownloadError, DownloadHandle, DownloadRequest, Engine, ResumeState};
+use ml_torrent::{TorrentClient, TorrentProgress};
 use serde::Serialize;
 use tokio::runtime::Handle;
 
@@ -33,44 +34,54 @@ pub struct DownloadView {
     pub connections: u32,
 }
 
-const STOP_NONE: u8 = 0;
-const STOP_PAUSE: u8 = 1;
-const STOP_REMOVE: u8 = 2;
+pub(crate) const STOP_NONE: u8 = 0;
+pub(crate) const STOP_PAUSE: u8 = 1;
+pub(crate) const STOP_REMOVE: u8 = 2;
+pub(crate) const STOP_REMOVE_FILES: u8 = 3;
 
 /// How often running downloads save their state.
-const CHECKPOINT: Duration = Duration::from_secs(2);
+pub(crate) const CHECKPOINT: Duration = Duration::from_secs(2);
 
-struct Active {
-    handle: DownloadHandle,
-    speed: Arc<AtomicU64>,
-    stop: Arc<AtomicU8>,
+pub(crate) enum Job {
+    Http(DownloadHandle),
+    /// The latest snapshot, refreshed by the torrent's watch task.
+    Torrent(Arc<Mutex<Option<TorrentProgress>>>),
 }
 
-struct Inner {
-    db: Arc<Db>,
-    engine: Engine,
-    rt: Handle,
-    active: Mutex<HashMap<i64, Active>>,
-    settings: Mutex<DownloadSettings>,
-    on_complete: Mutex<Option<OnComplete>>,
+pub(crate) struct Active {
+    pub(crate) job: Job,
+    pub(crate) speed: Arc<AtomicU64>,
+    pub(crate) stop: Arc<AtomicU8>,
+}
+
+pub(crate) struct Inner {
+    pub(crate) db: Arc<Db>,
+    pub(crate) engine: Engine,
+    pub(crate) torrents: Option<TorrentClient>,
+    pub(crate) rt: Handle,
+    pub(crate) active: Mutex<HashMap<i64, Active>>,
+    pub(crate) settings: Mutex<DownloadSettings>,
+    pub(crate) on_complete: Mutex<Option<OnComplete>>,
 }
 
 /// The download manager. Cheap to clone.
 #[derive(Clone)]
 pub struct Manager {
-    inner: Arc<Inner>,
+    pub(crate) inner: Arc<Inner>,
 }
 
-fn lock<T>(m: &Mutex<T>) -> MutexGuard<'_, T> {
+pub(crate) fn lock<T>(m: &Mutex<T>) -> MutexGuard<'_, T> {
     m.lock().unwrap_or_else(std::sync::PoisonError::into_inner)
 }
 
 impl Manager {
     /// Loads settings, puts downloads interrupted by the last exit back in the queue, and
-    /// starts the queue. `default_dir` is used when no download folder is set.
+    /// starts the queue. `default_dir` is used when no download folder is set. Without a
+    /// torrent client, torrent downloads fail with an explanation.
     pub fn new(
         db: Arc<Db>,
         engine: Engine,
+        torrents: Option<TorrentClient>,
         rt: Handle,
         default_dir: &Path,
     ) -> Result<Self, ManagerError> {
@@ -83,17 +94,22 @@ impl Manager {
         }
         let settings = settings.normalized();
         engine.global_limiter().set_limit(settings.speed_limit);
+        if let Some(t) = &torrents {
+            t.set_limits(settings.speed_limit, 0);
+        }
         db.requeue_interrupted_downloads()?;
         let manager = Self {
             inner: Arc::new(Inner {
                 db,
                 engine,
+                torrents,
                 rt,
                 active: Mutex::new(HashMap::new()),
                 settings: Mutex::new(settings),
                 on_complete: Mutex::new(None),
             }),
         };
+        manager.hold_inactive_torrents();
         manager.schedule();
         Ok(manager)
     }
@@ -123,6 +139,9 @@ impl Manager {
             .engine
             .global_limiter()
             .set_limit(settings.speed_limit);
+        if let Some(t) = &self.inner.torrents {
+            t.set_limits(settings.speed_limit, 0);
+        }
         *lock(&self.inner.settings) = settings.clone();
         self.schedule();
         Ok(settings)
@@ -139,7 +158,7 @@ impl Manager {
         // A name to show until the server tells the real one.
         let name = match kind {
             DownloadKind::Http => ml_download::file_name_from_url(source),
-            DownloadKind::Torrent => None,
+            DownloadKind::Torrent => torrent_display_name(source),
         };
         let record = self.inner.db.insert_download(&NewDownload {
             kind,
@@ -159,8 +178,12 @@ impl Manager {
             .into_iter()
             .map(|mut record| {
                 let (speed, connections) = match active.get(&record.id) {
-                    Some(a) => {
-                        let p = a.handle.progress();
+                    Some(Active {
+                        job: Job::Http(handle),
+                        speed,
+                        ..
+                    }) => {
+                        let p = handle.progress();
                         record.downloaded = p.downloaded;
                         record.total = p.total.or(record.total);
                         if let Some(path) = &p.path {
@@ -168,8 +191,22 @@ impl Manager {
                             record.name =
                                 path.file_name().map(|n| n.to_string_lossy().into_owned());
                         }
-                        (a.speed.load(Ordering::Relaxed), p.connections)
+                        (speed.load(Ordering::Relaxed), p.connections)
                     }
+                    Some(Active {
+                        job: Job::Torrent(snapshot),
+                        ..
+                    }) => match &*lock(snapshot) {
+                        Some(p) => {
+                            record.downloaded = p.downloaded;
+                            if p.total > 0 {
+                                record.total = Some(p.total);
+                            }
+                            record.name = p.name.clone().or(record.name);
+                            (p.download_speed, p.peers)
+                        }
+                        None => (0, 0),
+                    },
                     None => (0, 0),
                 };
                 DownloadView {
@@ -184,7 +221,9 @@ impl Manager {
     pub fn pause(&self, id: i64) -> Result<(), ManagerError> {
         if let Some(a) = lock(&self.inner.active).get(&id) {
             a.stop.store(STOP_PAUSE, Ordering::SeqCst);
-            a.handle.pause();
+            if let Job::Http(handle) = &a.job {
+                handle.pause();
+            }
             return Ok(());
         }
         let r = self.inner.db.download(id)?;
@@ -213,13 +252,36 @@ impl Manager {
     pub fn remove(&self, id: i64, delete_files: bool) -> Result<(), ManagerError> {
         let record = self.inner.db.download(id)?;
         let active = lock(&self.inner.active).remove(&id);
-        if let Some(a) = active {
-            a.stop.store(STOP_REMOVE, Ordering::SeqCst);
-            a.handle.cancel();
-        } else if let Some(path) = &record.path {
-            let _ = std::fs::remove_file(part_path(path));
+        match (record.kind, active) {
+            (DownloadKind::Http, Some(a)) => {
+                a.stop.store(STOP_REMOVE, Ordering::SeqCst);
+                if let Job::Http(handle) = &a.job {
+                    handle.cancel();
+                }
+            }
+            (DownloadKind::Http, None) => {
+                if let Some(path) = &record.path {
+                    let _ = std::fs::remove_file(part_path(path));
+                }
+            }
+            (DownloadKind::Torrent, Some(a)) => {
+                // The watch task removes it from the torrent session.
+                let stop = if delete_files {
+                    STOP_REMOVE_FILES
+                } else {
+                    STOP_REMOVE
+                };
+                a.stop.store(stop, Ordering::SeqCst);
+            }
+            (DownloadKind::Torrent, None) => {
+                self.remove_torrent(
+                    &record,
+                    delete_files || record.status != DownloadStatus::Completed,
+                );
+            }
         }
         if delete_files
+            && record.kind == DownloadKind::Http
             && record.status == DownloadStatus::Completed
             && let Some(path) = &record.path
         {
@@ -231,7 +293,7 @@ impl Manager {
     }
 
     /// Starts queued downloads while there are free slots.
-    fn schedule(&self) {
+    pub(crate) fn schedule(&self) {
         let max = self.settings().max_active as usize;
         let mut active = lock(&self.inner.active);
         while active.len() < max {
@@ -255,13 +317,8 @@ impl Manager {
         record: &DownloadRecord,
         active: &mut HashMap<i64, Active>,
     ) -> Result<(), ManagerError> {
-        match record.kind {
-            DownloadKind::Http => {}
-            DownloadKind::Torrent => {
-                return Err(ManagerError::Invalid(
-                    "торренты пока не поддерживаются".into(),
-                ));
-            }
+        if record.kind == DownloadKind::Torrent {
+            return self.start_torrent(record, active);
         }
         let resume: Option<ResumeState> = record
             .resume
@@ -278,7 +335,7 @@ impl Manager {
         active.insert(
             record.id,
             Active {
-                handle: handle.clone(),
+                job: Job::Http(handle.clone()),
                 speed: speed.clone(),
                 stop: stop.clone(),
             },
@@ -361,16 +418,20 @@ impl Manager {
             let _ = outcome;
         }
         lock(&self.inner.active).remove(&id);
-        if result.is_ok()
-            && !removed
-            && let Ok(record) = self.inner.db.download(id)
-        {
+        if result.is_ok() && !removed {
+            self.completed(id);
+        }
+        self.schedule();
+    }
+
+    /// Runs the completion hook for a finished download.
+    pub(crate) fn completed(&self, id: i64) {
+        if let Ok(record) = self.inner.db.download(id) {
             let hook = lock(&self.inner.on_complete).clone();
             if let Some(hook) = hook {
                 hook(&record);
             }
         }
-        self.schedule();
     }
 
     fn save(&self, id: i64, handle: &DownloadHandle) {
@@ -417,6 +478,21 @@ fn describe(e: &DownloadError) -> String {
     }
 }
 
+/// A name for a torrent before its metadata arrives: the magnet's `dn`, or the file name.
+fn torrent_display_name(source: &str) -> Option<String> {
+    if source.to_ascii_lowercase().starts_with("magnet:") {
+        let url = url::Url::parse(source).ok()?;
+        return url
+            .query_pairs()
+            .find(|(k, _)| k == "dn")
+            .map(|(_, v)| v.into_owned())
+            .filter(|v| !v.is_empty());
+    }
+    Path::new(source)
+        .file_stem()
+        .map(|s| s.to_string_lossy().into_owned())
+}
+
 fn part_path(path: &str) -> PathBuf {
     PathBuf::from(format!("{path}.part"))
 }
@@ -440,6 +516,19 @@ fn detect_kind(source: &str) -> Result<DownloadKind, ManagerError> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn names_torrents_before_metadata() {
+        assert_eq!(
+            torrent_display_name("magnet:?xt=urn:btih:abc&dn=Alien+(1979)").as_deref(),
+            Some("Alien (1979)")
+        );
+        assert_eq!(torrent_display_name("magnet:?xt=urn:btih:abc"), None);
+        assert_eq!(
+            torrent_display_name("/files/Movie.torrent").as_deref(),
+            Some("Movie")
+        );
+    }
 
     #[test]
     fn detects_kinds() {
