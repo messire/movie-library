@@ -89,6 +89,11 @@ async fn client(state: &Path, out: &Path) -> TorrentClient {
 
 #[tokio::test(flavor = "multi_thread")]
 async fn downloads_a_torrent_and_reports_completion() {
+    // RUST_LOG=librqbit=debug shows peer and tracker traffic when this needs a look.
+    let _ = tracing_subscriber::fmt()
+        .with_env_filter(tracing_subscriber::EnvFilter::from_default_env())
+        .with_test_writer()
+        .try_init();
     // The torrent library needs IPv6 sockets; some containers have none.
     if std::net::UdpSocket::bind("[::]:0").is_err() {
         eprintln!("skipped: this system has no IPv6 sockets");
