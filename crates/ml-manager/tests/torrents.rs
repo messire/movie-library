@@ -122,3 +122,111 @@ async fn downloads_a_torrent_and_reports_completion() {
     seeder.stop().await;
     leecher.stop().await;
 }
+
+fn has_ipv6() -> bool {
+    let ok = std::net::UdpSocket::bind("[::]:0").is_ok();
+    if !ok {
+        eprintln!("skipped: this system has no IPv6 sockets");
+    }
+    ok
+}
+
+async fn wait_for(db: &Db, id: i64, status: DownloadStatus) -> ml_db::DownloadRecord {
+    for _ in 0..100 {
+        let r = db.download(id).unwrap();
+        if r.status == status {
+            return r;
+        }
+        tokio::time::sleep(Duration::from_millis(100)).await;
+    }
+    db.download(id).unwrap()
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn a_failed_torrent_frees_its_slot_for_the_queue() {
+    if !has_ipv6() {
+        return;
+    }
+    let dir = tempfile::tempdir().unwrap();
+    let out = dir.path().join("dl");
+    let c = client(&dir.path().join("state"), &out).await;
+    let db = Arc::new(Db::open_in_memory().unwrap());
+    let engine = Engine::new(EngineConfig::default(), tokio::runtime::Handle::current()).unwrap();
+    let m = Manager::new(
+        db.clone(),
+        engine,
+        Some(c.clone()),
+        tokio::runtime::Handle::current(),
+        &out,
+    )
+    .unwrap();
+    let mut s = m.settings();
+    s.max_active = 1;
+    m.set_settings(s).unwrap();
+
+    let first = m
+        .add(
+            &dir.path().join("gone-1.torrent").display().to_string(),
+            None,
+        )
+        .unwrap();
+    let second = m
+        .add(
+            &dir.path().join("gone-2.torrent").display().to_string(),
+            None,
+        )
+        .unwrap();
+    assert_eq!(
+        wait_for(&db, first.id, DownloadStatus::Failed).await.status,
+        DownloadStatus::Failed
+    );
+    // The second one only fails if it was started after the first gave up its slot.
+    assert_eq!(
+        wait_for(&db, second.id, DownloadStatus::Failed)
+            .await
+            .status,
+        DownloadStatus::Failed
+    );
+    c.stop().await;
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn resumes_a_paused_torrent_without_its_file() {
+    if !has_ipv6() {
+        return;
+    }
+    let content: Vec<u8> = (0..300_000).map(|i| (i % 233) as u8).collect();
+    let dir = tempfile::tempdir().unwrap();
+    let torrent = dir.path().join("t.torrent");
+    std::fs::write(&torrent, torrent_file("Solaris (1972).mkv", &content)).unwrap();
+    let out = dir.path().join("dl");
+    // No peers: the torrent stays unfinished.
+    let c = client(&dir.path().join("state"), &out).await;
+    let db = Arc::new(Db::open_in_memory().unwrap());
+    let engine = Engine::new(EngineConfig::default(), tokio::runtime::Handle::current()).unwrap();
+    let m = Manager::new(
+        db.clone(),
+        engine,
+        Some(c.clone()),
+        tokio::runtime::Handle::current(),
+        &out,
+    )
+    .unwrap();
+
+    let rec = m.add(&torrent.display().to_string(), None).unwrap();
+    for _ in 0..100 {
+        if db.download(rec.id).unwrap().resume.is_some() {
+            break;
+        }
+        tokio::time::sleep(Duration::from_millis(100)).await;
+    }
+    m.pause(rec.id).unwrap();
+    wait_for(&db, rec.id, DownloadStatus::Paused).await;
+    std::fs::remove_file(&torrent).unwrap();
+
+    m.resume(rec.id).unwrap();
+    tokio::time::sleep(Duration::from_secs(2)).await;
+    let r = db.download(rec.id).unwrap();
+    assert_eq!(r.status, DownloadStatus::Running, "{r:?}");
+    c.stop().await;
+}
