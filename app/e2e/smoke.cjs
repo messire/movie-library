@@ -189,7 +189,9 @@ async function listUsability(page) {
     let scrolls = null;
     if (main.scrollHeight > main.clientHeight + 2) {
       const before = main.scrollTop;
-      main.scrollTop = before + 40;
+      // Scroll towards whichever side has room (the list may already be at its end).
+      const atEnd = before + main.clientHeight >= main.scrollHeight - 1;
+      main.scrollTop = before + (atEnd ? -40 : 40);
       await new Promise((r) => requestAnimationFrame(() => r()));
       scrolls = main.scrollTop !== before;
       main.scrollTop = before;
