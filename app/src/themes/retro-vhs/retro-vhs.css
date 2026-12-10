@@ -1,0 +1,89 @@
+[data-theme="retro-vhs"] {
+  color-scheme: dark;
+  --color-bg: #1c1915;
+  --color-surface: #27221c;
+  --color-surface-raised: #2f2922;
+  --color-surface-sunken: #201c17;
+  --color-nav-bg: #141210;
+  --color-nav-text: #efe1c6;
+  --color-nav-active-bg: #ff7a2f;
+  --color-nav-active-text: #1d0d02;
+  --color-overlay: rgb(10 8 6 / 0.7);
+  --color-text: #f2e6d0;
+  --color-text-muted: #c2b398;
+  --color-text-subtle: #9c8e76;
+  --color-text-inverse: #1c1915;
+  --color-border: #463d31;
+  --color-border-strong: #6b5c48;
+  --color-accent: #ff7a2f;
+  --color-accent-hover: #ff9a5c;
+  --color-accent-text: #1d0d02;
+  --color-accent-soft: #45291a;
+  --color-selection: #4a3420;
+  --color-success: #a6d873;
+  --color-success-soft: #24301a;
+  --color-warning: #f2c14e;
+  --color-warning-soft: #3a2f15;
+  --color-danger: #ff7b6e;
+  --color-danger-soft: #3d1c18;
+  --color-info: #7cc9e3;
+  --color-info-soft: #1a2c33;
+  --color-neutral: #c9bba2;
+  --color-neutral-soft: #332c23;
+  --color-progress-track: #141210;
+  --focus-ring: 0 0 0 2px #1c1915, 0 0 0 4px #f2c14e;
+  --font-body: "IBM Plex Mono", Consolas, monospace;
+  --font-heading: "Press Start 2P", "IBM Plex Mono", monospace;
+  --font-mono: "IBM Plex Mono", Consolas, monospace;
+  --font-size-xl: 16px;
+  --font-size-lg: 13px;
+  --font-size-md: 13px;
+  --font-weight-heading: 400;
+  --heading-transform: uppercase;
+  --line-height: 1.45;
+  --radius-sm: 2px;
+  --radius-md: 3px;
+  --radius-lg: 6px;
+  --shadow-1: 0 2px 0 #0d0b09;
+  --shadow-2: 0 6px 0 #0d0b09, 0 14px 30px rgb(0 0 0 / 0.5);
+  --app-backdrop: repeating-linear-gradient(0deg, rgb(0 0 0 / 0.18) 0 1px, transparent 1px 3px);
+  --poster-bg: #2f2922;
+  --poster-ink: #1c1915;
+  --section-enter: vhs-track var(--motion-slow) ease-out;
+}
+@keyframes vhs-track { 0% { opacity: 0; transform: translateY(-10px) skewX(-3deg); filter: blur(1px); } 60% { opacity: 1; transform: translateY(2px); filter: none; } 100% { transform: none; } }
+
+[data-theme="retro-vhs"] h1 { line-height: 1.6; color: #f2c14e; }
+[data-theme="retro-vhs"] h2, [data-theme="retro-vhs"] h3 { line-height: 1.6; }
+/* Label stripes under section titles */
+[data-theme="retro-vhs"] .view-header { border-bottom: 6px solid transparent; border-image: linear-gradient(90deg, #ff4d2e 0 20%, #ff7a2f 20% 40%, #f2c14e 40% 60%, #a6d873 60% 80%, #7cc9e3 80%) 1; padding-bottom: var(--space-2); }
+[data-theme="retro-vhs"] .brand__mark { background: #141210; color: #ff7a2f; border: 2px solid #ff7a2f; border-radius: 3px; }
+[data-theme="retro-vhs"] .nav__item { font-family: "Press Start 2P", monospace; font-size: 10px; }
+[data-theme="retro-vhs"] .ui-table th { font-family: "Press Start 2P", monospace; font-size: 9px; color: #f2c14e; }
+[data-theme="retro-vhs"] .ui-badge { border-radius: 2px; text-transform: uppercase; }
+[data-theme="retro-vhs"] .ui-button--primary { box-shadow: 0 3px 0 #8a3a10; }
+
+/* Cassette placeholder: label, window with two reels */
+[data-theme="retro-vhs"] .poster--cassette { border-radius: 4px; background: #141210; }
+[data-theme="retro-vhs"] .poster--cassette .poster__deco--1 { left: 10%; right: 10%; top: 10%; height: 46%; border-radius: 3px; background: linear-gradient(180deg, #f2e6d0 0 64%, #ff7a2f 64% 72%, #f2c14e 72% 80%, #a6d873 80% 88%, #f2e6d0 88%); }
+[data-theme="retro-vhs"] .poster--cassette .poster__deco--2 { left: 22%; right: 22%; top: 64%; height: 16%; border-radius: 30px; background: radial-gradient(circle at 25% 50%, #6b5c48 0 22%, #2f2922 23% 40%, transparent 41%), radial-gradient(circle at 75% 50%, #6b5c48 0 22%, #2f2922 23% 40%, transparent 41%), #0d0b09; border: 2px solid #463d31; }
+[data-theme="retro-vhs"] .poster--cassette .poster__deco--3 { display: none; }
+[data-theme="retro-vhs"] .poster--cassette .poster__initials { position: absolute; top: 16%; color: #1c1915; font-family: "Press Start 2P", monospace; font-size: 18px; }
+[data-theme="retro-vhs"] .poster--cassette .poster__year { position: absolute; top: 34%; color: #463d31; font-weight: 600; }
+[data-theme="retro-vhs"] .poster--cassette .poster__caption { left: auto; right: 10px; bottom: 8px; color: #ff7a2f; font-family: "Press Start 2P", monospace; font-size: 8px; }
+
+/* Mechanical counter progress: chunky blocks */
+[data-theme="retro-vhs"] .ui-progress { height: 10px; border-radius: 2px; border: 1px solid #463d31; }
+[data-theme="retro-vhs"] .ui-progress__bar { border-radius: 0; background: repeating-linear-gradient(90deg, #ff7a2f 0 8px, #141210 8px 10px); }
+[data-theme="retro-vhs"] .ui-progress--success .ui-progress__bar { background: repeating-linear-gradient(90deg, #a6d873 0 8px, #141210 8px 10px); }
+[data-theme="retro-vhs"] .ui-progress--danger .ui-progress__bar { background: repeating-linear-gradient(90deg, #ff7b6e 0 8px, #141210 8px 10px); }
+[data-theme="retro-vhs"] .ui-progress--neutral .ui-progress__bar { background: repeating-linear-gradient(90deg, #9c8e76 0 8px, #141210 8px 10px); }
+
+.vhs-scan { position: absolute; inset: 0; background: repeating-linear-gradient(0deg, rgb(255 240 210 / 0.035) 0 1px, transparent 1px 3px); }
+.vhs-tracking { position: absolute; left: 0; right: 0; top: -20vh; height: 14vh; background: linear-gradient(180deg, transparent, rgb(255 240 210 / 0.05) 40%, rgb(255 240 210 / 0.08) 50%, rgb(255 240 210 / 0.05) 60%, transparent); animation: vhs-roll 14s linear infinite; }
+@keyframes vhs-roll { from { transform: translateY(0); } to { transform: translateY(140vh); } }
+
+/* Completion: on-screen display, top left, like a VCR */
+[data-theme="retro-vhs"] .fx-completion--osd { left: 24px; top: 20px; right: auto; bottom: auto; background: transparent; border: 0; box-shadow: none; color: #f2e6d0; text-shadow: 2px 2px 0 #000, 0 0 8px rgb(255 255 255 / 0.4); animation: fx-enter-fade 200ms steps(2, end); }
+[data-theme="retro-vhs"] .fx-completion--osd .fx-completion__title { font-family: "Press Start 2P", monospace; font-size: 14px; color: #a6d873; }
+[data-theme="retro-vhs"] .brand__name { font-family: "IBM Plex Mono", monospace; font-weight: 600; text-transform: none; }

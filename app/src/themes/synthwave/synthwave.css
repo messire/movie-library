@@ -1,0 +1,85 @@
+[data-theme="synthwave"] {
+  color-scheme: dark;
+  --color-bg: #1a0b2e;
+  --color-surface: #24113d;
+  --color-surface-raised: #2d1650;
+  --color-surface-sunken: #1d0d33;
+  --color-nav-bg: #12061f;
+  --color-nav-text: #f3dcff;
+  --color-nav-active-bg: #ff4fd8;
+  --color-nav-active-text: #1a0420;
+  --color-overlay: rgb(10 2 20 / 0.65);
+  --color-text: #fbe9ff;
+  --color-text-muted: #c7a8dc;
+  --color-text-subtle: #a184bb;
+  --color-text-inverse: #1a0b2e;
+  --color-border: #4a2a6e;
+  --color-border-strong: #7a4ab0;
+  --color-accent: #ff4fd8;
+  --color-accent-hover: #ff7fe3;
+  --color-accent-text: #1a0420;
+  --color-accent-soft: #42164a;
+  --color-selection: #4a1a5e;
+  --color-success: #5cf2b0;
+  --color-success-soft: #123326;
+  --color-warning: #ffcf5c;
+  --color-warning-soft: #3a2a12;
+  --color-danger: #ff7a95;
+  --color-danger-soft: #3d1226;
+  --color-info: #5ce6ff;
+  --color-info-soft: #13284a;
+  --color-neutral: #cbb3de;
+  --color-neutral-soft: #2f1a48;
+  --color-progress-track: #30174f;
+  --focus-ring: 0 0 0 2px #1a0b2e, 0 0 0 4px #5ce6ff, 0 0 14px rgb(92 230 255 / 0.6);
+  --font-body: "Montserrat", "Segoe UI", sans-serif;
+  --font-heading: "Unbounded", "Montserrat", sans-serif;
+  --font-weight-heading: 600;
+  --heading-letter-spacing: 0.02em;
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 14px;
+  --shadow-1: 0 4px 18px rgb(10 0 30 / 0.5);
+  --shadow-2: 0 0 0 1px #ff4fd8, 0 10px 40px rgb(255 79 216 / 0.3);
+  --app-backdrop: linear-gradient(180deg, #1a0b2e 0%, #2a0d45 55%, #4a1250 100%);
+  --poster-bg: linear-gradient(180deg, #2a0d45 0%, #6a1b6e 60%, #ff7a59 100%);
+  --poster-ink: #fff2fb;
+  --section-enter: sw-sweep var(--motion-slow) ease-out;
+}
+@keyframes sw-sweep { from { opacity: 0; filter: hue-rotate(-40deg) brightness(1.4); } to { opacity: 1; filter: none; } }
+
+[data-theme="synthwave"] h1 { background: linear-gradient(90deg, #ff4fd8, #ffb35c); -webkit-background-clip: text; background-clip: text; color: transparent; }
+[data-theme="synthwave"] .nav { background-image: linear-gradient(180deg, #12061f, #22093a); }
+[data-theme="synthwave"] .nav__item[aria-current="page"] { background: linear-gradient(90deg, #ff4fd8, #ff9a5c); box-shadow: 0 0 16px rgb(255 79 216 / 0.5); }
+[data-theme="synthwave"] .brand__mark { background: linear-gradient(180deg, #ffb35c, #ff4fd8); color: #1a0420; border-radius: 50%; }
+[data-theme="synthwave"] .ui-button--primary { background: linear-gradient(90deg, #ff4fd8, #ff9a5c); }
+[data-theme="synthwave"] .ui-card, [data-theme="synthwave"] .movie-card { border-color: #5a2f86; }
+[data-theme="synthwave"] .ui-table th { background: #22093a; color: #5ce6ff; }
+[data-theme="synthwave"] .movie-card[aria-selected="true"] { box-shadow: 0 0 0 2px #5ce6ff, 0 0 24px rgb(92 230 255 / 0.35); }
+
+/* Poster: a striped sunset */
+[data-theme="synthwave"] .poster--sun .poster__deco--1 { left: 50%; top: 22%; width: 62%; aspect-ratio: 1; transform: translateX(-50%); border-radius: 50%; background: linear-gradient(180deg, #ffe06b, #ff4fd8); -webkit-mask: repeating-linear-gradient(180deg, #000 0 9px, transparent 9px 12px); mask: repeating-linear-gradient(180deg, #000 0 9px, transparent 9px 12px); opacity: 0.85; }
+[data-theme="synthwave"] .poster--sun .poster__deco--2 { left: 0; right: 0; bottom: 0; height: 34%; background: linear-gradient(transparent 0 0), repeating-linear-gradient(90deg, rgb(92 230 255 / 0.5) 0 1px, transparent 1px 16px), repeating-linear-gradient(180deg, rgb(92 230 255 / 0.5) 0 1px, transparent 1px 10px); background-color: #1a0b2e; }
+[data-theme="synthwave"] .poster--sun .poster__initials { position: relative; z-index: 1; font-family: "Unbounded", sans-serif; text-shadow: 0 2px 0 #1a0420, 0 0 14px rgb(255 79 216 / 0.8); }
+[data-theme="synthwave"] .poster--sun .poster__year { position: relative; z-index: 1; color: #5ce6ff; }
+
+/* Progress: gradient with a light sweep only while running */
+[data-theme="synthwave"] .ui-progress { height: 8px; background: #30174f; }
+[data-theme="synthwave"] .ui-progress__bar { background: linear-gradient(90deg, #5ce6ff, #ff4fd8, #ffb35c); box-shadow: 0 0 10px rgb(255 79 216 / 0.5); }
+[data-theme="synthwave"] [data-state="running"] .ui-progress__bar { background-size: 200% 100%; animation: sw-shine 2.4s linear infinite; }
+@keyframes sw-shine { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+[data-theme="synthwave"] .ui-progress--success .ui-progress__bar { background: #5cf2b0; }
+[data-theme="synthwave"] .ui-progress--danger .ui-progress__bar { background: #ff7a95; }
+[data-theme="synthwave"] .ui-progress--neutral .ui-progress__bar { background: #a184bb; box-shadow: none; }
+
+/* Ambient horizon */
+.sw-horizon { position: absolute; inset: 0; overflow: hidden; perspective: 320px; }
+.sw-sun { position: absolute; left: 50%; bottom: 24vh; width: 34vh; height: 34vh; transform: translateX(-50%); border-radius: 50%; background: linear-gradient(180deg, #ffe06b, #ff4fd8 70%); opacity: 0.22; filter: blur(1px); -webkit-mask: repeating-linear-gradient(180deg, #000 0 14px, transparent 14px 20px); mask: repeating-linear-gradient(180deg, #000 0 14px, transparent 14px 20px); }
+.sw-grid { position: absolute; left: -50%; right: -50%; bottom: -10vh; height: 60vh; transform: rotateX(62deg); transform-origin: bottom; background-image: linear-gradient(rgb(92 230 255 / 0.35) 1px, transparent 1px), linear-gradient(90deg, rgb(255 79 216 / 0.35) 1px, transparent 1px); background-size: 60px 60px; animation: sw-run 6s linear infinite; opacity: 0.55; }
+@keyframes sw-run { from { background-position: 0 0; } to { background-position: 0 60px; } }
+
+/* Completion: neon sign that lights up (no strobe) */
+[data-theme="synthwave"] .fx-completion--neon { background: #12061f; border: 2px solid #ff4fd8; box-shadow: 0 0 22px rgb(255 79 216 / 0.6), inset 0 0 18px rgb(255 79 216 / 0.25); animation: sw-light 700ms ease-out both; }
+[data-theme="synthwave"] .fx-completion--neon .fx-completion__title { color: #ff9ae9; text-shadow: 0 0 10px #ff4fd8; font-family: "Unbounded", sans-serif; }
+[data-theme="synthwave"] .fx-completion--neon .fx-completion__mark { color: #5ce6ff; font-size: 22px; text-shadow: 0 0 10px #5ce6ff; }
+@keyframes sw-light { from { opacity: 0; filter: brightness(0.3); } to { opacity: 1; filter: none; } }

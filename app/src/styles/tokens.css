@@ -101,6 +101,7 @@
   --motion-base: 200ms;
   --motion-slow: 420ms;
   --motion-ease: cubic-bezier(0.2, 0, 0, 1);
+  --section-enter: fx-enter-fade var(--motion-base) var(--motion-ease);
 
   /* Poster placeholder */
   --poster-bg: linear-gradient(160deg, #dfe7f0, #c8d4e2);

@@ -185,3 +185,6 @@
 }
 .filter-bar .ui-search { flex: 1 1 260px; }
 .filter-bar .ui-select { flex: 0 1 auto; min-width: 120px; }
+/* Cards placed inside the navigation keep the surface text color */
+.nav .ui-card { color: var(--color-text); }
+.nav .brand__tagline { color: inherit; opacity: 0.75; }

@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { useAppearance } from "../appearance/AppearanceProvider";
 import { useDownloadsFeed, SLOW_POLL } from "../features/downloads/DownloadsController";
 import type { FeatureEvent } from "../features/events";
@@ -55,36 +55,38 @@ function useWindowVisible() {
 }
 
 /**
- * Theme motion: the ambient background (only while animations are on and the window is
- * visible, so hidden windows and theme switches unmount it and its timers) and completion
- * effects for confirmed events only.
+ * Theme motion. The ambient background runs only while animations are on and the window is
+ * visible (hidden windows, theme switches and "motion off" unmount it with its timers).
+ * Completion effects follow confirmed events only; with motion off they appear without
+ * animation. A theme switch drops pending effects instead of replaying them.
  */
 export function MotionLayer() {
   const { motion, theme } = useAppearance();
   const { Ambient, CompletionEffect } = useRenderers();
   const visible = useWindowVisible();
   const events = useFeatureEvents();
-  const [queue, setQueue] = useState<FeatureEvent[]>([]);
+  const [queue, setQueue] = useState<{ key: number; event: FeatureEvent }[]>([]);
 
   useEffect(() => {
-    if (!motion || !CompletionEffect) return;
-    return events.subscribe((e) => setQueue((q) => (q.length > 3 ? q : [...q, e])));
-  }, [events, motion, CompletionEffect]);
+    if (!CompletionEffect) return;
+    let n = 0;
+    return events.subscribe((event) => setQueue((q) => (q.length >= 3 ? q : [...q, { key: Date.now() + n++, event }])));
+  }, [events, CompletionEffect]);
 
-  // A theme switch or turning motion off drops pending effects instead of replaying them.
-  useEffect(() => setQueue([]), [theme.def.id, motion]);
+  useEffect(() => setQueue([]), [theme.def.id]);
 
   const current = queue[0];
+  const done = useCallback(() => setQueue((q) => q.slice(1)), []);
   return (
     <>
       {motion && visible && Ambient && (
-        <div className="ambient-layer" aria-hidden>
+        <div className="ambient-layer" aria-hidden data-testid="ambient">
           <Ambient key={theme.def.id} />
         </div>
       )}
-      {motion && CompletionEffect && current && (
-        <div className="effect-layer" aria-hidden>
-          <CompletionEffect key={`${current.type}:${"id" in current ? current.id : current.added}:${queue.length}`} event={current} onDone={() => setQueue((q) => q.slice(1))} />
+      {CompletionEffect && current && (
+        <div className="effect-layer" role="status" aria-live="polite" data-testid="completion">
+          <CompletionEffect key={current.key} event={current.event} onDone={done} />
         </div>
       )}
     </>

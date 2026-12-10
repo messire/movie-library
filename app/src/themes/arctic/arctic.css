@@ -1,0 +1,3 @@
+/* Arctic: tokens are the baseline in styles/tokens.css. Only its effects live here. */
+[data-theme="arctic"] .fx-completion--arctic { border-left: 3px solid var(--color-success); animation: fx-rise var(--motion-base) var(--motion-ease); }
+[data-theme="arctic"] .fx-completion--arctic .fx-completion__mark { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--color-success-soft); color: var(--color-success); font-weight: 700; }
