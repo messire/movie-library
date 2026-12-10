@@ -53,7 +53,7 @@
 /* Movie table */
 .movie-table .title-col { max-width: 420px; }
 .movie-title-cell { display: flex; align-items: center; gap: var(--space-2); min-width: 0; }
-.movie-table tr[data-missing] td { color: var(--color-text-subtle); }
+.movie-table tr[data-missing] td { color: var(--color-text-muted); }
 .library-scroll { flex: 1; border: var(--panel-border); border-radius: var(--radius-md); }
 
 /* Inspector */
@@ -117,7 +117,7 @@
 .layout-preview .lp-card { fill: var(--poster-ink); opacity: 0.35; }
 
 /* Status bar */
-.status-bar { display: flex; align-items: center; gap: var(--space-3); padding: 0 var(--space-4); height: 26px; border-top: var(--panel-border); background: var(--color-nav-bg); color: var(--color-text-muted); white-space: nowrap; overflow: hidden; }
+.status-bar { display: flex; align-items: center; gap: var(--space-3); padding: 0 var(--space-4); height: 26px; border-top: var(--panel-border); background: var(--color-nav-bg); color: var(--color-nav-text); white-space: nowrap; overflow: hidden; }
 
 /* Side drawers */
 .side-panel { width: 380px; flex-shrink: 0; border-left: var(--panel-border); }
@@ -148,7 +148,7 @@
 .movie-card__meta { display: flex; justify-content: space-between; gap: var(--space-2); }
 .movie-card__rating { display: inline-flex; align-items: center; gap: 2px; color: var(--color-warning); font-weight: 600; }
 .movie-card__rating .ui-icon { width: 12px; height: 12px; fill: currentColor; }
-.movie-card[data-missing] .movie-card__title { color: var(--color-text-subtle); }
+.movie-card[data-missing] .movie-card__title { color: var(--color-text-muted); }
 .card-size { display: inline-flex; align-items: center; gap: var(--space-2); white-space: nowrap; }
 .card-size input { width: 110px; accent-color: var(--color-accent); }
 

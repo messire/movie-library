@@ -1,0 +1,98 @@
+{
+  "level": "native: real app (Tauri + WebView2) + Rust backend + SQLite + file system + loopback network; real native OS dialogs answered through UI Automation",
+  "commit": "b65e279",
+  "platform": "Windows_NT 10.0.26300 x64",
+  "exe": "C:\\Workspace\\5.agents\\movie-library\\target\\release\\movie-library.exe",
+  "date": "2026-12-10T12:09:46.569Z",
+  "seconds": 47,
+  "passed": 14,
+  "total": 14,
+  "results": [
+    {
+      "name": "app starts and its WebView2 accepts automation",
+      "ok": true,
+      "ms": 1086,
+      "detail": {
+        "url": "http://tauri.localhost/",
+        "backend": null,
+        "tauri": "object"
+      }
+    },
+    {
+      "name": "native dialogs answered through UI Automation (no stub in the page)",
+      "ok": true,
+      "ms": 0
+    },
+    {
+      "name": "library: add a folder (real scan of the temp folder)",
+      "ok": true,
+      "ms": 1971,
+      "detail": "2 movies listed; library.db in the temp folder"
+    },
+    {
+      "name": "library: rescan finds a new file",
+      "ok": true,
+      "ms": 34
+    },
+    {
+      "name": "library: edit a movie, saved in SQLite (survives a page reload)",
+      "ok": true,
+      "ms": 766
+    },
+    {
+      "name": "library: open and show in folder (test file; opens the system handler / Explorer)",
+      "ok": true,
+      "ms": 1676,
+      "detail": "no error from reveal_movie/open_movie"
+    },
+    {
+      "name": "settings: change and save (persist after reload)",
+      "ok": true,
+      "ms": 2051,
+      "detail": {
+        "dir": "C:\\Users\\messi\\AppData\\Local\\Temp\\ml-native-WFtvC3\\downloads",
+        "max": "2",
+        "conns": "4"
+      }
+    },
+    {
+      "name": "http: download from the local server, file on disk with the right size",
+      "ok": true,
+      "ms": 1118,
+      "detail": "8388608 bytes"
+    },
+    {
+      "name": "auto-import: the finished video appears in the library",
+      "ok": true,
+      "ms": 20
+    },
+    {
+      "name": "http: pause and resume a slow download, then it completes",
+      "ok": true,
+      "ms": 30396,
+      "detail": "25165824 bytes after resume"
+    },
+    {
+      "name": "torrent: .torrent from the local tracker/seeder completes",
+      "ok": true,
+      "ms": 3110,
+      "detail": "3145728 bytes"
+    },
+    {
+      "name": "downloads: remove with the file (confirmed) deletes it from disk",
+      "ok": true,
+      "ms": 1637
+    },
+    {
+      "name": "library: remove the folder closes the inspector (#15), files stay on disk",
+      "ok": true,
+      "ms": 1744
+    },
+    {
+      "name": "no uncaught errors in the WebView",
+      "ok": true,
+      "ms": 0
+    }
+  ],
+  "appLog": []
+}

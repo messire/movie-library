@@ -56,7 +56,7 @@ function LibrarySection() {
   const [view, setView] = useLibraryView(ID, "table");
   const [cardWidth, setCardWidth] = useCardWidth(ID, 140);
   return (
-    <div className="ms-library">
+    <div className="ms-library lib-section">
       <div className="ms-main">
         <LibraryHeaderSlot>
           {view === "grid" && <CardSize value={cardWidth} onChange={setCardWidth} />}

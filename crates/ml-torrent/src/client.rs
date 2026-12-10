@@ -15,6 +15,9 @@ use serde::Serialize;
 pub enum TorrentError {
     #[error("unknown torrent {0}")]
     NotFound(String),
+    /// The session already has this torrent, saving into another folder.
+    #[error("torrent {info_hash} is already in the session, saving into {output}")]
+    ElsewhereManaged { info_hash: String, output: PathBuf },
     #[error("{0}")]
     Other(String),
 }
@@ -161,7 +164,18 @@ impl TorrentClient {
             ..Default::default()
         };
         let handle = match self.session.add_torrent(source, Some(opts)).await? {
-            AddTorrentResponse::Added(_, h) | AddTorrentResponse::AlreadyManaged(_, h) => h,
+            AddTorrentResponse::Added(_, h) => h,
+            // Already there: fine if it saves where asked; otherwise the caller decides (the
+            // session would silently keep the old folder).
+            AddTorrentResponse::AlreadyManaged(_, h) => {
+                if !same_dir(h.output_folder(), &add.output_dir) {
+                    return Err(TorrentError::ElsewhereManaged {
+                        info_hash: h.info_hash().as_string(),
+                        output: h.output_folder().to_path_buf(),
+                    });
+                }
+                h
+            }
             AddTorrentResponse::ListOnly(_) => {
                 return Err(TorrentError::Other("unexpected list-only response".into()));
             }
@@ -219,15 +233,23 @@ impl TorrentClient {
 
     pub async fn pause(&self, info_hash: &str) -> Result<()> {
         let h = self.handle(info_hash)?;
-        if !h.is_paused() {
+        if matches!(
+            h.stats().state,
+            TorrentStatsState::Live | TorrentStatsState::Initializing { .. }
+        ) {
             self.session.pause(&h).await?;
         }
         Ok(())
     }
 
+    /// Starts a paused torrent. A torrent still checking its files is left alone: the session
+    /// would accept the call but ignore it and stay paused once the check ends, so callers ask
+    /// again while [`progress`](Self::progress) reports [`TorrentState::Paused`].
     pub async fn resume(&self, info_hash: &str) -> Result<()> {
         let h = self.handle(info_hash)?;
-        if h.is_paused() {
+        // Go by the actual state: the session's own "paused" flag is cleared by an ignored
+        // call, which would hide a torrent that never started.
+        if matches!(h.stats().state, TorrentStatsState::Paused) {
             self.session.unpause(&h).await?;
         }
         Ok(())
@@ -253,6 +275,16 @@ impl TorrentClient {
     pub async fn stop(&self) {
         self.session.stop().await;
     }
+}
+
+/// Same folder, ignoring separators, a trailing separator and (on Windows) letter case.
+fn same_dir(a: &Path, b: &Path) -> bool {
+    let norm = |p: &Path| {
+        let s = p.display().to_string().replace('\\', "/");
+        let s = s.trim_end_matches('/').to_string();
+        if cfg!(windows) { s.to_lowercase() } else { s }
+    };
+    norm(a) == norm(b)
 }
 
 fn is_remote(source: &str) -> bool {

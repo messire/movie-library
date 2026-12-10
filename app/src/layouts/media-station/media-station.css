@@ -12,44 +12,8 @@
 .ms-dock__bar .download-summary .ui-progress { width: 160px; flex-shrink: 0; }
 .ms-dock__body { flex: 1; min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: var(--space-2); padding: 0 var(--space-4) var(--space-3); }
 
-/* Limited space (#16). The library keeps a usable list at the 800×500 minimum window with the
-   inspector, filters and dock open, without changing the stored sizes:
-   - the content area claims a minimum share of the height, so the dock shrinks (its body scrolls)
-     instead of squeezing the list; the stored dock height comes back as soon as there is room;
-   - the inspector never takes more than half of the width;
-   - when the library column itself is short or narrow, its header, folder chips and filters
-     condense into fewer rows (container queries on .ms-main, no theme involvement). */
+/* Limited space (#16): the content area claims a minimum share of the height, so the dock shrinks
+   (its body scrolls) instead of squeezing the list; the stored dock height comes back as soon as
+   there is room. The rest of the small-window rules are shared by all layouts (layouts.css). */
 .ms-content { min-height: min(340px, calc(100% - 150px)); }
 .ms-dock { flex-shrink: 1; min-height: 41px; }
-.ms-library > .pane--inspector { max-width: 50%; }
-.ms-library > .ms-main { container: ms-main / size; }
-
-@container ms-main (max-height: 440px) {
-  .ms-main > * { flex-shrink: 0; }
-  .ms-main > .library-scroll, .ms-main > .ui-table-wrap { flex: 1 1 auto; min-height: 0; }
-  .ms-library > .ms-main { gap: var(--space-2); padding-top: var(--space-3); padding-bottom: var(--space-3); }
-  /* Folder chips: one row that scrolls sideways (focusable chips scroll into view). */
-  .ms-main .folder-chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: thin; padding-bottom: 2px; }
-  .ms-main .folder-chip { flex-shrink: 0; max-width: 260px; }
-  /* Header: title and actions on one row. */
-  .ms-main .view-header { flex-wrap: nowrap; }
-  .ms-main .view-header__title { flex: 1 1 auto; overflow: hidden; }
-  .ms-main .view-header__title > * { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .ms-main .view-header > :not(.view-header__title) { flex-shrink: 0; }
-  /* Cards: a low poster strip and no genre line, so whole cards fit the short grid. The year is
-     still in the card text; captions/years drawn on the poster are left out of the strip. */
-  .ms-root .ms-main .movie-card .poster { aspect-ratio: 4 / 1; }
-  .ms-root .ms-main .movie-card .poster__initials { font-size: 18px; }
-  .ms-root .ms-main .movie-card :is(.poster__year, .poster__caption, .movie-card__genres) { display: none; }
-}
-
-@container ms-main (max-height: 440px) and (max-width: 620px) {
-  /* Filters: search on one row, the selects share the next one. */
-  .ms-main .filter-bar .ui-search { flex: 1 1 100%; }
-  .ms-main .filter-bar .ui-select { flex: 1 1 0; min-width: 0; max-width: none; }
-  .ms-main .filter-bar { row-gap: var(--space-1); }
-  /* Header actions keep their icons, tooltips and accessible names; the visible words go. */
-  .ms-main .view-header .ui-button__label,
-  .ms-main .view-header .card-size__label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  .ms-main .view-header .card-size input { width: 90px; }
-}

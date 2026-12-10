@@ -60,16 +60,43 @@ cargo fmt --all -- --check
 npm run typecheck --prefix app
 npm test --prefix app            # frontend unit, contract and integration tests (mock backend)
 npm run build --prefix app
-npm run e2e --prefix app         # browser smoke over 4 layouts × 10 themes (Chromium + mock backend;
-                                 # once: npx --prefix app playwright install chromium)
+npm run e2e --prefix app         # browser matrix: 4 layouts × 10 themes × 4 window sizes/densities on the
+                                 # production demo bundle (Chromium + MOCK backend): real reachability
+                                 # of actions, contrast measured on rendered pixels, screenshots
+                                 # (once: npx --prefix app playwright install chromium)
 ```
+
+Native end-to-end check of the real app (Windows; UI → Tauri → Rust → disk/loopback network,
+isolated temp data, local HTTP/tracker/seeder fixtures):
+
+```bash
+cargo build --release -p ml-torrent --example native_fixtures
+cd app && npx tauri build && node e2e/native.cjs   # system dialogs answered via UI Automation (native-dialog.ps1)
+```
+
+`MOVIE_LIBRARY_DATA_DIR=<folder>` makes the app keep its database and torrent state in that folder
+instead of the user's app-data folder (used by the native check; also works for a portable setup).
+
+CI (`.github/workflows/ci.yml`) runs the frontend and Rust checks on Linux and the full workspace
+build/tests on Windows for every pull request.
 
 Integration results, screenshots and known limitations: [docs/ui/integration-report.md](docs/ui/integration-report.md).
 
 UI without the desktop shell: `npm run demo --prefix app` serves the interface in a browser on
 an in-memory **mock** backend (sample library and downloads; nothing touches the disk).
 
-## Release build
+## Release
+
+Installers for Windows (NSIS `.exe` and `.msi`) are published on the
+[Releases](https://github.com/messire/movie-library/releases) page. They are not code-signed, so
+Windows SmartScreen asks for confirmation on first start ("More info" → "Run anyway").
+
+To publish a release: set the same version in `app/src-tauri/tauri.conf.json`, `Cargo.toml`
+(workspace) and `app/package.json`, update `docs/release-notes.md`, then push a tag `vX.Y.Z`.
+`.github/workflows/release.yml` builds on Windows, runs the tests, and attaches the installers and
+`SHA256SUMS.txt` to the GitHub release.
+
+Local build:
 
 ```bash
 cd app

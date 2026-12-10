@@ -16,7 +16,7 @@ const ID = "cinema";
 function LibrarySection() {
   const [cardWidth, setCardWidth] = useCardWidth(ID, 160);
   return (
-    <div className="ly-section">
+    <div className="ly-section lib-section">
       <div className="ly-main">
         <LibraryHeaderSlot>
           <CardSize value={cardWidth} onChange={setCardWidth} />

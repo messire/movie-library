@@ -64,13 +64,13 @@
 
 /* Vine progress: grows with the real value, a bud at the tip */
 [data-theme="solarpunk"] .ui-progress { height: 8px; overflow: visible; }
-[data-theme="solarpunk"] .ui-progress__bar { position: relative; background: linear-gradient(90deg, #8fc46f, #2e7a31); }
+[data-theme="solarpunk"] .ui-progress__bar { position: relative; background: linear-gradient(90deg, #4f9a3c, #2e7a31); }
 [data-theme="solarpunk"] .ui-progress__bar::after { content: ""; position: absolute; right: -5px; top: -3px; width: 12px; height: 12px; border-radius: 0 100% 0 100%; background: #2e7a31; transform: rotate(-10deg); }
 [data-theme="solarpunk"] .ui-progress--indeterminate .ui-progress__bar::after, [data-theme="solarpunk"] .ui-progress[aria-valuenow="0"] .ui-progress__bar::after { display: none; }
 [data-theme="solarpunk"] .ui-progress--danger .ui-progress__bar { background: #a83218; }
 [data-theme="solarpunk"] .ui-progress--danger .ui-progress__bar::after { background: #a83218; }
-[data-theme="solarpunk"] .ui-progress--neutral .ui-progress__bar { background: #9db08f; }
-[data-theme="solarpunk"] .ui-progress--neutral .ui-progress__bar::after { background: #9db08f; }
+[data-theme="solarpunk"] .ui-progress--neutral .ui-progress__bar { background: #6b7d5e; }
+[data-theme="solarpunk"] .ui-progress--neutral .ui-progress__bar::after { background: #6b7d5e; }
 
 .sp-rays { position: absolute; right: -10vw; top: -10vh; width: 70vw; height: 70vh; background: repeating-conic-gradient(from 200deg at 100% 0%, rgb(255 214 90 / 0.10) 0deg 6deg, transparent 6deg 14deg); -webkit-mask: radial-gradient(circle at 100% 0%, #000, transparent 70%); mask: radial-gradient(circle at 100% 0%, #000, transparent 70%); animation: sp-turn 40s linear infinite alternate; transform-origin: 100% 0%; }
 @keyframes sp-turn { from { transform: rotate(-4deg); } to { transform: rotate(4deg); } }
