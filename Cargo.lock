@@ -3060,7 +3060,7 @@ dependencies = [
 
 [[package]]
 name = "ml-db"
-version = "0.1.0"
+version = "1.0.0"
 dependencies = [
  "rusqlite",
  "serde",
@@ -3071,7 +3071,7 @@ dependencies = [
 
 [[package]]
 name = "ml-download"
-version = "0.1.0"
+version = "1.0.0"
 dependencies = [
  "bytes",
  "futures-util",
@@ -3088,7 +3088,7 @@ dependencies = [
 
 [[package]]
 name = "ml-library"
-version = "0.1.0"
+version = "1.0.0"
 dependencies = [
  "ml-db",
  "serde",
@@ -3099,7 +3099,7 @@ dependencies = [
 
 [[package]]
 name = "ml-manager"
-version = "0.1.0"
+version = "1.0.0"
 dependencies = [
  "ml-db",
  "ml-download",
@@ -3116,7 +3116,7 @@ dependencies = [
 
 [[package]]
 name = "ml-torrent"
-version = "0.1.0"
+version = "1.0.0"
 dependencies = [
  "anyhow",
  "librqbit",
@@ -3129,7 +3129,7 @@ dependencies = [
 
 [[package]]
 name = "movie-library"
-version = "0.1.0"
+version = "1.0.0"
 dependencies = [
  "ml-db",
  "ml-download",
