@@ -37,11 +37,17 @@
   .lib-section .view-header__title { flex: 1 1 auto; overflow: hidden; }
   .lib-section .view-header__title > * { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .lib-section .view-header > :not(.view-header__title) { flex-shrink: 0; flex-wrap: nowrap; }
-  /* Cards: a low poster strip and no genre line, so whole cards fit the short grid. The year is
-     still in the card text; captions/years drawn on the poster are left out of the strip. */
+  /* Cards: no genre line, so whole cards fit the short grid. */
+  .lib-section .movie-grid .movie-card .movie-card__genres { display: none; }
+}
+
+/* Very short list (the 800×500 minimum with the dock open): a low poster strip, so whole cards
+   still fit. Only here: a frame from the film (#23) needs its 16:9 to show faces. The year is
+   still in the card text; captions/years drawn on the poster are left out of the strip. */
+@container lib-main (max-height: 400px) {
   .lib-section .movie-grid .movie-card .poster { aspect-ratio: 4 / 1; }
   .lib-section .movie-grid .movie-card .poster .poster__initials { font-size: 18px; }
-  .lib-section .movie-grid .movie-card :is(.poster__year, .poster__caption, .movie-card__genres) { display: none; }
+  .lib-section .movie-grid .movie-card :is(.poster__year, .poster__caption) { display: none; }
 }
 
 /* Narrow list (inspector open in a small window): cards may be narrower than the size slider

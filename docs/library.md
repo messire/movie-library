@@ -37,7 +37,8 @@ Frames are landscape, so cards are too: the picture area is 16:9 (`.poster`), wi
 year, rating and genres below it. A custom image fills the same area (`object-fit: cover`), and
 theme placeholders are drawn for the 16:9 box. The size slider sets the minimum card width from
 160 to 360 px (defaults: Media Station and Noir 220, Cinema 260); a width saved by an older version
-is raised to the new minimum. In short windows the picture shrinks to a 4:1 strip (see
+is raised to the new minimum. Only in a very short list (≤ 400 px, the minimum window with the downloads open) does the
+picture shrink to a 4:1 strip (see
 [ui/layouts.md](ui/layouts.md#small-windows-16-17)). The inspector shows the picture full width
 (up to 360 px) in card layouts and at 180 px next to the table.
 
