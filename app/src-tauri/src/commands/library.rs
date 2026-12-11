@@ -84,8 +84,7 @@ pub async fn remove_library_folder(state: State<'_, AppState>, id: i64) -> Resul
 #[tauri::command]
 pub async fn rescan_library(state: State<'_, AppState>) -> Result<RescanResult, String> {
     let db = state.db.clone();
-    state.pictures.wake();
-    blocking(move || {
+    let result = blocking(move || {
         ml_library::sync_all(&db).map(|(report, errors)| RescanResult {
             report,
             errors: errors
@@ -97,7 +96,10 @@ pub async fn rescan_library(state: State<'_, AppState>) -> Result<RescanResult, 
                 .collect(),
         })
     })
-    .await
+    .await;
+    // New movies are in the library only now: let the worker look for them.
+    state.pictures.wake();
+    result
 }
 
 #[tauri::command]

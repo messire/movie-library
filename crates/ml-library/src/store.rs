@@ -84,7 +84,8 @@ impl Pictures {
                 on_change: Mutex::new(None),
             }),
         };
-        p.clean_up();
+        // Nothing is being written yet: unfinished writes of an earlier run go too.
+        p.remove_unowned(true);
         let worker = p.clone();
         std::thread::Builder::new()
             .name("movie-frames".into())
@@ -223,8 +224,15 @@ impl Pictures {
         Ok(movie)
     }
 
-    /// Removes files no movie owns (a removed folder, an unfinished write).
+    /// Removes pictures no movie owns any more (after a folder is removed).
+    /// Temporary files are left alone: a frame may be being written right now.
     pub fn clean_up(&self) {
+        self.remove_unowned(false);
+    }
+
+    /// Removes `<id>.img` files of unknown movies and, with `unfinished`,
+    /// every other file (temporary files of an interrupted run).
+    fn remove_unowned(&self, unfinished: bool) {
         let Ok(ids) = self.inner.db.movie_ids() else {
             return;
         };
@@ -234,11 +242,11 @@ impl Pictures {
         let _w = lock(&self.inner.write);
         for e in entries.flatten() {
             let name = e.file_name().to_string_lossy().into_owned();
-            let keep = name
-                .strip_suffix(".img")
-                .and_then(|id| id.parse::<i64>().ok())
-                .is_some_and(|id| ids.contains(&id));
-            if !keep {
+            let remove = match name.strip_suffix(".img").map(str::parse::<i64>) {
+                Some(Ok(id)) => !ids.contains(&id),
+                _ => unfinished,
+            };
+            if remove {
                 let _ = std::fs::remove_file(e.path());
             }
         }
@@ -367,13 +375,20 @@ mod tests {
 
         // Files nobody owns go; the movie's own stays.
         std::fs::write(data.path().join("pictures").join("999.img"), b"x").unwrap();
+        // A write in progress is not touched at run time, only at the next start.
         std::fs::write(data.path().join("pictures").join("5.1234.new"), b"x").unwrap();
+        let names = || {
+            let mut n: Vec<String> = std::fs::read_dir(data.path().join("pictures"))
+                .unwrap()
+                .map(|e| e.unwrap().file_name().to_string_lossy().into_owned())
+                .collect();
+            n.sort();
+            n
+        };
         p.clean_up();
-        let names: Vec<String> = std::fs::read_dir(data.path().join("pictures"))
-            .unwrap()
-            .map(|e| e.unwrap().file_name().to_string_lossy().into_owned())
-            .collect();
-        assert_eq!(names, [format!("{a}.img")]);
+        assert_eq!(names(), [format!("{a}.img"), "5.1234.new".to_string()]);
+        p.remove_unowned(true);
+        assert_eq!(names(), [format!("{a}.img")]);
 
         let m = p.reset(a).unwrap();
         assert_eq!(m.poster, None);
