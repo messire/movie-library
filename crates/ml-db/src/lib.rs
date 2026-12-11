@@ -11,7 +11,7 @@ use std::sync::{Mutex, MutexGuard};
 use rusqlite::Connection;
 
 pub use downloads::{DownloadKind, DownloadRecord, DownloadStatus, NewDownload};
-pub use library::{Folder, Movie, MovieDetails, ScannedFile, SyncReport};
+pub use library::{Folder, Movie, MovieDetails, Poster, PosterKind, ScannedFile, SyncReport};
 
 #[derive(Debug, thiserror::Error)]
 pub enum DbError {

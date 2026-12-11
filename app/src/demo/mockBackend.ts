@@ -3,7 +3,7 @@
 // command names and payloads, not the real Rust engine.
 import { clearMocks, mockIPC } from "@tauri-apps/api/mocks";
 import { emit } from "@tauri-apps/api/event";
-import type { Download, DownloadSettings, Folder, Movie, MovieDetails } from "../api";
+import type { Download, DownloadSettings, Folder, Movie, MovieDetails, PictureSettings } from "../api";
 
 export type Fixture = "demo" | "empty" | "large";
 
@@ -18,6 +18,7 @@ export interface MockBackend {
   folders: Folder[];
   downloads: Download[];
   settings: DownloadSettings;
+  pictures: PictureSettings & { ffmpeg: string | null };
   /** Dialog answers: what `ask` returns and what `open` picks. */
   dialog: { ask: boolean; open: string | string[] | null };
   /** Moves time forward for progressing downloads (seconds). */
@@ -95,6 +96,8 @@ function makeMovies(fixture: Fixture): { folders: Folder[]; movies: Movie[] } {
       rating,
       genres,
       comment,
+      // Most movies already have a frame; some wait for one (placeholder).
+      poster: i % 4 === 3 ? null : { kind: i === 0 ? "custom" : "frame", version: 1 },
     });
   }
   for (const f of folders) f.movieCount = movies.filter((m) => m.folderId === f.id).length;
@@ -135,6 +138,26 @@ function makeDownloads(fixture: Fixture): Download[] {
   return list;
 }
 
+/**
+ * A stand-in "frame" for the mock `poster:` protocol: an original abstract landscape (sky,
+ * hills, sun) whose colours depend on the movie and the picture version. No real images.
+ */
+export function mockFrame(id: number, version: number, custom = false): string {
+  const hue = (id * 47 + version * 83) % 360;
+  const sun = 20 + ((id * 13 + version * 29) % 60);
+  const svg =
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 90">` +
+    `<defs><linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="hsl(${hue},55%,32%)"/>` +
+    `<stop offset="1" stop-color="hsl(${(hue + 40) % 360},60%,62%)"/></linearGradient></defs>` +
+    `<rect width="160" height="90" fill="url(#s)"/>` +
+    `<circle cx="${sun * 1.6}" cy="34" r="11" fill="hsl(${(hue + 180) % 360},80%,80%)" opacity="0.85"/>` +
+    `<path d="M0 70 Q40 48 80 66 T160 60 V90 H0z" fill="hsl(${(hue + 200) % 360},35%,22%)"/>` +
+    `<path d="M0 80 Q50 64 100 78 T160 74 V90 H0z" fill="hsl(${(hue + 220) % 360},30%,14%)"/>` +
+    (custom ? `<rect x="4" y="4" width="152" height="82" fill="none" stroke="#fff" stroke-width="2" opacity="0.6"/>` : "") +
+    `</svg>`;
+  return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+}
+
 export function fixtureFromUrl(): Fixture {
   const f = new URLSearchParams(window.location.search).get("fixture");
   return f === "empty" || f === "large" ? f : "demo";
@@ -149,6 +172,7 @@ export function installMockBackend(fixture: Fixture = typeof window !== "undefin
     folders,
     downloads: makeDownloads(fixture),
     settings: { downloadDir: "C:\\Users\\user\\Downloads", maxActive: 3, speedLimit: 0, connections: 8, addToLibrary: true },
+    pictures: { autoFrames: true, ffmpegPath: "", ffmpeg: "C:\\Tools\\ffmpeg\\bin\\ffmpeg.exe" },
     dialog: { ask: true, open: null },
     tick(seconds) {
       for (const d of b.downloads) {
@@ -228,6 +252,24 @@ export function installMockBackend(fixture: Fixture = typeof window !== "undefin
           Object.assign(m, args.details as MovieDetails);
           return { ...m };
         }
+        case "picture_status": {
+          const pending = b.pictures.ffmpeg && b.pictures.autoFrames ? 0 : b.movies.filter((m) => !m.poster && !m.missing).length;
+          return { ...b.pictures, pending };
+        }
+        case "set_picture_settings":
+          b.pictures = { ...b.pictures, ...(args.settings as PictureSettings) };
+          return { ...b.pictures, pending: 0 };
+        case "new_movie_frame":
+        case "set_movie_picture":
+        case "reset_movie_picture": {
+          const m = b.movies.find((x) => x.id === args.id);
+          if (!m) throw "Фильм не найден";
+          if (cmd === "new_movie_frame" && !b.pictures.ffmpeg) throw "ffmpeg не найден";
+          const version = (m.poster?.version ?? 0) + 1;
+          m.poster =
+            cmd === "reset_movie_picture" ? null : { kind: cmd === "set_movie_picture" ? "custom" : "frame", version };
+          return { ...m };
+        }
         case "open_movie":
         case "reveal_movie":
         case "open_download":
@@ -286,6 +328,13 @@ export function installMockBackend(fixture: Fixture = typeof window !== "undefin
     },
     { shouldMockEvents: true },
   );
+  // The `poster:` protocol: generated stand-in frames instead of image files.
+  const internals = (window as unknown as { __TAURI_INTERNALS__: Record<string, unknown> }).__TAURI_INTERNALS__;
+  internals.convertFileSrc = (path: string, protocol = "asset") => {
+    if (protocol !== "poster") return `${protocol}://localhost/${encodeURIComponent(path)}`;
+    const m = b.movies.find((x) => x.id === Number(path));
+    return m?.poster ? mockFrame(m.id, m.poster.version, m.poster.kind === "custom") + "#" : "data:,";
+  };
   return b;
 }
 

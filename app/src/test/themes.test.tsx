@@ -104,7 +104,7 @@ describe("theme set", () => {
 
 const movie: Movie = {
   id: 7, folderId: 1, path: "D:\\f\\a.mkv", fileName: "a.mkv", extension: "mkv", size: 1, sizeText: "1 Б",
-  missing: false, addedAt: 0, title: "Северный ветер", year: 2019, rating: 8, genres: [], comment: "",
+  missing: false, addedAt: 0, title: "Северный ветер", year: 2019, rating: 8, genres: [], comment: "", poster: null,
 };
 
 describe.each(THEMES.map((t) => [t.id, t]))("theme %s renderers", (_id, def) => {

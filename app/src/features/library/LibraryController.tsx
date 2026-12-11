@@ -4,7 +4,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { listen } from "@tauri-apps/api/event";
 import * as api from "../../api";
 import type { Folder, Movie, SyncReport } from "../../api";
-import { confirmWarning, pickFolder } from "../../platform/dialogs";
+import { confirmWarning, pickFolder, pickImage } from "../../platform/dialogs";
 import { plural } from "../../format";
 import type { EventBus } from "../events";
 import {
@@ -31,6 +31,15 @@ export interface EditorState {
   yearValid: boolean;
   canSave: boolean;
 }
+
+/** What is going on with a movie's picture in the inspector. */
+export interface PictureState {
+  busy: boolean;
+  error: string | null;
+}
+
+/** Adds the URL the UI loads the movie's picture from. */
+const withUrl = (m: Movie): Movie => ({ ...m, posterUrl: api.posterUrl(m) });
 
 export interface LibraryController {
   // View model
@@ -69,6 +78,11 @@ export interface LibraryController {
   editDraft: (movie: Movie, patch: Partial<MovieDraft>) => void;
   resetDraft: (id: number) => void;
   saveDraft: (movie: Movie) => Promise<void>;
+  // Pictures
+  picture: (id: number) => PictureState;
+  newFrame: (id: number) => Promise<void>;
+  choosePicture: (id: number) => Promise<void>;
+  resetPicture: (id: number) => Promise<void>;
 }
 
 const Ctx = createContext<LibraryController | null>(null);
@@ -107,10 +121,11 @@ export function LibraryProvider({ active, events, children }: { active: boolean;
       const [f, m] = await Promise.all([api.libraryFolders(), api.listMovies(query)]);
       if (n !== seq.current) return;
       for (const x of m) removedIds.current.delete(x.id);
+      const list = m.map(withUrl);
       setFolders(f);
-      setMovies(m);
+      setMovies(list);
       setLoaded(true);
-      setSelectedMovie((cur) => (cur && !removedIds.current.has(cur.id) ? (m.find((x) => x.id === cur.id) ?? cur) : null));
+      setSelectedMovie((cur) => (cur && !removedIds.current.has(cur.id) ? (list.find((x) => x.id === cur.id) ?? cur) : null));
     } catch (e) {
       if (n === seq.current) setError(String(e));
     }
@@ -126,6 +141,21 @@ export function LibraryProvider({ active, events, children }: { active: boolean;
       void off.then((f) => f());
     };
   }, [reload, events]);
+
+  // A picture was made or changed (frames are taken in the background).
+  const applyMovie = useCallback((changed: Movie) => {
+    if (removedIds.current.has(changed.id)) return;
+    const m = withUrl(changed);
+    // Only the picture comes from here: the user's own edits arrive through saveDraft.
+    setMovies((list) => list.map((x) => (x.id === m.id ? { ...x, poster: m.poster, posterUrl: m.posterUrl } : x)));
+    setSelectedMovie((cur) => (cur?.id === m.id ? { ...cur, poster: m.poster, posterUrl: m.posterUrl } : cur));
+  }, []);
+  useEffect(() => {
+    const off = listen<Movie>("movie-changed", (e) => applyMovie(e.payload));
+    return () => {
+      void off.then((f) => f());
+    };
+  }, [applyMovie]);
 
   // Search as you type with a short pause; also reload when the library is shown again.
   useEffect(() => {
@@ -299,7 +329,7 @@ export function LibraryProvider({ active, events, children }: { active: boolean;
       setSaving((s) => ({ ...s, [movie.id]: true }));
       setEditorErrors(({ [movie.id]: _, ...rest }) => rest);
       try {
-        const saved = await api.updateMovie(movie.id, details);
+        const saved = withUrl(await api.updateMovie(movie.id, details));
         if (removedIds.current.has(saved.id)) return;
         setMovies((list) => list.map((x) => (x.id === saved.id ? saved : x)));
         setSelectedMovie((cur) => (cur?.id === saved.id ? saved : cur));
@@ -320,6 +350,32 @@ export function LibraryProvider({ active, events, children }: { active: boolean;
     },
     [],
   );
+
+  const [pictures, setPictures] = useState<Record<number, PictureState>>({});
+  const picture = useCallback((id: number): PictureState => pictures[id] ?? { busy: false, error: null }, [pictures]);
+  const pictureTask = useCallback(
+    async (id: number, task: () => Promise<Movie | null>) => {
+      setPictures((p) => ({ ...p, [id]: { busy: true, error: null } }));
+      try {
+        const m = await task();
+        if (m) applyMovie(m);
+        setPictures(({ [id]: _, ...rest }) => rest);
+      } catch (e) {
+        setPictures((p) => ({ ...p, [id]: { busy: false, error: String(e) } }));
+      }
+    },
+    [applyMovie],
+  );
+  const newFrame = useCallback((id: number) => pictureTask(id, () => api.newMovieFrame(id)), [pictureTask]);
+  const choosePicture = useCallback(
+    (id: number) =>
+      pictureTask(id, async () => {
+        const path = await pickImage();
+        return path ? api.setMoviePicture(id, path) : null;
+      }),
+    [pictureTask],
+  );
+  const resetPicture = useCallback((id: number) => pictureTask(id, () => api.resetMoviePicture(id)), [pictureTask]);
 
   const dismissMessages = useCallback(() => {
     setNotice(null);
@@ -359,11 +415,16 @@ export function LibraryProvider({ active, events, children }: { active: boolean;
       editDraft,
       resetDraft,
       saveDraft,
+      picture,
+      newFrame,
+      choosePicture,
+      resetPicture,
     }),
     [
       folders, movies, visible, loaded, search, sort, filters, busy, notice, error, selectedId, selectedMovie,
       select, selectRandom, toggleSort, setFilters, clearFilters, addFolder, removeFolder, rescan, openMovie,
-      revealMovie, dismissMessages, editor, editDraft, resetDraft, saveDraft,
+      revealMovie, dismissMessages, editor, editDraft, resetDraft, saveDraft, picture, newFrame, choosePicture,
+      resetPicture,
     ],
   );
 

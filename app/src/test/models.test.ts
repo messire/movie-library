@@ -5,7 +5,7 @@ import { checkDraft, collections, folderTree, matchesFilters, NO_FILTERS, pickRa
 
 const movie = (o: Partial<Movie>): Movie => ({
   id: 1, folderId: 1, path: "D:\\Films\\a.mkv", fileName: "a.mkv", extension: "mkv", size: 1, sizeText: "1 Б",
-  missing: false, addedAt: 0, title: "A", year: null, rating: null, genres: [], comment: "", ...o,
+  missing: false, addedAt: 0, title: "A", year: null, rating: null, genres: [], comment: "", poster: null, ...o,
 });
 const dl = (o: Partial<Download>): Download => ({
   id: 1, kind: "http", source: "https://x/a", dir: "", name: "a", path: null, status: "running", total: null,

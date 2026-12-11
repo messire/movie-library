@@ -4,6 +4,25 @@ import { listThemes } from "../themes/registry";
 import { AppearanceSettings } from "../presentation/settings/AppearanceSettings";
 import { useScrollMemory } from "../features/navigation";
 import { DownloadSettingsSlot } from "./downloads";
+import { usePictureSettingsForm } from "../features/settings/PictureSettingsController";
+import { PictureSettingsForm } from "../presentation/settings/PictureSettings";
+
+export function PictureSettingsSlot() {
+  const s = usePictureSettingsForm();
+  return (
+    <PictureSettingsForm
+      status={s.status}
+      path={s.path}
+      pathDirty={s.pathDirty}
+      saving={s.saving}
+      error={s.error}
+      onAutoFrames={(on) => void s.setAutoFrames(on)}
+      onPath={s.setPath}
+      onChoosePath={() => void s.choosePath()}
+      onSavePath={() => void s.savePath()}
+    />
+  );
+}
 
 export function AppearanceSlot() {
   const a = useAppearance();
@@ -27,7 +46,7 @@ export function AppearanceSlot() {
   );
 }
 
-/** The full settings screen: appearance and download settings, the same in every layout. */
+/** The full settings screen: appearance, movie pictures and download settings, the same in every layout. */
 export function SettingsSlot() {
   const ref = useScrollMemory<HTMLDivElement>("settings");
   return (
@@ -40,6 +59,10 @@ export function SettingsSlot() {
       <section className="ui-card settings-card" aria-labelledby="settings-appearance">
         <h2 id="settings-appearance">Оформление</h2>
         <AppearanceSlot />
+      </section>
+      <section className="ui-card settings-card" aria-labelledby="settings-pictures">
+        <h2 id="settings-pictures">Картинки фильмов</h2>
+        <PictureSettingsSlot />
       </section>
       <section className="ui-card settings-card" aria-labelledby="settings-downloads">
         <h2 id="settings-downloads">Загрузки</h2>

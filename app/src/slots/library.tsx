@@ -164,6 +164,10 @@ export function InspectorSlot({ withPoster }: { withPoster?: boolean }) {
       onOpen={() => void lib.openMovie(m.id)}
       onReveal={() => void lib.revealMovie(m.id)}
       onClose={() => lib.select(null)}
+      picture={lib.picture(m.id)}
+      onNewFrame={() => void lib.newFrame(m.id)}
+      onChoosePicture={() => void lib.choosePicture(m.id)}
+      onResetPicture={() => void lib.resetPicture(m.id)}
     />
   );
 }

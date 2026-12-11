@@ -1,4 +1,4 @@
-import { invoke } from "@tauri-apps/api/core";
+import { convertFileSrc, invoke } from "@tauri-apps/api/core";
 
 export interface Folder {
   id: number;
@@ -14,8 +14,18 @@ export interface MovieDetails {
   comment: string;
 }
 
+/** A movie's picture: a frame from the film or the user's own image. */
+export interface PosterRef {
+  kind: "frame" | "custom";
+  /** Changes with every new picture. */
+  version: number;
+}
+
 export interface Movie extends MovieDetails {
   id: number;
+  poster: PosterRef | null;
+  /** Where the UI loads the picture from; set by the library controller (not by the backend). */
+  posterUrl?: string | null;
   folderId: number | null;
   path: string;
   fileName: string;
@@ -54,6 +64,33 @@ export const updateMovie = (id: number, details: MovieDetails) =>
 export const openMovie = (id: number) => invoke<void>("open_movie", { id });
 
 export const revealMovie = (id: number) => invoke<void>("reveal_movie", { id });
+
+/** URL of a movie's picture (the app's `poster:` protocol); versioned, so it is never stale. */
+export const posterUrl = (m: Pick<Movie, "id" | "poster">) =>
+  m.poster ? `${convertFileSrc(String(m.id), "poster")}?v=${m.poster.version}` : null;
+
+export interface PictureSettings {
+  autoFrames: boolean;
+  /** Empty: find ffmpeg on PATH. */
+  ffmpegPath: string;
+}
+
+export interface PictureStatus extends PictureSettings {
+  /** The ffmpeg in use, or null when none was found. */
+  ffmpeg: string | null;
+  /** Movies still waiting for a frame. */
+  pending: number;
+}
+
+export const pictureStatus = () => invoke<PictureStatus>("picture_status");
+
+export const setPictureSettings = (settings: PictureSettings) => invoke<PictureStatus>("set_picture_settings", { settings });
+
+export const newMovieFrame = (id: number) => invoke<Movie>("new_movie_frame", { id });
+
+export const setMoviePicture = (id: number, path: string) => invoke<Movie>("set_movie_picture", { id, path });
+
+export const resetMoviePicture = (id: number) => invoke<Movie>("reset_movie_picture", { id });
 
 export type DownloadStatus = "queued" | "running" | "paused" | "completed" | "failed";
 

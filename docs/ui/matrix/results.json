@@ -1,9 +1,9 @@
 {
   "level": "Chromium (Playwright) + MOCK backend; not the Rust backend",
   "bundle": "production bundle: vite build --mode demo (dist-demo) served by vite preview, html[data-backend=mock]",
-  "commit": "b65e279",
+  "commit": "ab40bf8",
   "chromium": "158.0.8127.88",
-  "date": "2026-12-10T12:02:34.554Z",
+  "date": "2026-12-11T14:14:45.630Z",
   "totals": {
     "checks": 222,
     "passed": 222,
@@ -11,11 +11,11 @@
     "matrixRuns": 160,
     "matrixPassed": 160,
     "contrast": {
-      "measured": 6365,
-      "pass": 6365,
+      "measured": 6490,
+      "pass": 6490,
       "fail": 0,
-      "manual": 91,
-      "skip": 130
+      "manual": 88,
+      "skip": 120
     }
   },
   "results": [
@@ -34,7 +34,7 @@
             "Обновить": "visible",
             "Открыть": "visible",
             "Показать в папке": "visible",
-            "Сохранить": "visible (disabled now)"
+            "Сохранить": "scrolled (disabled now)"
           },
           "list": {
             "found": true,
@@ -49,11 +49,11 @@
           },
           "contrast": {
             "base": {
-              "measured": 97,
-              "pass": 97,
+              "measured": 99,
+              "pass": 99,
               "fail": 0,
               "manual": 2,
-              "skip": 2,
+              "skip": 1,
               "min": 4.7
             },
             "states": {
@@ -67,16 +67,7 @@
           },
           "contrastItems": [
             {
-              "id": 82,
-              "text": "Сохранить",
-              "tag": "button",
-              "cls": "ui-button.ui-button--primary",
-              "large": false,
-              "method": "skip",
-              "note": "disabled control"
-            },
-            {
-              "id": 86,
+              "id": 87,
               "text": "Скачать",
               "tag": "span",
               "cls": "ui-button__label",
@@ -85,7 +76,7 @@
               "note": "disabled control"
             },
             {
-              "id": 97,
+              "id": 98,
               "text": "progress fill vs track",
               "tag": "progress",
               "cls": "",
@@ -94,7 +85,7 @@
               "note": "indeterminate (animated stripes)"
             },
             {
-              "id": 99,
+              "id": 100,
               "text": "progress fill vs track",
               "tag": "progress",
               "cls": "",
@@ -181,7 +172,7 @@
             "Обновить": "visible",
             "Открыть": "visible",
             "Показать в папке": "visible",
-            "Сохранить": "visible (disabled now)"
+            "Сохранить": "scrolled (disabled now)"
           },
           "list": {
             "found": true,
@@ -196,11 +187,11 @@
           },
           "contrast": {
             "base": {
-              "measured": 98,
-              "pass": 98,
+              "measured": 101,
+              "pass": 101,
               "fail": 0,
               "manual": 2,
-              "skip": 2,
+              "skip": 1,
               "min": 7.48
             },
             "states": {
@@ -214,16 +205,7 @@
           },
           "contrastItems": [
             {
-              "id": 83,
-              "text": "Сохранить",
-              "tag": "button",
-              "cls": "ui-button.ui-button--primary",
-              "large": false,
-              "method": "skip",
-              "note": "disabled control"
-            },
-            {
-              "id": 87,
+              "id": 89,
               "text": "Скачать",
               "tag": "span",
               "cls": "ui-button__label",
@@ -232,7 +214,7 @@
               "note": "disabled control"
             },
             {
-              "id": 98,
+              "id": 100,
               "text": "progress fill vs track",
               "tag": "progress",
               "cls": "",
@@ -241,7 +223,7 @@
               "note": "indeterminate (animated stripes)"
             },
             {
-              "id": 100,
+              "id": 102,
               "text": "progress fill vs track",
               "tag": "progress",
               "cls": "",
@@ -328,7 +310,7 @@
             "Обновить": "visible",
             "Открыть": "visible",
             "Показать в папке": "visible",
-            "Сохранить": "visible (disabled now)"
+            "Сохранить": "scrolled (disabled now)"
           },
           "list": {
             "found": true,
@@ -343,11 +325,11 @@
           },
           "contrast": {
             "base": {
-              "measured": 97,
-              "pass": 97,
+              "measured": 99,
+              "pass": 99,
               "fail": 0,
               "manual": 2,
-              "skip": 2,
+              "skip": 1,
               "min": 6.62
             },
             "states": {
@@ -361,16 +343,7 @@
           },
           "contrastItems": [
             {
-              "id": 82,
-              "text": "Сохранить",
-              "tag": "button",
-              "cls": "ui-button.ui-button--primary",
-              "large": false,
-              "method": "skip",
-              "note": "disabled control"
-            },
-            {
-              "id": 86,
+              "id": 87,
               "text": "Скачать",
               "tag": "span",
               "cls": "ui-button__label",
@@ -379,7 +352,7 @@
               "note": "disabled control"
             },
             {
-              "id": 97,
+              "id": 98,
               "text": "progress fill vs track",
               "tag": "progress",
               "cls": "",
@@ -388,7 +361,7 @@
               "note": "indeterminate (animated stripes)"
             },
             {
-              "id": 99,
+              "id": 100,
               "text": "progress fill vs track",
               "tag": "progress",
               "cls": "",
@@ -475,7 +448,7 @@
             "Обновить": "visible",
             "Открыть": "visible",
             "Показать в папке": "visible",
-            "Сохранить": "visible (disabled now)"
+            "Сохранить": "scrolled (disabled now)"
           },
           "list": {
             "found": true,
@@ -490,11 +463,11 @@
           },
           "contrast": {
             "base": {
-              "measured": 97,
-              "pass": 97,
+              "measured": 99,
+              "pass": 99,
               "fail": 0,
               "manual": 2,
-              "skip": 2,
+              "skip": 1,
               "min": 7.41
             },
             "states": {
@@ -508,16 +481,7 @@
           },
           "contrastItems": [
             {
-              "id": 82,
-              "text": "Сохранить",
-              "tag": "button",
-              "cls": "ui-button.ui-button--primary",
-              "large": false,
-              "method": "skip",
-              "note": "disabled control"
-            },
-            {
-              "id": 86,
+              "id": 87,
               "text": "Скачать",
               "tag": "span",
               "cls": "ui-button__label",
@@ -526,7 +490,7 @@
               "note": "disabled control"
             },
             {
-              "id": 97,
+              "id": 98,
               "text": "progress fill vs track",
               "tag": "progress",
               "cls": "",
@@ -535,7 +499,7 @@
               "note": "indeterminate (animated stripes)"
             },
             {
-              "id": 99,
+              "id": 100,
               "text": "progress fill vs track",
               "tag": "progress",
               "cls": "",
@@ -613,7 +577,7 @@
             "Обновить": "visible",
             "Открыть": "visible",
             "Показать в папке": "visible",
-            "Сохранить": "visible (disabled now)"
+            "Сохранить": "scrolled (disabled now)"
           },
           "list": {
             "found": true,
@@ -628,11 +592,11 @@
           },
           "contrast": {
             "base": {
-              "measured": 97,
-              "pass": 97,
+              "measured": 99,
+              "pass": 99,
               "fail": 0,
               "manual": 3,
-              "skip": 2,
+              "skip": 1,
               "min": 6.46
             },
             "states": {
@@ -655,16 +619,7 @@
               "note": "text painted by gradient/clip"
             },
             {
-              "id": 83,
-              "text": "Сохранить",
-              "tag": "button",
-              "cls": "ui-button.ui-button--primary",
-              "large": false,
-              "method": "skip",
-              "note": "disabled control"
-            },
-            {
-              "id": 87,
+              "id": 88,
               "text": "Скачать",
               "tag": "span",
               "cls": "ui-button__label",
@@ -673,7 +628,7 @@
               "note": "disabled control"
             },
             {
-              "id": 98,
+              "id": 99,
               "text": "progress fill vs track",
               "tag": "progress",
               "cls": "",
@@ -682,7 +637,7 @@
               "note": "indeterminate (animated stripes)"
             },
             {
-              "id": 100,
+              "id": 101,
               "text": "progress fill vs track",
               "tag": "progress",
               "cls": "",
@@ -778,7 +733,7 @@
             "Обновить": "visible",
             "Открыть": "visible",
             "Показать в папке": "visible",
-            "Сохранить": "visible (disabled now)"
+            "Сохранить": "scrolled (disabled now)"
           },
           "list": {
             "found": true,
@@ -793,11 +748,11 @@
           },
           "contrast": {
             "base": {
-              "measured": 98,
-              "pass": 98,
+              "measured": 100,
+              "pass": 100,
               "fail": 0,
               "manual": 2,
-              "skip": 2,
+              "skip": 1,
               "min": 7.19
             },
             "states": {
@@ -811,16 +766,7 @@
           },
           "contrastItems": [
             {
-              "id": 83,
-              "text": "Сохранить",
-              "tag": "button",
-              "cls": "ui-button.ui-button--primary",
-              "large": false,
-              "method": "skip",
-              "note": "disabled control"
-            },
-            {
-              "id": 87,
+              "id": 88,
               "text": "Скачать",
               "tag": "span",
               "cls": "ui-button__label",
@@ -829,7 +775,7 @@
               "note": "disabled control"
             },
             {
-              "id": 98,
+              "id": 99,
               "text": "progress fill vs track",
               "tag": "progress",
               "cls": "",
@@ -838,7 +784,7 @@
               "note": "indeterminate (animated stripes)"
             },
             {
-              "id": 100,
+              "id": 101,
               "text": "progress fill vs track",
               "tag": "progress",
               "cls": "",
@@ -865,7 +811,7 @@
               "measured": 46,
               "pass": 46,
               "fail": 0,
-              "manual": 1,
+              "manual": 0,
               "skip": 2,
               "min": 5.82
             },
@@ -896,15 +842,6 @@
               "large": false,
               "method": "skip",
               "note": "disabled control"
-            },
-            {
-              "id": 46,
-              "text": "progress fill vs track",
-              "tag": "progress",
-              "cls": "",
-              "nonText": true,
-              "method": "manual",
-              "note": "indeterminate (animated stripes)"
             }
           ]
         }
@@ -925,7 +862,7 @@
             "Обновить": "visible",
             "Открыть": "visible",
             "Показать в папке": "visible",
-            "Сохранить": "visible (disabled now)"
+            "Сохранить": "scrolled (disabled now)"
           },
           "list": {
             "found": true,
@@ -940,11 +877,11 @@
           },
           "contrast": {
             "base": {
-              "measured": 97,
-              "pass": 97,
+              "measured": 100,
+              "pass": 100,
               "fail": 0,
               "manual": 2,
-              "skip": 2,
+              "skip": 1,
               "min": 5.45
             },
             "states": {
@@ -958,16 +895,7 @@
           },
           "contrastItems": [
             {
-              "id": 82,
-              "text": "Сохранить",
-              "tag": "button",
-              "cls": "ui-button.ui-button--primary",
-              "large": false,
-              "method": "skip",
-              "note": "disabled control"
-            },
-            {
-              "id": 86,
+              "id": 88,
               "text": "Скачать",
               "tag": "span",
               "cls": "ui-button__label",
@@ -976,7 +904,7 @@
               "note": "disabled control"
             },
             {
-              "id": 97,
+              "id": 99,
               "text": "progress fill vs track",
               "tag": "progress",
               "cls": "",
@@ -985,7 +913,7 @@
               "note": "indeterminate (animated stripes)"
             },
             {
-              "id": 99,
+              "id": 101,
               "text": "progress fill vs track",
               "tag": "progress",
               "cls": "",
@@ -1063,7 +991,7 @@
             "Обновить": "visible",
             "Открыть": "visible",
             "Показать в папке": "visible",
-            "Сохранить": "visible (disabled now)"
+            "Сохранить": "scrolled (disabled now)"
           },
           "list": {
             "found": true,
@@ -1078,11 +1006,11 @@
           },
           "contrast": {
             "base": {
-              "measured": 98,
-              "pass": 98,
+              "measured": 101,
+              "pass": 101,
               "fail": 0,
               "manual": 2,
-              "skip": 2,
+              "skip": 1,
               "min": 5.95
             },
             "states": {
@@ -1096,16 +1024,7 @@
           },
           "contrastItems": [
             {
-              "id": 83,
-              "text": "Сохранить",
-              "tag": "button",
-              "cls": "ui-button.ui-button--primary",
-              "large": false,
-              "method": "skip",
-              "note": "disabled control"
-            },
-            {
-              "id": 87,
+              "id": 89,
               "text": "Скачать",
               "tag": "span",
               "cls": "ui-button__label",
@@ -1114,7 +1033,7 @@
               "note": "disabled control"
             },
             {
-              "id": 98,
+              "id": 100,
               "text": "progress fill vs track",
               "tag": "progress",
               "cls": "",
@@ -1123,7 +1042,7 @@
               "note": "indeterminate (animated stripes)"
             },
             {
-              "id": 100,
+              "id": 102,
               "text": "progress fill vs track",
               "tag": "progress",
               "cls": "",
@@ -1210,7 +1129,7 @@
             "Обновить": "visible",
             "Открыть": "visible",
             "Показать в папке": "visible",
-            "Сохранить": "visible (disabled now)"
+            "Сохранить": "scrolled (disabled now)"
           },
           "list": {
             "found": true,
@@ -1225,11 +1144,11 @@
           },
           "contrast": {
             "base": {
-              "measured": 97,
-              "pass": 97,
+              "measured": 99,
+              "pass": 99,
               "fail": 0,
               "manual": 2,
-              "skip": 2,
+              "skip": 1,
               "min": 5.23
             },
             "states": {
@@ -1243,16 +1162,7 @@
           },
           "contrastItems": [
             {
-              "id": 82,
-              "text": "Сохранить",
-              "tag": "button",
-              "cls": "ui-button.ui-button--primary",
-              "large": false,
-              "method": "skip",
-              "note": "disabled control"
-            },
-            {
-              "id": 86,
+              "id": 87,
               "text": "Скачать",
               "tag": "span",
               "cls": "ui-button__label",
@@ -1261,7 +1171,7 @@
               "note": "disabled control"
             },
             {
-              "id": 97,
+              "id": 98,
               "text": "progress fill vs track",
               "tag": "progress",
               "cls": "",
@@ -1270,7 +1180,7 @@
               "note": "indeterminate (animated stripes)"
             },
             {
-              "id": 99,
+              "id": 100,
               "text": "progress fill vs track",
               "tag": "progress",
               "cls": "",
@@ -1348,7 +1258,7 @@
             "Обновить": "visible",
             "Открыть": "visible",
             "Показать в папке": "visible",
-            "Сохранить": "visible (disabled now)"
+            "Сохранить": "scrolled (disabled now)"
           },
           "list": {
             "found": true,
@@ -1363,11 +1273,11 @@
           },
           "contrast": {
             "base": {
-              "measured": 98,
-              "pass": 98,
+              "measured": 100,
+              "pass": 100,
               "fail": 0,
               "manual": 2,
-              "skip": 2,
+              "skip": 1,
               "min": 3.4
             },
             "states": {
@@ -1381,16 +1291,7 @@
           },
           "contrastItems": [
             {
-              "id": 82,
-              "text": "Сохранить",
-              "tag": "button",
-              "cls": "ui-button.ui-button--primary",
-              "large": false,
-              "method": "skip",
-              "note": "disabled control"
-            },
-            {
-              "id": 86,
+              "id": 87,
               "text": "Скачать",
               "tag": "span",
               "cls": "ui-button__label",
@@ -1399,7 +1300,7 @@
               "note": "disabled control"
             },
             {
-              "id": 98,
+              "id": 99,
               "text": "progress fill vs track",
               "tag": "progress",
               "cls": "",
@@ -1408,7 +1309,7 @@
               "note": "indeterminate (animated stripes)"
             },
             {
-              "id": 100,
+              "id": 101,
               "text": "progress fill vs track",
               "tag": "progress",
               "cls": "",
@@ -1435,7 +1336,7 @@
               "measured": 48,
               "pass": 48,
               "fail": 0,
-              "manual": 1,
+              "manual": 0,
               "skip": 2,
               "min": 3.4
             },
@@ -1466,15 +1367,6 @@
               "large": false,
               "method": "skip",
               "note": "disabled control"
-            },
-            {
-              "id": 48,
-              "text": "progress fill vs track",
-              "tag": "progress",
-              "cls": "",
-              "nonText": true,
-              "method": "manual",
-              "note": "indeterminate (animated stripes)"
             }
           ]
         }
@@ -1510,8 +1402,8 @@
           },
           "contrast": {
             "base": {
-              "measured": 50,
-              "pass": 50,
+              "measured": 53,
+              "pass": 53,
               "fail": 0,
               "manual": 1,
               "skip": 1,
@@ -1528,7 +1420,7 @@
           },
           "contrastItems": [
             {
-              "id": 50,
+              "id": 53,
               "text": "Сохранить",
               "tag": "button",
               "cls": "ui-button.ui-button--primary",
@@ -1537,7 +1429,7 @@
               "note": "disabled control"
             },
             {
-              "id": 51,
+              "id": 54,
               "text": "progress fill vs track",
               "tag": "progress",
               "cls": "",
@@ -1648,8 +1540,8 @@
           },
           "contrast": {
             "base": {
-              "measured": 51,
-              "pass": 51,
+              "measured": 54,
+              "pass": 54,
               "fail": 0,
               "manual": 1,
               "skip": 1,
@@ -1666,7 +1558,7 @@
           },
           "contrastItems": [
             {
-              "id": 51,
+              "id": 54,
               "text": "Сохранить",
               "tag": "button",
               "cls": "ui-button.ui-button--primary",
@@ -1675,7 +1567,7 @@
               "note": "disabled control"
             },
             {
-              "id": 52,
+              "id": 55,
               "text": "progress fill vs track",
               "tag": "progress",
               "cls": "",
@@ -1786,8 +1678,8 @@
           },
           "contrast": {
             "base": {
-              "measured": 51,
-              "pass": 51,
+              "measured": 54,
+              "pass": 54,
               "fail": 0,
               "manual": 1,
               "skip": 1,
@@ -1804,7 +1696,7 @@
           },
           "contrastItems": [
             {
-              "id": 51,
+              "id": 54,
               "text": "Сохранить",
               "tag": "button",
               "cls": "ui-button.ui-button--primary",
@@ -1813,7 +1705,7 @@
               "note": "disabled control"
             },
             {
-              "id": 52,
+              "id": 55,
               "text": "progress fill vs track",
               "tag": "progress",
               "cls": "",
@@ -1924,8 +1816,8 @@
           },
           "contrast": {
             "base": {
-              "measured": 51,
-              "pass": 51,
+              "measured": 54,
+              "pass": 54,
               "fail": 0,
               "manual": 1,
               "skip": 1,
@@ -1942,7 +1834,7 @@
           },
           "contrastItems": [
             {
-              "id": 51,
+              "id": 54,
               "text": "Сохранить",
               "tag": "button",
               "cls": "ui-button.ui-button--primary",
@@ -1951,7 +1843,7 @@
               "note": "disabled control"
             },
             {
-              "id": 52,
+              "id": 55,
               "text": "progress fill vs track",
               "tag": "progress",
               "cls": "",
@@ -2053,8 +1945,8 @@
           },
           "contrast": {
             "base": {
-              "measured": 50,
-              "pass": 50,
+              "measured": 53,
+              "pass": 53,
               "fail": 0,
               "manual": 2,
               "skip": 1,
@@ -2080,7 +1972,7 @@
               "note": "text painted by gradient/clip"
             },
             {
-              "id": 51,
+              "id": 54,
               "text": "Сохранить",
               "tag": "button",
               "cls": "ui-button.ui-button--primary",
@@ -2089,7 +1981,7 @@
               "note": "disabled control"
             },
             {
-              "id": 52,
+              "id": 55,
               "text": "progress fill vs track",
               "tag": "progress",
               "cls": "",
@@ -2209,10 +2101,10 @@
           },
           "contrast": {
             "base": {
-              "measured": 51,
-              "pass": 51,
+              "measured": 66,
+              "pass": 66,
               "fail": 0,
-              "manual": 1,
+              "manual": 0,
               "skip": 1,
               "min": 7.27
             },
@@ -2227,22 +2119,13 @@
           },
           "contrastItems": [
             {
-              "id": 51,
+              "id": 66,
               "text": "Сохранить",
               "tag": "button",
               "cls": "ui-button.ui-button--primary",
               "large": false,
               "method": "skip",
               "note": "disabled control"
-            },
-            {
-              "id": 52,
-              "text": "progress fill vs track",
-              "tag": "progress",
-              "cls": "",
-              "nonText": true,
-              "method": "manual",
-              "note": "indeterminate (animated stripes)"
             }
           ]
         },
@@ -2338,8 +2221,8 @@
           },
           "contrast": {
             "base": {
-              "measured": 51,
-              "pass": 51,
+              "measured": 54,
+              "pass": 54,
               "fail": 0,
               "manual": 1,
               "skip": 1,
@@ -2356,7 +2239,7 @@
           },
           "contrastItems": [
             {
-              "id": 51,
+              "id": 54,
               "text": "Сохранить",
               "tag": "button",
               "cls": "ui-button.ui-button--primary",
@@ -2365,7 +2248,7 @@
               "note": "disabled control"
             },
             {
-              "id": 52,
+              "id": 55,
               "text": "progress fill vs track",
               "tag": "progress",
               "cls": "",
@@ -2467,8 +2350,8 @@
           },
           "contrast": {
             "base": {
-              "measured": 51,
-              "pass": 51,
+              "measured": 54,
+              "pass": 54,
               "fail": 0,
               "manual": 1,
               "skip": 1,
@@ -2485,7 +2368,7 @@
           },
           "contrastItems": [
             {
-              "id": 51,
+              "id": 54,
               "text": "Сохранить",
               "tag": "button",
               "cls": "ui-button.ui-button--primary",
@@ -2494,7 +2377,7 @@
               "note": "disabled control"
             },
             {
-              "id": 52,
+              "id": 55,
               "text": "progress fill vs track",
               "tag": "progress",
               "cls": "",
@@ -2605,8 +2488,8 @@
           },
           "contrast": {
             "base": {
-              "measured": 51,
-              "pass": 51,
+              "measured": 54,
+              "pass": 54,
               "fail": 0,
               "manual": 1,
               "skip": 1,
@@ -2623,7 +2506,7 @@
           },
           "contrastItems": [
             {
-              "id": 51,
+              "id": 54,
               "text": "Сохранить",
               "tag": "button",
               "cls": "ui-button.ui-button--primary",
@@ -2632,7 +2515,7 @@
               "note": "disabled control"
             },
             {
-              "id": 52,
+              "id": 55,
               "text": "progress fill vs track",
               "tag": "progress",
               "cls": "",
@@ -2734,8 +2617,8 @@
           },
           "contrast": {
             "base": {
-              "measured": 51,
-              "pass": 51,
+              "measured": 54,
+              "pass": 54,
               "fail": 0,
               "manual": 1,
               "skip": 1,
@@ -2752,7 +2635,7 @@
           },
           "contrastItems": [
             {
-              "id": 51,
+              "id": 54,
               "text": "Сохранить",
               "tag": "button",
               "cls": "ui-button.ui-button--primary",
@@ -2761,7 +2644,7 @@
               "note": "disabled control"
             },
             {
-              "id": 52,
+              "id": 55,
               "text": "progress fill vs track",
               "tag": "progress",
               "cls": "",
@@ -2863,8 +2746,8 @@
           },
           "contrast": {
             "base": {
-              "measured": 93,
-              "pass": 93,
+              "measured": 96,
+              "pass": 96,
               "fail": 0,
               "manual": 0,
               "skip": 1,
@@ -2881,7 +2764,7 @@
           },
           "contrastItems": [
             {
-              "id": 90,
+              "id": 93,
               "text": "Сохранить",
               "tag": "button",
               "cls": "ui-button.ui-button--primary",
@@ -2983,8 +2866,8 @@
           },
           "contrast": {
             "base": {
-              "measured": 110,
-              "pass": 110,
+              "measured": 113,
+              "pass": 113,
               "fail": 0,
               "manual": 0,
               "skip": 1,
@@ -3001,7 +2884,7 @@
           },
           "contrastItems": [
             {
-              "id": 107,
+              "id": 110,
               "text": "Сохранить",
               "tag": "button",
               "cls": "ui-button.ui-button--primary",
@@ -3030,7 +2913,7 @@
               "fail": 0,
               "manual": 1,
               "skip": 2,
-              "min": 6.49
+              "min": 5.94
             },
             "states": {
               "measured": 15,
@@ -3103,8 +2986,8 @@
           },
           "contrast": {
             "base": {
-              "measured": 106,
-              "pass": 106,
+              "measured": 109,
+              "pass": 109,
               "fail": 0,
               "manual": 0,
               "skip": 1,
@@ -3121,7 +3004,7 @@
           },
           "contrastItems": [
             {
-              "id": 103,
+              "id": 106,
               "text": "Сохранить",
               "tag": "button",
               "cls": "ui-button.ui-button--primary",
@@ -3223,8 +3106,8 @@
           },
           "contrast": {
             "base": {
-              "measured": 110,
-              "pass": 110,
+              "measured": 113,
+              "pass": 113,
               "fail": 0,
               "manual": 0,
               "skip": 1,
@@ -3241,7 +3124,7 @@
           },
           "contrastItems": [
             {
-              "id": 107,
+              "id": 110,
               "text": "Сохранить",
               "tag": "button",
               "cls": "ui-button.ui-button--primary",
@@ -3334,8 +3217,8 @@
           },
           "contrast": {
             "base": {
-              "measured": 93,
-              "pass": 93,
+              "measured": 96,
+              "pass": 96,
               "fail": 0,
               "manual": 1,
               "skip": 1,
@@ -3361,7 +3244,7 @@
               "note": "text painted by gradient/clip"
             },
             {
-              "id": 91,
+              "id": 94,
               "text": "Сохранить",
               "tag": "button",
               "cls": "ui-button.ui-button--primary",
@@ -3472,8 +3355,8 @@
           },
           "contrast": {
             "base": {
-              "measured": 91,
-              "pass": 91,
+              "measured": 94,
+              "pass": 94,
               "fail": 0,
               "manual": 0,
               "skip": 1,
@@ -3490,7 +3373,7 @@
           },
           "contrastItems": [
             {
-              "id": 88,
+              "id": 91,
               "text": "Сохранить",
               "tag": "button",
               "cls": "ui-button.ui-button--primary",
@@ -3583,8 +3466,8 @@
           },
           "contrast": {
             "base": {
-              "measured": 106,
-              "pass": 106,
+              "measured": 109,
+              "pass": 109,
               "fail": 0,
               "manual": 0,
               "skip": 1,
@@ -3601,7 +3484,7 @@
           },
           "contrastItems": [
             {
-              "id": 103,
+              "id": 106,
               "text": "Сохранить",
               "tag": "button",
               "cls": "ui-button.ui-button--primary",
@@ -3694,8 +3577,8 @@
           },
           "contrast": {
             "base": {
-              "measured": 106,
-              "pass": 106,
+              "measured": 109,
+              "pass": 109,
               "fail": 0,
               "manual": 0,
               "skip": 1,
@@ -3712,7 +3595,7 @@
           },
           "contrastItems": [
             {
-              "id": 103,
+              "id": 106,
               "text": "Сохранить",
               "tag": "button",
               "cls": "ui-button.ui-button--primary",
@@ -3814,12 +3697,12 @@
           },
           "contrast": {
             "base": {
-              "measured": 91,
-              "pass": 91,
+              "measured": 94,
+              "pass": 94,
               "fail": 0,
               "manual": 0,
               "skip": 1,
-              "min": 6.5
+              "min": 6.66
             },
             "states": {
               "measured": 6,
@@ -3832,7 +3715,7 @@
           },
           "contrastItems": [
             {
-              "id": 88,
+              "id": 91,
               "text": "Сохранить",
               "tag": "button",
               "cls": "ui-button.ui-button--primary",
@@ -3925,8 +3808,8 @@
           },
           "contrast": {
             "base": {
-              "measured": 110,
-              "pass": 110,
+              "measured": 113,
+              "pass": 113,
               "fail": 0,
               "manual": 0,
               "skip": 1,
@@ -3943,7 +3826,7 @@
           },
           "contrastItems": [
             {
-              "id": 107,
+              "id": 110,
               "text": "Сохранить",
               "tag": "button",
               "cls": "ui-button.ui-button--primary",
@@ -4079,8 +3962,8 @@
           },
           "contrast": {
             "base": {
-              "measured": 42,
-              "pass": 42,
+              "measured": 45,
+              "pass": 45,
               "fail": 0,
               "manual": 0,
               "skip": 1,
@@ -4097,7 +3980,7 @@
           },
           "contrastItems": [
             {
-              "id": 42,
+              "id": 45,
               "text": "Сохранить",
               "tag": "button",
               "cls": "ui-button.ui-button--primary",
@@ -4189,7 +4072,7 @@
               "fail": 0,
               "manual": 2,
               "skip": 0,
-              "min": 7.14
+              "min": 6.78
             },
             "states": {
               "measured": 11,
@@ -4242,12 +4125,12 @@
           },
           "contrast": {
             "base": {
-              "measured": 42,
-              "pass": 42,
+              "measured": 45,
+              "pass": 45,
               "fail": 0,
               "manual": 0,
               "skip": 1,
-              "min": 7.14
+              "min": 6.77
             },
             "states": {
               "measured": 7,
@@ -4260,7 +4143,7 @@
           },
           "contrastItems": [
             {
-              "id": 42,
+              "id": 45,
               "text": "Сохранить",
               "tag": "button",
               "cls": "ui-button.ui-button--primary",
@@ -4405,8 +4288,8 @@
           },
           "contrast": {
             "base": {
-              "measured": 62,
-              "pass": 62,
+              "measured": 65,
+              "pass": 65,
               "fail": 0,
               "manual": 0,
               "skip": 1,
@@ -4423,7 +4306,7 @@
           },
           "contrastItems": [
             {
-              "id": 62,
+              "id": 65,
               "text": "Сохранить",
               "tag": "button",
               "cls": "ui-button.ui-button--primary",
@@ -4568,8 +4451,8 @@
           },
           "contrast": {
             "base": {
-              "measured": 62,
-              "pass": 62,
+              "measured": 65,
+              "pass": 65,
               "fail": 0,
               "manual": 0,
               "skip": 1,
@@ -4586,7 +4469,7 @@
           },
           "contrastItems": [
             {
-              "id": 62,
+              "id": 65,
               "text": "Сохранить",
               "tag": "button",
               "cls": "ui-button.ui-button--primary",
@@ -4731,8 +4614,8 @@
           },
           "contrast": {
             "base": {
-              "measured": 41,
-              "pass": 41,
+              "measured": 44,
+              "pass": 44,
               "fail": 0,
               "manual": 1,
               "skip": 1,
@@ -4758,7 +4641,7 @@
               "note": "text painted by gradient/clip"
             },
             {
-              "id": 42,
+              "id": 45,
               "text": "Сохранить",
               "tag": "button",
               "cls": "ui-button.ui-button--primary",
@@ -4912,8 +4795,8 @@
           },
           "contrast": {
             "base": {
-              "measured": 42,
-              "pass": 42,
+              "measured": 45,
+              "pass": 45,
               "fail": 0,
               "manual": 0,
               "skip": 1,
@@ -4930,7 +4813,7 @@
           },
           "contrastItems": [
             {
-              "id": 42,
+              "id": 45,
               "text": "Сохранить",
               "tag": "button",
               "cls": "ui-button.ui-button--primary",
@@ -5013,7 +4896,7 @@
               "fail": 0,
               "manual": 2,
               "skip": 0,
-              "min": 4.92
+              "min": 5.09
             },
             "states": {
               "measured": 11,
@@ -5066,8 +4949,8 @@
           },
           "contrast": {
             "base": {
-              "measured": 42,
-              "pass": 42,
+              "measured": 45,
+              "pass": 45,
               "fail": 0,
               "manual": 0,
               "skip": 1,
@@ -5084,7 +4967,7 @@
           },
           "contrastItems": [
             {
-              "id": 42,
+              "id": 45,
               "text": "Сохранить",
               "tag": "button",
               "cls": "ui-button.ui-button--primary",
@@ -5167,7 +5050,7 @@
               "fail": 0,
               "manual": 2,
               "skip": 0,
-              "min": 5.72
+              "min": 5.84
             },
             "states": {
               "measured": 11,
@@ -5220,8 +5103,8 @@
           },
           "contrast": {
             "base": {
-              "measured": 42,
-              "pass": 42,
+              "measured": 45,
+              "pass": 45,
               "fail": 0,
               "manual": 0,
               "skip": 1,
@@ -5238,7 +5121,7 @@
           },
           "contrastItems": [
             {
-              "id": 42,
+              "id": 45,
               "text": "Сохранить",
               "tag": "button",
               "cls": "ui-button.ui-button--primary",
@@ -5383,8 +5266,8 @@
           },
           "contrast": {
             "base": {
-              "measured": 42,
-              "pass": 42,
+              "measured": 45,
+              "pass": 45,
               "fail": 0,
               "manual": 0,
               "skip": 1,
@@ -5401,7 +5284,7 @@
           },
           "contrastItems": [
             {
-              "id": 42,
+              "id": 45,
               "text": "Сохранить",
               "tag": "button",
               "cls": "ui-button.ui-button--primary",
@@ -5537,8 +5420,8 @@
           },
           "contrast": {
             "base": {
-              "measured": 42,
-              "pass": 42,
+              "measured": 45,
+              "pass": 45,
               "fail": 0,
               "manual": 0,
               "skip": 1,
@@ -5555,7 +5438,7 @@
           },
           "contrastItems": [
             {
-              "id": 42,
+              "id": 45,
               "text": "Сохранить",
               "tag": "button",
               "cls": "ui-button.ui-button--primary",
@@ -6513,7 +6396,7 @@
             "Обновить": "visible",
             "Открыть": "visible",
             "Показать в папке": "visible",
-            "Сохранить": "visible (disabled now)"
+            "Сохранить": "scrolled (disabled now)"
           },
           "list": {
             "found": true,
@@ -6557,7 +6440,7 @@
             "Обновить": "visible",
             "Открыть": "visible",
             "Показать в папке": "visible",
-            "Сохранить": "visible (disabled now)"
+            "Сохранить": "scrolled (disabled now)"
           },
           "list": {
             "found": true,
@@ -6601,7 +6484,7 @@
             "Обновить": "visible",
             "Открыть": "visible",
             "Показать в папке": "visible",
-            "Сохранить": "visible (disabled now)"
+            "Сохранить": "scrolled (disabled now)"
           },
           "list": {
             "found": true,
@@ -6645,7 +6528,7 @@
             "Обновить": "visible",
             "Открыть": "visible",
             "Показать в папке": "visible",
-            "Сохранить": "visible (disabled now)"
+            "Сохранить": "scrolled (disabled now)"
           },
           "list": {
             "found": true,
@@ -6689,7 +6572,7 @@
             "Обновить": "visible",
             "Открыть": "visible",
             "Показать в папке": "visible",
-            "Сохранить": "visible (disabled now)"
+            "Сохранить": "scrolled (disabled now)"
           },
           "list": {
             "found": true,
@@ -6777,7 +6660,7 @@
             "Обновить": "visible",
             "Открыть": "visible",
             "Показать в папке": "visible",
-            "Сохранить": "visible (disabled now)"
+            "Сохранить": "scrolled (disabled now)"
           },
           "list": {
             "found": true,
@@ -6821,7 +6704,7 @@
             "Обновить": "visible",
             "Открыть": "visible",
             "Показать в папке": "visible",
-            "Сохранить": "visible (disabled now)"
+            "Сохранить": "scrolled (disabled now)"
           },
           "list": {
             "found": true,
@@ -6865,7 +6748,7 @@
             "Обновить": "visible",
             "Открыть": "visible",
             "Показать в папке": "visible",
-            "Сохранить": "visible (disabled now)"
+            "Сохранить": "scrolled (disabled now)"
           },
           "list": {
             "found": true,
@@ -6909,7 +6792,7 @@
             "Обновить": "visible",
             "Открыть": "visible",
             "Показать в папке": "visible",
-            "Сохранить": "visible (disabled now)"
+            "Сохранить": "scrolled (disabled now)"
           },
           "list": {
             "found": true,
@@ -7441,7 +7324,7 @@
           "reach": {
             "Добавить папку": "visible",
             "Обновить": "visible",
-            "Открыть": "visible",
+            "Открыть": "scrolled",
             "Показать в папке": "visible",
             "Сохранить": "scrolled (disabled now)"
           },
@@ -7529,7 +7412,7 @@
           "reach": {
             "Добавить папку": "visible",
             "Обновить": "visible",
-            "Открыть": "visible",
+            "Открыть": "scrolled",
             "Показать в папке": "visible",
             "Сохранить": "scrolled (disabled now)"
           },
@@ -7573,7 +7456,7 @@
           "reach": {
             "Добавить папку": "visible",
             "Обновить": "visible",
-            "Открыть": "visible",
+            "Открыть": "scrolled",
             "Показать в папке": "visible",
             "Сохранить": "scrolled (disabled now)"
           },
@@ -7617,7 +7500,7 @@
           "reach": {
             "Добавить папку": "visible",
             "Обновить": "visible",
-            "Открыть": "visible",
+            "Открыть": "scrolled",
             "Показать в папке": "visible",
             "Сохранить": "scrolled (disabled now)"
           },
@@ -7661,7 +7544,7 @@
           "reach": {
             "Добавить папку": "visible",
             "Обновить": "visible",
-            "Открыть": "visible",
+            "Открыть": "scrolled",
             "Показать в папке": "visible",
             "Сохранить": "scrolled (disabled now)"
           },
@@ -7793,7 +7676,7 @@
           "reach": {
             "Добавить папку": "visible",
             "Обновить": "visible",
-            "Открыть": "visible",
+            "Открыть": "scrolled",
             "Показать в папке": "visible",
             "Сохранить": "scrolled (disabled now)"
           },
@@ -7837,7 +7720,7 @@
           "reach": {
             "Добавить папку": "visible",
             "Обновить": "visible",
-            "Открыть": "visible",
+            "Открыть": "scrolled",
             "Показать в папке": "visible",
             "Сохранить": "scrolled (disabled now)"
           },
@@ -10974,7 +10857,7 @@
           },
           "list": {
             "found": true,
-            "height": 918,
+            "height": 911,
             "width": 1459,
             "clientHeight": 918,
             "headerVisible": null,

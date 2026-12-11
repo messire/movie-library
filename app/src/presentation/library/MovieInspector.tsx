@@ -1,8 +1,8 @@
 import type { Movie } from "../../api";
-import type { EditorState } from "../../features/library/LibraryController";
+import type { EditorState, PictureState } from "../../features/library/LibraryController";
 import type { MovieDraft } from "../../features/library/model";
 import { formatDate } from "../../format";
-import { useRenderers } from "../../themes/renderers";
+import { MoviePoster } from "../common/MoviePoster";
 import { Alert, Badge, Button, Field, IconButton, Input, Select, Textarea } from "../../ui/primitives";
 
 export interface MovieInspectorProps {
@@ -14,12 +14,29 @@ export interface MovieInspectorProps {
   onOpen: () => void;
   onReveal: () => void;
   onClose: () => void;
-  /** Show the poster placeholder on top (card-oriented layouts). */
+  /** Show the picture large on top (card-oriented layouts); otherwise a small one. */
   withPoster?: boolean;
+  picture: PictureState;
+  onNewFrame: () => void;
+  onChoosePicture: () => void;
+  onResetPicture: () => void;
 }
 
-export function MovieInspector({ movie, editor, onEdit, onSave, onReset, onOpen, onReveal, onClose, withPoster }: MovieInspectorProps) {
-  const { Poster } = useRenderers();
+export function MovieInspector({
+  movie,
+  editor,
+  onEdit,
+  onSave,
+  onReset,
+  onOpen,
+  onReveal,
+  onClose,
+  withPoster,
+  picture,
+  onNewFrame,
+  onChoosePicture,
+  onResetPicture,
+}: MovieInspectorProps) {
   const { draft } = editor;
   return (
     <aside className="inspector ui-panel" aria-label="Фильм">
@@ -28,11 +45,25 @@ export function MovieInspector({ movie, editor, onEdit, onSave, onReset, onOpen,
         <IconButton icon="close" label="Закрыть" onClick={onClose} />
       </header>
       <div className="ui-panel__body stack">
-        {withPoster && (
-          <div className="inspector__poster">
-            <Poster movie={movie} />
+        <div className="inspector__picture" data-size={withPoster ? "large" : "small"}>
+          <div className="inspector__poster" aria-busy={picture.busy || undefined}>
+            <MoviePoster movie={movie} />
           </div>
-        )}
+          <div className="inspector__picture-actions" role="group" aria-label="Картинка">
+            <Button size="small" icon="refresh" onClick={onNewFrame} disabled={picture.busy || movie.missing} title="Взять другой случайный кадр из середины фильма">
+              {picture.busy ? "Беру кадр…" : "Другой кадр"}
+            </Button>
+            <Button size="small" icon="image" onClick={onChoosePicture} disabled={picture.busy} title="Выбрать файл изображения">
+              Своя картинка…
+            </Button>
+            {movie.poster && (
+              <Button size="small" variant="ghost" icon="close" onClick={onResetPicture} disabled={picture.busy} title="Убрать картинку">
+                Убрать
+              </Button>
+            )}
+          </div>
+          {picture.error && <Alert>{picture.error}</Alert>}
+        </div>
         <div className="inspector__meta">
           <div className="mono small ellipsis" title={movie.path}>
             {movie.fileName}

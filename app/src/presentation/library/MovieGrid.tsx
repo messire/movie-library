@@ -1,6 +1,6 @@
 import { useRef, type KeyboardEvent } from "react";
 import type { Movie } from "../../api";
-import { useRenderers } from "../../themes/renderers";
+import { MoviePoster } from "../common/MoviePoster";
 import { Icon } from "../../ui/icons";
 import { Badge } from "../../ui/primitives";
 
@@ -14,9 +14,8 @@ export interface MovieCardProps {
   onContextMenu: (at: { x: number; y: number }) => void;
 }
 
-/** Compact vertical card: poster slot (placeholder until real posters), title, year, genres, rating, availability. */
+/** Card: the movie's picture (or the theme's placeholder), title, year, genres, rating, availability. */
 export function MovieCard({ movie: m, selected, tabIndex, onSelect, onOpen, onKeyDown, onContextMenu }: MovieCardProps) {
-  const { Poster } = useRenderers();
   return (
     <li
       role="option"
@@ -35,7 +34,7 @@ export function MovieCard({ movie: m, selected, tabIndex, onSelect, onOpen, onKe
         onContextMenu({ x: e.clientX, y: e.clientY });
       }}
     >
-      <Poster movie={m} />
+      <MoviePoster movie={m} />
       <div className="movie-card__body">
         <div className="movie-card__title" title={m.title}>
           {m.title}

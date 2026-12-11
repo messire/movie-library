@@ -45,6 +45,10 @@ const MIGRATIONS: &[&str] = &[
         key   TEXT PRIMARY KEY,
         value TEXT NOT NULL
     );",
+    // 3: movie pictures (a frame from the film or the user's own image)
+    "ALTER TABLE movies ADD COLUMN poster TEXT CHECK (poster IN ('frame', 'custom'));
+    ALTER TABLE movies ADD COLUMN poster_version INTEGER NOT NULL DEFAULT 0;
+    ALTER TABLE movies ADD COLUMN poster_failed INTEGER NOT NULL DEFAULT 0;",
 ];
 
 pub(crate) fn run(conn: &mut Connection) -> rusqlite::Result<()> {
