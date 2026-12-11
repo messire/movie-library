@@ -11,7 +11,7 @@ use tauri::http::Response;
 use crate::{AppState, blocking};
 
 /// A movie as the UI shows it.
-#[derive(Debug, Serialize)]
+#[derive(Debug, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct MovieItem {
     #[serde(flatten)]
