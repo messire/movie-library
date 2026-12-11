@@ -3,6 +3,7 @@ import type { Movie } from "../../api";
 import type { MovieGroup } from "../../features/library/model";
 import { MoviePoster } from "../common/MoviePoster";
 import { Icon } from "../../ui/icons";
+import { plural } from "../../format";
 import { Badge } from "../../ui/primitives";
 
 export interface MovieCardProps {
@@ -15,6 +16,25 @@ export interface MovieCardProps {
   onContextMenu: (at: { x: number; y: number }) => void;
 }
 
+/** What a folder or series entry holds, in words. */
+export function entryText(m: Movie): string {
+  const e = m.entry;
+  if (!e) return "";
+  if (e.kind === "folder") return `${e.count} ${plural(e.count, "видео", "видео", "видео")}`;
+  const seasons = e.seasons ?? 1;
+  return `${e.count} ${plural(e.count, "серия", "серии", "серий")}` + (seasons > 1 ? ` · ${seasons} ${plural(seasons, "сезон", "сезона", "сезонов")}` : "");
+}
+
+/** Marks a folder or a series on its card, over the picture. */
+function EntryBadge({ movie }: { movie: Movie }) {
+  return (
+    <span className="entry-badge" data-kind={movie.entry!.kind}>
+      <Icon name={movie.entry!.kind === "folder" ? "folder" : "list"} />
+      {movie.entry!.kind === "folder" ? "Папка" : entryText(movie)}
+    </span>
+  );
+}
+
 /** Card: the movie's picture (or the theme's placeholder), title, year, genres, rating, availability. */
 export function MovieCard({ movie: m, selected, tabIndex, onSelect, onOpen, onKeyDown, onContextMenu }: MovieCardProps) {
   return (
@@ -23,9 +43,11 @@ export function MovieCard({ movie: m, selected, tabIndex, onSelect, onOpen, onKe
       aria-selected={selected}
       data-id={m.id}
       data-missing={m.missing || undefined}
+      data-entry={m.entry?.kind}
       tabIndex={tabIndex}
       className="movie-card"
-      title={m.path}
+      title={m.entry?.kind === "folder" ? `Открыть папку ${m.path}` : m.path}
+      aria-label={m.entry ? `${m.entry.kind === "folder" ? "Папка" : "Сериал"} ${m.title}, ${entryText(m)}` : undefined}
       onClick={onSelect}
       onDoubleClick={() => !m.missing && onOpen()}
       onKeyDown={onKeyDown}
@@ -36,12 +58,13 @@ export function MovieCard({ movie: m, selected, tabIndex, onSelect, onOpen, onKe
       }}
     >
       <MoviePoster movie={m} />
+      {m.entry && <EntryBadge movie={m} />}
       <div className="movie-card__body">
         <div className="movie-card__title" title={m.title}>
           {m.title}
         </div>
         <div className="movie-card__meta small muted">
-          <span>{m.year ?? "год ?"}</span>
+          <span>{m.entry?.kind === "folder" ? entryText(m) : (m.year ?? "год ?")}</span>
           {m.rating !== null && (
             <span className="movie-card__rating" aria-label={`оценка ${m.rating} из 10`}>
               <Icon name="star" />

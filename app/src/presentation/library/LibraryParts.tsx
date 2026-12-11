@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from "react";
 import type { Folder, Movie } from "../../api";
 import type { Availability, FolderNode, LibraryFilters } from "../../features/library/model";
+import type { Crumb } from "../../features/library/entries";
 import { hasFilters } from "../../features/library/model";
 import { plural } from "../../format";
 import { Icon } from "../../ui/icons";
@@ -303,6 +304,13 @@ export function movieMenuItems(
   m: Movie,
   actions: { open: () => void; reveal: () => void; edit: () => void },
 ): MenuItem[] {
+  if (m.entry?.kind === "folder") return [{ label: "Открыть папку", icon: "folder", onSelect: actions.open }];
+  if (m.entry?.kind === "series")
+    return [
+      { label: "Смотреть с первой серии", icon: "play", onSelect: actions.open, disabled: m.missing },
+      { label: "Показать в папке", icon: "reveal", onSelect: actions.reveal, disabled: m.missing },
+      { label: "Свойства", icon: "info", onSelect: actions.edit },
+    ];
   return [
     { label: "Открыть", icon: "play", onSelect: actions.open, disabled: m.missing },
     { label: "Показать в папке", icon: "reveal", onSelect: actions.reveal, disabled: m.missing },
@@ -318,4 +326,30 @@ export function useContextMenu<T>() {
     closeMenu: () => setMenu(null),
     Menu,
   };
+}
+
+/** Where the user is when browsing by folder (#26); every step but the last goes back there. */
+export function Breadcrumbs({ crumbs, onGo }: { crumbs: Crumb[]; onGo: (filter: Crumb["filter"]) => void }) {
+  if (!crumbs.length) return null;
+  return (
+    <nav className="crumbs" aria-label="Путь по папкам">
+      <ol>
+        {crumbs.map((c, i) => (
+          <li key={`${i}:${c.label}`}>
+            {i > 0 && <Icon name="chevronRight" />}
+            {i === crumbs.length - 1 ? (
+              <span className="crumbs__current ellipsis" aria-current="location" title={c.label}>
+                <Icon name="folder" />
+                {c.label}
+              </span>
+            ) : (
+              <button type="button" className="crumbs__link ellipsis" title={c.label} onClick={() => onGo(c.filter)}>
+                {c.label}
+              </button>
+            )}
+          </li>
+        ))}
+      </ol>
+    </nav>
+  );
 }

@@ -3,6 +3,8 @@ import type { EditorState, PictureState } from "../../features/library/LibraryCo
 import type { MovieDraft } from "../../features/library/model";
 import { formatDate } from "../../format";
 import { MoviePoster } from "../common/MoviePoster";
+import { Icon } from "../../ui/icons";
+import { entryText } from "./MovieGrid";
 import { Alert, Badge, Button, Field, IconButton, Input, Select, Textarea } from "../../ui/primitives";
 
 export interface MovieInspectorProps {
@@ -20,6 +22,34 @@ export interface MovieInspectorProps {
   onNewFrame: () => void;
   onChoosePicture: () => void;
   onResetPicture: () => void;
+  /** Plays one episode of a series. */
+  onOpenEpisode?: (id: number) => void;
+}
+
+const episodeLabel = (m: Movie, i: number) => {
+  const n = m.fileName.match(/S(\d{1,2})[\s._-]?E(\d{1,3})/i);
+  return n ? `S${n[1].padStart(2, "0")}E${n[2].padStart(2, "0")}` : String(i + 1);
+};
+
+function Episodes({ series, onOpen }: { series: Movie; onOpen: (id: number) => void }) {
+  const episodes = series.entry?.episodes ?? [];
+  return (
+    <section className="episodes" aria-label="Серии">
+      <h3 className="small muted">Серии</h3>
+      <ol className="episodes__list">
+        {episodes.map((e, i) => (
+          <li key={e.id} className="episodes__item" data-missing={e.missing || undefined}>
+            <button type="button" className="episodes__play" onClick={() => onOpen(e.id)} disabled={e.missing} title={e.path}>
+              <Icon name="play" />
+              <span className="episodes__num mono small">{episodeLabel(e, i)}</span>
+              <span className="episodes__title ellipsis">{e.title}</span>
+            </button>
+            <span className="small muted">{e.missing ? "нет файла" : e.sizeText}</span>
+          </li>
+        ))}
+      </ol>
+    </section>
+  );
 }
 
 export function MovieInspector({
@@ -36,8 +66,10 @@ export function MovieInspector({
   onNewFrame,
   onChoosePicture,
   onResetPicture,
+  onOpenEpisode,
 }: MovieInspectorProps) {
   const { draft } = editor;
+  const series = movie.entry?.kind === "series";
   return (
     <aside className="inspector ui-panel" aria-label="Фильм">
       <header className="ui-panel__header">
@@ -49,7 +81,7 @@ export function MovieInspector({
           <div className="inspector__poster" aria-busy={picture.busy || undefined}>
             <MoviePoster movie={movie} />
           </div>
-          <div className="inspector__picture-actions" role="group" aria-label="Картинка">
+          {!series && <div className="inspector__picture-actions" role="group" aria-label="Картинка">
             <Button size="small" icon="refresh" onClick={onNewFrame} disabled={picture.busy || movie.missing} title="Взять другой случайный кадр из середины фильма">
               {picture.busy ? "Беру кадр…" : "Другой кадр"}
             </Button>
@@ -61,14 +93,20 @@ export function MovieInspector({
                 Убрать
               </Button>
             )}
-          </div>
+          </div>}
           {picture.error && <Alert>{picture.error}</Alert>}
         </div>
         <div className="inspector__meta">
           <div className="mono small ellipsis" title={movie.path}>
-            {movie.fileName}
+            {series ? movie.path : movie.fileName}
           </div>
           <div className="row small muted">
+            {series && (
+              <>
+                <span>{entryText(movie)}</span>
+                <span>·</span>
+              </>
+            )}
             <span>{movie.sizeText}</span>
             <span>·</span>
             <span>добавлен {formatDate(movie.addedAt)}</span>
@@ -81,12 +119,14 @@ export function MovieInspector({
         </div>
         <div className="row">
           <Button icon="play" variant="primary" onClick={onOpen} disabled={movie.missing}>
-            Открыть
+            {series ? "Смотреть с первой серии" : "Открыть"}
           </Button>
           <Button icon="reveal" onClick={onReveal} disabled={movie.missing}>
             Показать в папке
           </Button>
         </div>
+
+        {series && onOpenEpisode && <Episodes series={movie} onOpen={onOpenEpisode} />}
 
         <form
           className="stack inspector__form"

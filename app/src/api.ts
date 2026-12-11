@@ -26,6 +26,8 @@ export interface Movie extends MovieDetails {
   poster: PosterRef | null;
   /** Where the UI loads the picture from; set by the library controller (not by the backend). */
   posterUrl?: string | null;
+  /** UI only: this list entry is a folder or a series, not a single file (see features/library/entries.ts). */
+  entry?: import("./features/library/entries").EntryInfo;
   folderId: number | null;
   path: string;
   fileName: string;
@@ -64,6 +66,15 @@ export const updateMovie = (id: number, details: MovieDetails) =>
 export const openMovie = (id: number) => invoke<void>("open_movie", { id });
 
 export const revealMovie = (id: number) => invoke<void>("reveal_movie", { id });
+
+/** Series-level details the user edited (#27), by series key. */
+export interface SeriesDetails extends MovieDetails {
+  key: string;
+}
+
+export const listSeries = () => invoke<SeriesDetails[]>("list_series");
+
+export const updateSeries = (key: string, details: MovieDetails) => invoke<SeriesDetails>("update_series", { key, details });
 
 /** URL of a movie's picture (the app's `poster:` protocol); versioned, so it is never stale. */
 export const posterUrl = (m: Pick<Movie, "id" | "poster">) =>

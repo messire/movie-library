@@ -131,6 +131,8 @@ pub fn run() {
             commands::library::new_movie_frame,
             commands::library::set_movie_picture,
             commands::library::reset_movie_picture,
+            commands::library::list_series,
+            commands::library::update_series,
             commands::downloads::list_downloads,
             commands::downloads::add_download,
             commands::downloads::pause_download,

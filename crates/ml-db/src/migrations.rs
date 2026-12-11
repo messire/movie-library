@@ -49,6 +49,15 @@ const MIGRATIONS: &[&str] = &[
     "ALTER TABLE movies ADD COLUMN poster TEXT CHECK (poster IN ('frame', 'custom'));
     ALTER TABLE movies ADD COLUMN poster_version INTEGER NOT NULL DEFAULT 0;
     ALTER TABLE movies ADD COLUMN poster_failed INTEGER NOT NULL DEFAULT 0;",
+    // 4: details of series (episodes shown as one card); the key is computed by the UI
+    "CREATE TABLE series (
+        key     TEXT PRIMARY KEY,
+        title   TEXT NOT NULL,
+        year    INTEGER,
+        rating  INTEGER CHECK (rating BETWEEN 1 AND 10),
+        genres  TEXT NOT NULL DEFAULT '[]',
+        comment TEXT NOT NULL DEFAULT ''
+    );",
 ];
 
 pub(crate) fn run(conn: &mut Connection) -> rusqlite::Result<()> {

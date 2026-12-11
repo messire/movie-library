@@ -2,7 +2,7 @@
 
 use std::path::PathBuf;
 
-use ml_db::{Folder, Movie, MovieDetails, SyncReport};
+use ml_db::{Folder, Movie, MovieDetails, SeriesDetails, SyncReport};
 use ml_library::{PictureSettings, PictureStatus, Pictures};
 use serde::Serialize;
 use tauri::State;
@@ -193,4 +193,20 @@ pub async fn set_movie_picture(
 pub async fn reset_movie_picture(state: State<'_, AppState>, id: i64) -> Result<MovieItem, String> {
     let p = state.pictures.clone();
     blocking(move || p.reset(id).map(MovieItem::from)).await
+}
+
+#[tauri::command]
+pub async fn list_series(state: State<'_, AppState>) -> Result<Vec<SeriesDetails>, String> {
+    let db = state.db.clone();
+    blocking(move || db.series()).await
+}
+
+#[tauri::command]
+pub async fn update_series(
+    state: State<'_, AppState>,
+    key: String,
+    details: MovieDetails,
+) -> Result<SeriesDetails, String> {
+    let db = state.db.clone();
+    blocking(move || db.update_series(&key, &details)).await
 }

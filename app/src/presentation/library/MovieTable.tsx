@@ -4,6 +4,7 @@ import type { MovieGroup, SortKey, SortState } from "../../features/library/mode
 import { formatDate } from "../../format";
 import { Icon } from "../../ui/icons";
 import { Badge } from "../../ui/primitives";
+import { entryText } from "./MovieGrid";
 
 export type ColumnId = "title" | "year" | "genres" | "rating" | "size" | "addedAt" | "path";
 
@@ -24,7 +25,9 @@ function cell(m: Movie, c: ColumnId) {
     case "title":
       return (
         <span className="movie-title-cell">
+          {m.entry && <Icon name={m.entry.kind === "folder" ? "folder" : "list"} label={m.entry.kind === "folder" ? "Папка" : "Сериал"} />}
           <span className="ellipsis">{m.title}</span>
+          {m.entry && <span className="small muted entry-count">{entryText(m)}</span>}
           {m.missing && (
             <Badge tone="danger" icon="missing">
               нет файла
@@ -157,6 +160,7 @@ export function MovieTable({
                   title={m.path}
                   aria-selected={m.id === selectedId}
                   data-missing={m.missing || undefined}
+                  data-entry={m.entry?.kind}
                   tabIndex={i === tabIndexRow ? 0 : -1}
                   onClick={() => onSelect(m.id)}
                   onDoubleClick={() => !m.missing && onOpen(m.id)}

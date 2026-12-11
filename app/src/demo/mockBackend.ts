@@ -3,7 +3,7 @@
 // command names and payloads, not the real Rust engine.
 import { clearMocks, mockIPC } from "@tauri-apps/api/mocks";
 import { emit } from "@tauri-apps/api/event";
-import type { Download, DownloadSettings, Folder, Movie, MovieDetails, PictureSettings } from "../api";
+import type { Download, DownloadSettings, Folder, Movie, MovieDetails, PictureSettings, SeriesDetails } from "../api";
 
 export type Fixture = "demo" | "empty" | "large";
 
@@ -19,6 +19,7 @@ export interface MockBackend {
   downloads: Download[];
   settings: DownloadSettings;
   pictures: PictureSettings & { ffmpeg: string | null };
+  series: SeriesDetails[];
   /** Dialog answers: what `ask` returns and what `open` picks. */
   dialog: { ask: boolean; open: string | string[] | null };
   /** Moves time forward for progressing downloads (seconds). */
@@ -100,6 +101,40 @@ function makeMovies(fixture: Fixture): { folders: Folder[]; movies: Movie[] } {
       poster: i % 4 === 3 ? null : { kind: i === 0 ? "custom" : "frame", version: 1 },
     });
   }
+  // A series in season folders and a numbered course: shown as one card each (#27).
+  const episodes: [string, string, string][] = [
+    ["Сериалы\\Тайны маяка\\Сезон 1", "Тайны маяка S01E01 Пилот.mkv", "Пилот"],
+    ["Сериалы\\Тайны маяка\\Сезон 1", "Тайны маяка S01E02 Шторм.mkv", "Шторм"],
+    ["Сериалы\\Тайны маяка\\Сезон 1", "Тайны маяка S01E03 Огни.mkv", "Огни"],
+    ["Сериалы\\Тайны маяка\\Сезон 2", "Тайны маяка S02E01 Возвращение.mkv", "Возвращение"],
+    ["Сериалы\\Тайны маяка\\Сезон 2", "Тайны маяка S02E02 Туман.mkv", "Туман"],
+    ["Курсы\\Фотография", "01 Введение.mp4", "Введение"],
+    ["Курсы\\Фотография", "02 Свет.mp4", "Свет"],
+    ["Курсы\\Фотография", "03 Композиция.mp4", "Композиция"],
+  ];
+  if (fixture === "demo") {
+    episodes.forEach(([dir, fileName, title], k) => {
+      const id = n + k + 1;
+      const size = Math.round((0.3 + k / 10) * GB);
+      movies.push({
+        id,
+        folderId: 1,
+        path: `${folders[0].path}\\${dir}\\${fileName}`,
+        fileName,
+        extension: fileName.split(".").pop()!,
+        size,
+        sizeText: `${(size / GB).toFixed(1)} ГБ`,
+        missing: false,
+        addedAt: base - 400_000 - k * 3600,
+        title,
+        year: k < 5 ? 2022 : null,
+        rating: null,
+        genres: k < 5 ? ["детектив"] : [],
+        comment: "",
+        poster: { kind: "frame", version: 1 },
+      });
+    });
+  }
   for (const f of folders) f.movieCount = movies.filter((m) => m.folderId === f.id).length;
   return { folders, movies };
 }
@@ -173,6 +208,7 @@ export function installMockBackend(fixture: Fixture = typeof window !== "undefin
     downloads: makeDownloads(fixture),
     settings: { downloadDir: "C:\\Users\\user\\Downloads", maxActive: 3, speedLimit: 0, connections: 8, addToLibrary: true },
     pictures: { autoFrames: true, ffmpegPath: "", ffmpeg: "C:\\Tools\\ffmpeg\\bin\\ffmpeg.exe" },
+    series: [],
     dialog: { ask: true, open: null },
     tick(seconds) {
       for (const d of b.downloads) {
@@ -251,6 +287,13 @@ export function installMockBackend(fixture: Fixture = typeof window !== "undefin
           if (!m) throw "Фильм не найден";
           Object.assign(m, args.details as MovieDetails);
           return { ...m };
+        }
+        case "list_series":
+          return b.series.map((x) => ({ ...x, genres: [...x.genres] }));
+        case "update_series": {
+          const d = { key: String(args.key), ...(args.details as MovieDetails) };
+          b.series = [...b.series.filter((x) => x.key !== d.key), d];
+          return { ...d };
         }
         case "picture_status": {
           const pending = b.pictures.ffmpeg && b.pictures.autoFrames ? 0 : b.movies.filter((m) => !m.poster && !m.missing).length;

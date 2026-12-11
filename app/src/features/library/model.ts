@@ -95,8 +95,8 @@ export function genresOf(movies: Movie[]): { name: string; count: number }[] {
   return [...counts.values()].sort((a, b) => b.count - a.count || collator.compare(a.name, b.name));
 }
 
-/** How the list is grouped (#25). */
-export type GroupBy = "none" | "year" | "genre";
+/** How the list is grouped (#25), or browsed by folder (#26). */
+export type GroupBy = "none" | "year" | "genre" | "folder";
 
 export interface MovieGroup {
   /** Stable id, for collapsed state and React keys. */
@@ -114,7 +114,7 @@ export const NO_GENRE = "Без жанра";
  * several genres is in each of them, and movies without genres come last.
  */
 export function groupMovies(movies: Movie[], by: GroupBy): MovieGroup[] {
-  if (by === "none") return [{ key: "all", label: "", movies }];
+  if (by === "none" || by === "folder") return [{ key: "all", label: "", movies }];
   const groups = new Map<string, MovieGroup>();
   const add = (key: string, label: string, m: Movie) => {
     let g = groups.get(key);

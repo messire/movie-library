@@ -44,6 +44,12 @@
   .lib-section .movie-grid .movie-card :is(.poster__year, .poster__caption, .movie-card__genres) { display: none; }
 }
 
+/* Narrow list (inspector open in a small window): cards may be narrower than the size slider
+   asks, so at least two fit side by side. */
+@container lib-main (max-width: 700px) {
+  .lib-section .movie-grid { grid-template-columns: repeat(auto-fill, minmax(min(150px, 100%), 1fr)); }
+}
+
 @container lib-main (max-height: 540px) and (max-width: 620px) {
   /* Filters: search on one row, the selects share the next one. */
   .lib-section .filter-bar .ui-search { flex: 1 1 100%; }

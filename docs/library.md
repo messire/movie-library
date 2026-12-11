@@ -49,3 +49,33 @@ is in each of its groups; *Без жанра* last). Groups have a header with t
 the group, in the card grid and in the table (one `<tbody>` per group, arrow keys move across
 groups). Sorting applies inside each group; search and filters apply first. The choice is kept
 between runs (`library.groupBy`); collapsed groups reset when the grouping changes.
+
+## Browsing by folder (#26)
+
+*Группировка → По папкам* shows the library as its folder tree: the current folder's sub-folders
+first (as cards or table rows with a folder mark, the number of videos in the branch and a
+picture of one of them), then the movies right in that folder. Opening a folder (click, Enter,
+double-click or *Открыть папку* in the menu) goes down a level; the path above the list
+(*Все папки* › `D:\Video` › `Курсы` …) goes back to any level. With a single library folder the
+top level is that folder; with several, they are the top level. The folder chips and the folder
+tree (Archive) set the same location. A search or a genre/availability filter lists all matches
+of the current branch flat, without folders. The view is built in the UI from the movie paths
+(`features/library/entries.ts`); folders are list entries with negative ids, never selected.
+
+## Series as one card (#27)
+
+With *Сериалы одной карточкой* on (default), episodes are collapsed into one card:
+
+- **Episodes** are recognised by `S01E02`, `1x02`, `E02`/`Ep 2`/`Episode 2`, `Серия 2`, or a
+  leading number (`01 Intro`, `001 Conclusion`). Leading numbers count only with three or more
+  such files in a folder (or two zero-padded ones), starting at 0–2, without big gaps, so movies
+  like `12 Angry Men` and `2 Fast 2 Furious` in one folder stay separate.
+- **A series** is two or more episodes in one folder with the same name before the episode
+  mark; season folders (`Season 2`, `Сезон 1`, `S03`, `2 сезон`) join their parent folder. Its
+  title is that name, or the folder name for numbered lessons.
+- **The card** shows the number of episodes and seasons, the total size and the picture of the
+  first episode that has one. The inspector lists the episodes by season (each can be played),
+  *Смотреть с первой серии* plays the first episode on disk, and the title, year, rating, genres
+  and comment of the series are saved by series key (`series` table, migration 4), so they
+  survive rescans. Episodes keep their own details.
+- Search finds a series by its episodes (the card shows the matching episodes).

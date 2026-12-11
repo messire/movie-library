@@ -76,6 +76,15 @@ pub struct MovieDetails {
     pub comment: String,
 }
 
+/// Details of a series, by the key the UI computes from the episodes' folder and name.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct SeriesDetails {
+    pub key: String,
+    #[serde(flatten)]
+    pub details: MovieDetails,
+}
+
 /// A video file as found by a scan.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ScannedFile {
@@ -346,6 +355,66 @@ impl Db {
         Ok(rows.collect::<rusqlite::Result<_>>()?)
     }
 
+    /// Details the user set for series (several episodes shown as one card).
+    pub fn series(&self) -> Result<Vec<SeriesDetails>> {
+        let conn = self.conn();
+        let mut stmt = conn
+            .prepare("SELECT key, title, year, rating, genres, comment FROM series ORDER BY key")?;
+        let rows = stmt.query_map([], |r| {
+            let genres: String = r.get(4)?;
+            Ok(SeriesDetails {
+                key: r.get(0)?,
+                details: MovieDetails {
+                    title: r.get(1)?,
+                    year: r.get(2)?,
+                    rating: r.get(3)?,
+                    genres: serde_json::from_str(&genres).unwrap_or_default(),
+                    comment: r.get(5)?,
+                },
+            })
+        })?;
+        Ok(rows.collect::<rusqlite::Result<_>>()?)
+    }
+
+    /// Saves a series' details (same rules as for a movie).
+    pub fn update_series(&self, key: &str, details: &MovieDetails) -> Result<SeriesDetails> {
+        let key = key.trim();
+        if key.is_empty() {
+            return Err(DbError::NotFound("series without a key".into()));
+        }
+        let genres: Vec<&str> = details
+            .genres
+            .iter()
+            .map(|g| g.trim())
+            .filter(|g| !g.is_empty())
+            .collect();
+        let rating = details.rating.filter(|r| (1..=10).contains(r));
+        self.conn().execute(
+            "INSERT INTO series (key, title, year, rating, genres, comment)
+             VALUES (?1, ?2, ?3, ?4, ?5, ?6)
+             ON CONFLICT(key) DO UPDATE SET title = excluded.title, year = excluded.year,
+               rating = excluded.rating, genres = excluded.genres, comment = excluded.comment",
+            params![
+                key,
+                details.title.trim(),
+                details.year,
+                rating,
+                serde_json::to_string(&genres).unwrap_or_else(|_| "[]".into()),
+                details.comment
+            ],
+        )?;
+        Ok(SeriesDetails {
+            key: key.to_string(),
+            details: MovieDetails {
+                title: details.title.trim().to_string(),
+                year: details.year,
+                rating,
+                genres: genres.into_iter().map(String::from).collect(),
+                comment: details.comment.clone(),
+            },
+        })
+    }
+
     /// Saves the user-edited fields. Empty genres are dropped, a rating outside 1–10 is cleared.
     pub fn update_movie(&self, id: i64, details: &MovieDetails) -> Result<Movie> {
         let genres: Vec<&str> = details
@@ -424,6 +493,47 @@ mod tests {
             .collect();
         assert_eq!(ids.len(), 2);
         assert_eq!(db.movie_ids().unwrap().len(), 2);
+    }
+
+    #[test]
+    fn series_details_are_saved_by_key() {
+        let db = Db::open_in_memory().unwrap();
+        assert!(db.series().unwrap().is_empty());
+        let d = MovieDetails {
+            title: " Шоу ".into(),
+            year: Some(2010),
+            rating: Some(11),
+            genres: vec!["драма".into(), " ".into()],
+            comment: "c".into(),
+        };
+        let s = db.update_series("d:/tv|шоу", &d).unwrap();
+        assert_eq!(s.details.title, "Шоу");
+        assert_eq!(s.details.rating, None);
+        assert_eq!(s.details.genres, ["драма"]);
+        let again = db
+            .update_series(
+                "d:/tv|шоу",
+                &MovieDetails {
+                    rating: Some(8),
+                    ..d
+                },
+            )
+            .unwrap();
+        assert_eq!(again.details.rating, Some(8));
+        assert_eq!(db.series().unwrap(), [again]);
+        assert!(
+            db.update_series(
+                " ",
+                &MovieDetails {
+                    title: "x".into(),
+                    year: None,
+                    rating: None,
+                    genres: vec![],
+                    comment: String::new(),
+                }
+            )
+            .is_err()
+        );
     }
 
     #[test]
