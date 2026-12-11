@@ -1,6 +1,6 @@
 import { useRef, type KeyboardEvent, type MouseEvent } from "react";
 import type { Movie } from "../../api";
-import type { SortKey, SortState } from "../../features/library/model";
+import type { MovieGroup, SortKey, SortState } from "../../features/library/model";
 import { formatDate } from "../../format";
 import { Icon } from "../../ui/icons";
 import { Badge } from "../../ui/primitives";
@@ -57,24 +57,46 @@ export interface MovieTableProps {
   onOpen: (id: number) => void;
   onContextMenu: (movie: Movie, at: { x: number; y: number }) => void;
   label?: string;
+  /** Grouped rows (#25): a header row per group; `movies` is ignored then. */
+  groups?: MovieGroup[];
+  collapsed?: ReadonlySet<string>;
+  onToggleGroup?: (key: string) => void;
 }
 
 /**
  * Sortable movie table. Keyboard: ↑/↓ move the selection, Enter plays, the context-menu key or
  * Shift+F10 opens the actions menu. Every action is also in the inspector and the menu.
  */
-export function MovieTable({ movies, columns, selectedId, sort, onSort, onSelect, onOpen, onContextMenu, label = "Фильмы" }: MovieTableProps) {
-  const body = useRef<HTMLTableSectionElement>(null);
-  const focusRow = (id: number) =>
-    requestAnimationFrame(() => body.current?.querySelector<HTMLElement>(`[data-id="${id}"]`)?.focus());
+export function MovieTable({
+  movies,
+  columns,
+  selectedId,
+  sort,
+  onSort,
+  onSelect,
+  onOpen,
+  onContextMenu,
+  label = "Фильмы",
+  groups,
+  collapsed,
+  onToggleGroup,
+}: MovieTableProps) {
+  const table = useRef<HTMLTableElement>(null);
+  const sections = groups ?? [{ key: "all", label: "", movies }];
+  const open = (g: MovieGroup) => !collapsed?.has(g.key);
+  // Rows in screen order; with genre groups a movie can appear more than once.
+  const rows = sections.flatMap((g) => (open(g) ? g.movies.map((m) => ({ g, m })) : []));
+  const focusRow = (i: number) =>
+    requestAnimationFrame(() => table.current?.querySelector<HTMLElement>(`tbody tr[data-row="${i}"]`)?.focus());
 
   const onKeyDown = (e: KeyboardEvent, m: Movie, i: number) => {
     if (e.key === "ArrowDown" || e.key === "ArrowUp") {
       e.preventDefault();
-      const next = movies[i + (e.key === "ArrowDown" ? 1 : -1)];
+      const j = i + (e.key === "ArrowDown" ? 1 : -1);
+      const next = rows[j];
       if (next) {
-        onSelect(next.id);
-        focusRow(next.id);
+        onSelect(next.m.id);
+        focusRow(j);
       }
     } else if (e.key === "Enter") {
       e.preventDefault();
@@ -90,10 +112,11 @@ export function MovieTable({ movies, columns, selectedId, sort, onSort, onSelect
   };
 
   const cols = COLUMNS.filter((c) => columns.includes(c.id));
-  const tabTarget = selectedId !== null && movies.some((m) => m.id === selectedId) ? selectedId : movies[0]?.id;
+  const tabIndexRow = Math.max(0, rows.findIndex((r) => r.m.id === selectedId));
+  let index = 0;
 
   return (
-    <table className="ui-table movie-table" aria-label={label}>
+    <table className="ui-table movie-table" aria-label={label} ref={table}>
       <thead>
         <tr>
           {cols.map((c) => (
@@ -110,32 +133,50 @@ export function MovieTable({ movies, columns, selectedId, sort, onSort, onSelect
           ))}
         </tr>
       </thead>
-      <tbody ref={body}>
-        {movies.map((m, i) => (
-          <tr
-            key={m.id}
-            data-id={m.id}
-            title={m.path}
-            aria-selected={m.id === selectedId}
-            data-missing={m.missing || undefined}
-            tabIndex={m.id === tabTarget ? 0 : -1}
-            onClick={() => onSelect(m.id)}
-            onDoubleClick={() => !m.missing && onOpen(m.id)}
-            onContextMenu={(e: MouseEvent) => {
-              e.preventDefault();
-              onSelect(m.id);
-              onContextMenu(m, { x: e.clientX, y: e.clientY });
-            }}
-            onKeyDown={(e) => onKeyDown(e, m, i)}
-          >
-            {cols.map((c) => (
-              <td key={c.id} className={[c.num ? "num" : "", c.id === "title" ? "title-col" : ""].join(" ")}>
-                {cell(m, c.id)}
-              </td>
-            ))}
-          </tr>
-        ))}
-      </tbody>
+      {sections.map((g) => (
+        <tbody key={g.key} data-group={groups ? g.key : undefined}>
+          {groups && (
+            <tr className="group-row">
+              <th colSpan={cols.length} scope="rowgroup">
+                <button type="button" className="group-toggle" aria-expanded={open(g)} onClick={() => onToggleGroup?.(g.key)}>
+                  <Icon name={open(g) ? "chevronDown" : "chevronRight"} />
+                  <span className="group-toggle__label">{g.label}</span>
+                  <span className="group-toggle__count">{g.movies.length}</span>
+                </button>
+              </th>
+            </tr>
+          )}
+          {open(g) &&
+            g.movies.map((m) => {
+              const i = index++;
+              return (
+                <tr
+                  key={m.id}
+                  data-id={m.id}
+                  data-row={i}
+                  title={m.path}
+                  aria-selected={m.id === selectedId}
+                  data-missing={m.missing || undefined}
+                  tabIndex={i === tabIndexRow ? 0 : -1}
+                  onClick={() => onSelect(m.id)}
+                  onDoubleClick={() => !m.missing && onOpen(m.id)}
+                  onContextMenu={(e: MouseEvent) => {
+                    e.preventDefault();
+                    onSelect(m.id);
+                    onContextMenu(m, { x: e.clientX, y: e.clientY });
+                  }}
+                  onKeyDown={(e) => onKeyDown(e, m, i)}
+                >
+                  {cols.map((c) => (
+                    <td key={c.id} className={[c.num ? "num" : "", c.id === "title" ? "title-col" : ""].join(" ")}>
+                      {cell(m, c.id)}
+                    </td>
+                  ))}
+                </tr>
+              );
+            })}
+        </tbody>
+      ))}
     </table>
   );
 }

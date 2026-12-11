@@ -1,5 +1,6 @@
 import { useRef, type KeyboardEvent } from "react";
 import type { Movie } from "../../api";
+import type { MovieGroup } from "../../features/library/model";
 import { MoviePoster } from "../common/MoviePoster";
 import { Icon } from "../../ui/icons";
 import { Badge } from "../../ui/primitives";
@@ -149,5 +150,44 @@ export function MovieGrid({ movies, selectedId, onSelect, onOpen, onContextMenu,
         />
       ))}
     </ul>
+  );
+}
+
+/** Header of a group (#25): a toggle with the name and the count. */
+export function GroupHeader({ group, open, onToggle }: { group: MovieGroup; open: boolean; onToggle: () => void }) {
+  return (
+    <h2 className="group-header">
+      <button type="button" className="group-toggle" aria-expanded={open} onClick={onToggle}>
+        <Icon name={open ? "chevronDown" : "chevronRight"} />
+        <span className="group-toggle__label">{group.label}</span>
+        <span className="group-toggle__count">{group.movies.length}</span>
+      </button>
+    </h2>
+  );
+}
+
+/** Cards in groups, each group with its own header and grid. */
+export function GroupedMovieGrid({
+  groups,
+  collapsed,
+  onToggleGroup,
+  ...grid
+}: Omit<MovieGridProps, "movies" | "label" | "row"> & {
+  groups: MovieGroup[];
+  collapsed: ReadonlySet<string>;
+  onToggleGroup: (key: string) => void;
+}) {
+  return (
+    <div className="movie-groups">
+      {groups.map((g) => {
+        const open = !collapsed.has(g.key);
+        return (
+          <section key={g.key} className="movie-group" aria-label={g.label}>
+            <GroupHeader group={g} open={open} onToggle={() => onToggleGroup(g.key)} />
+            {open && <MovieGrid {...grid} movies={g.movies} label={g.label} />}
+          </section>
+        );
+      })}
+    </div>
   );
 }

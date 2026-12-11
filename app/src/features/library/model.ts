@@ -95,6 +95,55 @@ export function genresOf(movies: Movie[]): { name: string; count: number }[] {
   return [...counts.values()].sort((a, b) => b.count - a.count || collator.compare(a.name, b.name));
 }
 
+/** How the list is grouped (#25). */
+export type GroupBy = "none" | "year" | "genre";
+
+export interface MovieGroup {
+  /** Stable id, for collapsed state and React keys. */
+  key: string;
+  label: string;
+  movies: Movie[];
+}
+
+export const NO_YEAR = "Год не указан";
+export const NO_GENRE = "Без жанра";
+
+/**
+ * Splits an already sorted list into groups; the order inside a group is the list's order.
+ * Years go newest first with movies without a year last. Genres go alphabetically, a movie with
+ * several genres is in each of them, and movies without genres come last.
+ */
+export function groupMovies(movies: Movie[], by: GroupBy): MovieGroup[] {
+  if (by === "none") return [{ key: "all", label: "", movies }];
+  const groups = new Map<string, MovieGroup>();
+  const add = (key: string, label: string, m: Movie) => {
+    let g = groups.get(key);
+    if (!g) groups.set(key, (g = { key, label, movies: [] }));
+    g.movies.push(m);
+  };
+  for (const m of movies) {
+    if (by === "year") {
+      if (m.year === null) add("year:none", NO_YEAR, m);
+      else add(`year:${m.year}`, String(m.year), m);
+    } else if (!m.genres.length) {
+      add("genre:none", NO_GENRE, m);
+    } else {
+      const seen = new Set<string>();
+      for (const g of m.genres) {
+        const k = g.trim().toLowerCase();
+        if (!k || seen.has(k)) continue;
+        seen.add(k);
+        add(`genre:${k}`, g.trim(), m);
+      }
+    }
+  }
+  const last = by === "year" ? "year:none" : "genre:none";
+  return [...groups.values()].sort((a, b) => {
+    if (a.key === last || b.key === last) return a.key === last ? 1 : -1;
+    return by === "year" ? Number(b.label) - Number(a.label) : collator.compare(a.label, b.label);
+  });
+}
+
 export interface FolderNode {
   key: string;
   label: string;

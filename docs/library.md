@@ -40,3 +40,12 @@ theme placeholders are drawn for the 16:9 box. The size slider sets the minimum 
 is raised to the new minimum. In short windows the picture shrinks to a 4:1 strip (see
 [ui/layouts.md](ui/layouts.md#small-windows-16-17)). The inspector shows the picture full width
 (up to 360 px) in card layouts and at 180 px next to the table.
+
+## Grouping (#25)
+
+*Группировка* in the filter bar of every layout: *Без группировки*, *По годам* (newest first,
+*Год не указан* last) or *По жанрам* (alphabetical, case-insensitive; a movie with several genres
+is in each of its groups; *Без жанра* last). Groups have a header with the count that collapses
+the group, in the card grid and in the table (one `<tbody>` per group, arrow keys move across
+groups). Sorting applies inside each group; search and filters apply first. The choice is kept
+between runs (`library.groupBy`); collapsed groups reset when the grouping changes.

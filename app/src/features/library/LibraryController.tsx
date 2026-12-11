@@ -7,18 +7,22 @@ import type { Folder, Movie, SyncReport } from "../../api";
 import { confirmWarning, pickFolder, pickImage } from "../../platform/dialogs";
 import { plural } from "../../format";
 import type { EventBus } from "../events";
+import { oneOf, useLayoutPref } from "../../appearance/layoutPrefs";
 import {
   DEFAULT_SORT,
   NO_FILTERS,
   checkDraft,
   draftFromMovie,
   genresOf,
+  groupMovies,
   matchesFilters,
   pickRandom,
   sameDraft,
   sortMovies,
+  type GroupBy,
   type LibraryFilters,
   type MovieDraft,
+  type MovieGroup,
   type SortKey,
   type SortState,
 } from "./model";
@@ -48,6 +52,10 @@ export interface LibraryController {
   movies: Movie[];
   /** After filters and sorting: what lists, grids and tables show. */
   visible: Movie[];
+  /** How the list is grouped, and `visible` split into those groups (one group when none). */
+  groupBy: GroupBy;
+  groups: MovieGroup[];
+  collapsed: ReadonlySet<string>;
   genres: { name: string; count: number }[];
   totalCount: number;
   loaded: boolean;
@@ -61,6 +69,8 @@ export interface LibraryController {
   selected: Movie | null;
   // Intents
   setSearch: (q: string) => void;
+  setGroupBy: (g: GroupBy) => void;
+  toggleGroup: (key: string) => void;
   select: (id: number | null) => void;
   selectRandom: () => void;
   setSort: (s: SortState) => void;
@@ -265,6 +275,27 @@ export function LibraryProvider({ active, events, children }: { active: boolean;
     [movies, filters, folders, sort],
   );
 
+  // Grouping is remembered between runs; collapsed groups only for this run.
+  const [groupBy, setGroupByPref] = useLayoutPref<GroupBy>("library.groupBy", "none", oneOf("none", "year", "genre"));
+  const [collapsed, setCollapsed] = useState<ReadonlySet<string>>(new Set());
+  const groups = useMemo(() => groupMovies(visible, groupBy), [visible, groupBy]);
+  const setGroupBy = useCallback(
+    (g: GroupBy) => {
+      setGroupByPref(g);
+      setCollapsed(new Set());
+    },
+    [setGroupByPref],
+  );
+  const toggleGroup = useCallback(
+    (key: string) =>
+      setCollapsed((cur) => {
+        const next = new Set(cur);
+        if (!next.delete(key)) next.add(key);
+        return next;
+      }),
+    [],
+  );
+
   const selectRandom = useCallback(() => {
     const m = pickRandom(visible.length ? visible : movies);
     if (m) {
@@ -387,6 +418,9 @@ export function LibraryProvider({ active, events, children }: { active: boolean;
       folders,
       movies,
       visible,
+      groupBy,
+      groups,
+      collapsed,
       genres: genresOf(movies),
       totalCount: folders.reduce((n, f) => n + f.movieCount, 0),
       loaded,
@@ -399,6 +433,8 @@ export function LibraryProvider({ active, events, children }: { active: boolean;
       selectedId,
       selected: selectedId === null ? null : (movies.find((m) => m.id === selectedId) ?? selectedMovie),
       setSearch,
+      setGroupBy,
+      toggleGroup,
       select,
       selectRandom,
       setSort,
@@ -421,7 +457,7 @@ export function LibraryProvider({ active, events, children }: { active: boolean;
       resetPicture,
     }),
     [
-      folders, movies, visible, loaded, search, sort, filters, busy, notice, error, selectedId, selectedMovie,
+      folders, movies, visible, groupBy, groups, collapsed, setGroupBy, toggleGroup, loaded, search, sort, filters, busy, notice, error, selectedId, selectedMovie,
       select, selectRandom, toggleSort, setFilters, clearFilters, addFolder, removeFolder, rescan, openMovie,
       revealMovie, dismissMessages, editor, editDraft, resetDraft, saveDraft, picture, newFrame, choosePicture,
       resetPicture,

@@ -195,3 +195,17 @@
 /* Cards placed inside the navigation keep the surface text color */
 .nav .ui-card { color: var(--color-text); }
 .nav .brand__tagline { color: inherit; opacity: 0.75; }
+
+/* Groups (#25): a header toggle above each group of cards or rows */
+.movie-groups { display: flex; flex-direction: column; gap: var(--space-3); }
+.movie-group { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; }
+.group-header { margin: 0; font-size: var(--font-size-md, 1rem); }
+.group-toggle {
+  display: inline-flex; align-items: center; gap: var(--space-2); padding: var(--space-1) var(--space-2);
+  border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--color-text);
+  font: inherit; font-weight: 700; cursor: pointer;
+}
+.group-toggle:hover { background: var(--color-surface-sunken); }
+.group-toggle:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+.group-toggle__count { font-weight: 400; font-size: var(--font-size-sm); color: var(--color-text-muted); }
+.movie-table .group-row th { text-align: left; padding: var(--space-1) var(--space-1); background: var(--color-surface); position: static; }
