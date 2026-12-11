@@ -6,6 +6,7 @@ import { collections, folderTree, hasFilters, type SortDir, type SortKey } from 
 import { useNavigation, useScrollMemory } from "../features/navigation";
 import { useLayoutPref, isNumber, isStringList, oneOf } from "../appearance/layoutPrefs";
 import { MovieGrid } from "../presentation/library/MovieGrid";
+import { CARD_MAX, CARD_MIN } from "../presentation/library/CardSize";
 import { Dashboard } from "../presentation/library/Dashboard";
 import { Button, Select } from "../ui/primitives";
 import {
@@ -172,7 +173,11 @@ export function InspectorSlot({ withPoster }: { withPoster?: boolean }) {
   );
 }
 
-export const useCardWidth = (layoutId: string, fallback = 150) => useLayoutPref<number>(`${layoutId}.cardWidth`, fallback, isNumber);
+/** Card width of a layout. Widths saved before cards became landscape (#24) are raised to the minimum. */
+export function useCardWidth(layoutId: string, fallback = 220): [number, (v: number) => void] {
+  const [v, set] = useLayoutPref<number>(`${layoutId}.cardWidth`, fallback, isNumber);
+  return [Math.min(CARD_MAX, Math.max(CARD_MIN, v)), set];
+}
 export const useLibraryView = (layoutId: string, fallback: "table" | "grid") =>
   useLayoutPref<"table" | "grid">(`${layoutId}.libraryView`, fallback, oneOf("table", "grid"));
 

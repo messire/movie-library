@@ -30,3 +30,13 @@ movie has one, the theme's placeholder (initials) is shown.
   one. New frames arrive as `movie-changed` events and only replace the picture fields, so an
   unsaved edit in the inspector is kept.
 - **Mock backend** (tests, demo, e2e): generated abstract SVG "frames", no real images.
+
+## Cards (#24)
+
+Frames are landscape, so cards are too: the picture area is 16:9 (`.poster`), with the title,
+year, rating and genres below it. A custom image fills the same area (`object-fit: cover`), and
+theme placeholders are drawn for the 16:9 box. The size slider sets the minimum card width from
+160 to 360 px (defaults: Media Station and Noir 220, Cinema 260); a width saved by an older version
+is raised to the new minimum. In short windows the picture shrinks to a 4:1 strip (see
+[ui/layouts.md](ui/layouts.md#small-windows-16-17)). The inspector shows the picture full width
+(up to 360 px) in card layouts and at 180 px next to the table.

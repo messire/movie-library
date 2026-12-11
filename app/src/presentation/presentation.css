@@ -59,15 +59,15 @@
 /* Inspector */
 .inspector { height: 100%; }
 .inspector__picture { display: flex; flex-direction: column; gap: var(--space-2); align-items: center; }
-.inspector__poster { width: 140px; }
-.inspector__picture[data-size="small"] .inspector__poster { width: 96px; }
+.inspector__poster { width: 100%; max-width: 360px; }
+.inspector__picture[data-size="small"] .inspector__poster { width: 180px; }
 .inspector__poster[aria-busy] { opacity: 0.6; }
 .inspector__picture-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-1); }
 .inspector__meta { display: flex; flex-direction: column; gap: 2px; }
 
 /* Poster placeholder: an original neutral card, never a fake poster */
 .poster {
-  position: relative; aspect-ratio: 2 / 3; width: 100%;
+  position: relative; aspect-ratio: 16 / 9; width: 100%;
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-1);
   border-radius: var(--radius-md); background: var(--poster-bg); color: var(--poster-ink); overflow: hidden;
 }
@@ -137,9 +137,9 @@
 
 /* Movie grid and cards */
 .library-scroll--grid, .library-scroll--dashboard { border: 0; overflow: auto; min-height: 0; }
-.movie-grid { list-style: none; margin: 0; padding: 2px; display: grid; gap: var(--space-3); grid-template-columns: repeat(auto-fill, minmax(var(--card-width, 150px), 1fr)); }
+.movie-grid { list-style: none; margin: 0; padding: 2px; display: grid; gap: var(--space-3); grid-template-columns: repeat(auto-fill, minmax(min(var(--card-width, 220px), 100%), 1fr)); }
 .movie-grid--row { display: flex; overflow-x: auto; padding-bottom: var(--space-2); scroll-snap-type: x proximity; }
-.movie-grid--row .movie-card { width: var(--card-width, 150px); flex-shrink: 0; scroll-snap-align: start; }
+.movie-grid--row .movie-card { width: var(--card-width, 220px); flex-shrink: 0; scroll-snap-align: start; }
 .movie-card {
   display: flex; flex-direction: column; min-width: 0;
   border: var(--panel-border); border-radius: var(--radius-lg); background: var(--color-surface); background-image: var(--surface-texture);
