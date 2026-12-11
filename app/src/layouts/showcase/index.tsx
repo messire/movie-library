@@ -84,7 +84,7 @@ function Catalog({ cardWidth, setCardWidth }: { cardWidth: number; setCardWidth:
 
 function LibrarySection() {
   const nav = useNavigation();
-  const [cardWidth, setCardWidth] = useCardWidth(ID, 130);
+  const [cardWidth, setCardWidth] = useCardWidth(ID, 220);
   return (
     <div className="ly-section lib-section">
       {nav.libraryMode === "dashboard" ? <Home cardWidth={cardWidth} /> : <Catalog cardWidth={cardWidth} setCardWidth={setCardWidth} />}

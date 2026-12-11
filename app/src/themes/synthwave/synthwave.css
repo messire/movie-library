@@ -58,7 +58,7 @@
 [data-theme="synthwave"] .movie-card[aria-selected="true"] { box-shadow: 0 0 0 2px #5ce6ff, 0 0 24px rgb(92 230 255 / 0.35); }
 
 /* Poster: a striped sunset */
-[data-theme="synthwave"] .poster--sun .poster__deco--1 { left: 50%; top: 22%; width: 62%; aspect-ratio: 1; transform: translateX(-50%); border-radius: 50%; background: linear-gradient(180deg, #ffe06b, #ff4fd8); -webkit-mask: repeating-linear-gradient(180deg, #000 0 9px, transparent 9px 12px); mask: repeating-linear-gradient(180deg, #000 0 9px, transparent 9px 12px); opacity: 0.85; }
+[data-theme="synthwave"] .poster--sun .poster__deco--1 { left: 50%; top: 10%; height: 62%; aspect-ratio: 1; transform: translateX(-50%); border-radius: 50%; background: linear-gradient(180deg, #ffe06b, #ff4fd8); -webkit-mask: repeating-linear-gradient(180deg, #000 0 9px, transparent 9px 12px); mask: repeating-linear-gradient(180deg, #000 0 9px, transparent 9px 12px); opacity: 0.85; }
 [data-theme="synthwave"] .poster--sun .poster__deco--2 { left: 0; right: 0; bottom: 0; height: 34%; background: linear-gradient(transparent 0 0), repeating-linear-gradient(90deg, rgb(92 230 255 / 0.5) 0 1px, transparent 1px 16px), repeating-linear-gradient(180deg, rgb(92 230 255 / 0.5) 0 1px, transparent 1px 10px); background-color: #1a0b2e; }
 [data-theme="synthwave"] .poster--sun .poster__initials { position: relative; z-index: 1; font-family: "Unbounded", sans-serif; text-shadow: 0 2px 0 #1a0420, 0 0 14px rgb(255 79 216 / 0.8); }
 [data-theme="synthwave"] .poster--sun .poster__year { position: relative; z-index: 1; color: #5ce6ff; }

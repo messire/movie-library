@@ -10,7 +10,7 @@ Stack: Rust, [Tauri 2](https://tauri.app), React + TypeScript + Vite, SQLite.
 ```
 Cargo.toml          Rust workspace
 crates/
-  ml-library/       library: video file model, folder scanner, metadata
+  ml-library/       library: video file model, folder scanner, metadata, movie pictures
   ml-db/            SQLite storage and migrations
   ml-download/      HTTP download engine: multi-connection with work stealing, resumable
   ml-torrent/       torrent client (magnet links, .torrent files) on top of librqbit
@@ -34,6 +34,12 @@ Synthwave, Retro VHS, RPG, Ronin, Corsair, Solarpunk — see [docs/ui/themes.md]
 always wins. Defaults: layout Media Station, theme Arctic. Details: [docs/ui/README.md](docs/ui/README.md),
 [ADR 0001](docs/adr/0001-ui-v2-presentation-architecture.md).
 
+## Library
+
+Folders of video files are scanned into a SQLite library; titles and years are guessed from file
+names and can be edited. Cards show a frame from the film (taken with ffmpeg) or the user's own
+image. Details: [docs/library.md](docs/library.md).
+
 ## Requirements
 
 | Tool | Version |
@@ -41,6 +47,7 @@ always wins. Defaults: layout Media Station, theme Arctic. Details: [docs/ui/REA
 | Rust | stable, 1.88 or newer |
 | Node.js | 22 or newer |
 | Windows | Visual Studio 2022 Build Tools with "Desktop development with C++"; WebView2 (preinstalled on Windows 10/11) |
+| ffmpeg (optional) | any recent build on `PATH` or set in the settings; used for frames on movie cards ([docs/library.md](docs/library.md)) |
 | Linux | `libwebkit2gtk-4.1-dev librsvg2-dev libayatana-appindicator3-dev libxdo-dev build-essential` |
 
 ## Development

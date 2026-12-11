@@ -13,6 +13,7 @@ use tauri::{Emitter, Manager};
 pub struct AppState {
     pub db: Arc<Db>,
     pub downloads: ml_manager::Manager,
+    pub pictures: ml_library::Pictures,
 }
 
 /// Runs blocking work (disk, database) off the async runtime and turns errors into strings
@@ -37,6 +38,15 @@ pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_opener::init())
+        // Movie pictures: `poster://localhost/<movie id>` (http://poster.localhost/<id> on
+        // Windows). Only files of the picture folder, by movie id, can be read this way.
+        .register_asynchronous_uri_scheme_protocol("poster", |ctx, request, responder| {
+            let pictures = ctx.app_handle().state::<AppState>().pictures.clone();
+            let id = request.uri().path().trim_matches('/').parse::<i64>().ok();
+            tauri::async_runtime::spawn_blocking(move || {
+                responder.respond(commands::library::picture_response(&pictures, id));
+            });
+        })
         .setup(|app| {
             // MOVIE_LIBRARY_DATA_DIR keeps all app data (library database, torrent state) in
             // another folder: used by the native end-to-end check (app/e2e/native.cjs) so it
@@ -83,6 +93,9 @@ pub fn run() {
                 tauri::async_runtime::spawn_blocking(move || {
                     match ml_library::import_download(&db, Path::new(&path), Path::new(&dir)) {
                         Ok(Some(report)) => {
+                            if let Some(state) = app.try_state::<AppState>() {
+                                state.pictures.wake();
+                            }
                             let _ = app.emit("library-changed", report);
                         }
                         Ok(None) => {}
@@ -91,7 +104,17 @@ pub fn run() {
                 });
             }));
 
-            app.manage(AppState { db, downloads });
+            let pictures = ml_library::Pictures::start(db.clone(), dir.join("pictures"))?;
+            let hook_app = app.handle().clone();
+            pictures.set_on_change(Arc::new(move |movie| {
+                let _ = hook_app.emit("movie-changed", commands::library::MovieItem::from(movie));
+            }));
+
+            app.manage(AppState {
+                db,
+                downloads,
+                pictures,
+            });
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
@@ -103,6 +126,13 @@ pub fn run() {
             commands::library::update_movie,
             commands::library::open_movie,
             commands::library::reveal_movie,
+            commands::library::picture_status,
+            commands::library::set_picture_settings,
+            commands::library::new_movie_frame,
+            commands::library::set_movie_picture,
+            commands::library::reset_movie_picture,
+            commands::library::list_series,
+            commands::library::update_series,
             commands::downloads::list_downloads,
             commands::downloads::add_download,
             commands::downloads::pause_download,

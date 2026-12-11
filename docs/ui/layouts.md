@@ -26,8 +26,10 @@ involvement (`layouts.css`, `media-station.css`):
   at most half of the section) and the folder tree (min 150 px) give way first. Stored widths are
   not changed.
 - When the library column is ≤ 540 px tall (container query `lib-main`): folder chips form one row
-  that scrolls sideways, the header keeps title and actions on one row, and cards show a low
-  poster strip without the genre line; when it is also ≤ 620 px wide, the search takes one row
+  that scrolls sideways, the header keeps title and actions on one row, and cards drop the genre
+  line; only when it is ≤ 400 px tall (the 800×500 minimum with the dock open) does the picture
+  shrink to a low 4:1 strip, so film frames keep 16:9 otherwise; when it is ≤ 540 px tall and
+  ≤ 620 px wide, the search takes one row
   and the selects share the next, and header buttons show icons only (names and tooltips stay).
 
 Browser checks: the matrix measures the list in every layout × theme at every size, and

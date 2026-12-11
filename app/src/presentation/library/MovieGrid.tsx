@@ -1,7 +1,9 @@
 import { useRef, type KeyboardEvent } from "react";
 import type { Movie } from "../../api";
-import { useRenderers } from "../../themes/renderers";
+import type { MovieGroup } from "../../features/library/model";
+import { MoviePoster } from "../common/MoviePoster";
 import { Icon } from "../../ui/icons";
+import { plural } from "../../format";
 import { Badge } from "../../ui/primitives";
 
 export interface MovieCardProps {
@@ -14,18 +16,38 @@ export interface MovieCardProps {
   onContextMenu: (at: { x: number; y: number }) => void;
 }
 
-/** Compact vertical card: poster slot (placeholder until real posters), title, year, genres, rating, availability. */
+/** What a folder or series entry holds, in words. */
+export function entryText(m: Movie): string {
+  const e = m.entry;
+  if (!e) return "";
+  if (e.kind === "folder") return `${e.count} ${plural(e.count, "видео", "видео", "видео")}`;
+  const seasons = e.seasons ?? 1;
+  return `${e.count} ${plural(e.count, "серия", "серии", "серий")}` + (seasons > 1 ? ` · ${seasons} ${plural(seasons, "сезон", "сезона", "сезонов")}` : "");
+}
+
+/** Marks a folder or a series on its card, over the picture. */
+function EntryBadge({ movie }: { movie: Movie }) {
+  return (
+    <span className="entry-badge" data-kind={movie.entry!.kind}>
+      <Icon name={movie.entry!.kind === "folder" ? "folder" : "list"} />
+      {movie.entry!.kind === "folder" ? "Папка" : entryText(movie)}
+    </span>
+  );
+}
+
+/** Card: the movie's picture (or the theme's placeholder), title, year, genres, rating, availability. */
 export function MovieCard({ movie: m, selected, tabIndex, onSelect, onOpen, onKeyDown, onContextMenu }: MovieCardProps) {
-  const { Poster } = useRenderers();
   return (
     <li
       role="option"
       aria-selected={selected}
       data-id={m.id}
       data-missing={m.missing || undefined}
+      data-entry={m.entry?.kind}
       tabIndex={tabIndex}
       className="movie-card"
-      title={m.path}
+      title={m.entry?.kind === "folder" ? `Открыть папку ${m.path}` : m.path}
+      aria-label={m.entry ? `${m.entry.kind === "folder" ? "Папка" : "Сериал"} ${m.title}, ${entryText(m)}` : undefined}
       onClick={onSelect}
       onDoubleClick={() => !m.missing && onOpen()}
       onKeyDown={onKeyDown}
@@ -35,13 +57,14 @@ export function MovieCard({ movie: m, selected, tabIndex, onSelect, onOpen, onKe
         onContextMenu({ x: e.clientX, y: e.clientY });
       }}
     >
-      <Poster movie={m} />
+      <MoviePoster movie={m} />
+      {m.entry && <EntryBadge movie={m} />}
       <div className="movie-card__body">
         <div className="movie-card__title" title={m.title}>
           {m.title}
         </div>
         <div className="movie-card__meta small muted">
-          <span>{m.year ?? "год ?"}</span>
+          <span>{m.entry?.kind === "folder" ? entryText(m) : (m.year ?? "год ?")}</span>
           {m.rating !== null && (
             <span className="movie-card__rating" aria-label={`оценка ${m.rating} из 10`}>
               <Icon name="star" />
@@ -150,5 +173,44 @@ export function MovieGrid({ movies, selectedId, onSelect, onOpen, onContextMenu,
         />
       ))}
     </ul>
+  );
+}
+
+/** Header of a group (#25): a toggle with the name and the count. */
+export function GroupHeader({ group, open, onToggle }: { group: MovieGroup; open: boolean; onToggle: () => void }) {
+  return (
+    <h2 className="group-header">
+      <button type="button" className="group-toggle" aria-expanded={open} onClick={onToggle}>
+        <Icon name={open ? "chevronDown" : "chevronRight"} />
+        <span className="group-toggle__label">{group.label}</span>
+        <span className="group-toggle__count">{group.movies.length}</span>
+      </button>
+    </h2>
+  );
+}
+
+/** Cards in groups, each group with its own header and grid. */
+export function GroupedMovieGrid({
+  groups,
+  collapsed,
+  onToggleGroup,
+  ...grid
+}: Omit<MovieGridProps, "movies" | "label" | "row"> & {
+  groups: MovieGroup[];
+  collapsed: ReadonlySet<string>;
+  onToggleGroup: (key: string) => void;
+}) {
+  return (
+    <div className="movie-groups">
+      {groups.map((g) => {
+        const open = !collapsed.has(g.key);
+        return (
+          <section key={g.key} className="movie-group" aria-label={g.label}>
+            <GroupHeader group={g} open={open} onToggle={() => onToggleGroup(g.key)} />
+            {open && <MovieGrid {...grid} movies={g.movies} label={g.label} />}
+          </section>
+        );
+      })}
+    </div>
   );
 }

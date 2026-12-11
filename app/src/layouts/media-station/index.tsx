@@ -54,7 +54,7 @@ function Dock() {
 function LibrarySection() {
   const [columns] = useLibraryColumns(ID);
   const [view, setView] = useLibraryView(ID, "table");
-  const [cardWidth, setCardWidth] = useCardWidth(ID, 140);
+  const [cardWidth, setCardWidth] = useCardWidth(ID, 220);
   return (
     <div className="ms-library lib-section">
       <div className="ms-main">

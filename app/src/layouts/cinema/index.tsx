@@ -14,7 +14,7 @@ import "./cinema.css";
 const ID = "cinema";
 
 function LibrarySection() {
-  const [cardWidth, setCardWidth] = useCardWidth(ID, 160);
+  const [cardWidth, setCardWidth] = useCardWidth(ID, 260);
   return (
     <div className="ly-section lib-section">
       <div className="ly-main">

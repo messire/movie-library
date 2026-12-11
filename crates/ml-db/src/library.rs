@@ -32,6 +32,36 @@ pub struct Movie {
     /// The file was not found on the last scan.
     pub missing: bool,
     pub added_at: i64,
+    /// The movie's picture, if it has one.
+    pub poster: Option<Poster>,
+}
+
+/// Where a movie's picture comes from.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub enum PosterKind {
+    /// A frame taken from the film.
+    Frame,
+    /// An image the user picked.
+    Custom,
+}
+
+impl PosterKind {
+    fn as_str(self) -> &'static str {
+        match self {
+            Self::Frame => "frame",
+            Self::Custom => "custom",
+        }
+    }
+}
+
+/// A movie's picture. The image itself is a file the app keeps; `version` changes with every
+/// new picture, so the UI never shows a stale cached one.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Poster {
+    pub kind: PosterKind,
+    pub version: i64,
 }
 
 /// The fields a user edits.
@@ -44,6 +74,15 @@ pub struct MovieDetails {
     pub rating: Option<u8>,
     pub genres: Vec<String>,
     pub comment: String,
+}
+
+/// Details of a series, by the key the UI computes from the episodes' folder and name.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct SeriesDetails {
+    pub key: String,
+    #[serde(flatten)]
+    pub details: MovieDetails,
 }
 
 /// A video file as found by a scan.
@@ -68,7 +107,7 @@ pub struct SyncReport {
 }
 
 const MOVIE_COLUMNS: &str = "id, folder_id, path, file_name, extension, size, title, year, rating, \
-                             genres, comment, missing, added_at";
+                             genres, comment, missing, added_at, poster, poster_version";
 
 fn movie_from_row(r: &Row<'_>) -> rusqlite::Result<Movie> {
     let genres: String = r.get(9)?;
@@ -86,6 +125,17 @@ fn movie_from_row(r: &Row<'_>) -> rusqlite::Result<Movie> {
         comment: r.get(10)?,
         missing: r.get(11)?,
         added_at: r.get(12)?,
+        poster: match r.get::<_, Option<String>>(13)?.as_deref() {
+            Some("frame") => Some(Poster {
+                kind: PosterKind::Frame,
+                version: r.get(14)?,
+            }),
+            Some("custom") => Some(Poster {
+                kind: PosterKind::Custom,
+                version: r.get(14)?,
+            }),
+            _ => None,
+        },
     })
 }
 
@@ -262,6 +312,109 @@ impl Db {
             .optional()?)
     }
 
+    /// Records a new picture for a movie (or none) and returns the movie. Each call gets a new
+    /// version. Clearing the picture also clears an earlier failure, so a frame is tried again.
+    pub fn set_poster(&self, id: i64, kind: Option<PosterKind>) -> Result<Movie> {
+        let changed = self.conn().execute(
+            "UPDATE movies SET poster = ?1, poster_version = poster_version + 1, poster_failed = 0
+             WHERE id = ?2",
+            params![kind.map(PosterKind::as_str), id],
+        )?;
+        if changed == 0 {
+            return Err(DbError::NotFound(format!("movie {id}")));
+        }
+        self.movie(id)
+    }
+
+    /// Notes that no frame could be taken from this file, so it is not tried again on its own.
+    pub fn set_poster_failed(&self, id: i64) -> Result<()> {
+        self.conn()
+            .execute("UPDATE movies SET poster_failed = 1 WHERE id = ?1", [id])?;
+        Ok(())
+    }
+
+    /// Movies that still need a frame: no picture, file present, no failed attempt. Newest
+    /// first, then by title, so what was just added shows up first.
+    pub fn movies_without_poster(&self, limit: usize) -> Result<Vec<(i64, String)>> {
+        let conn = self.conn();
+        let mut stmt = conn.prepare(
+            "SELECT id, path FROM movies WHERE poster IS NULL AND poster_failed = 0 AND missing = 0
+             ORDER BY added_at DESC, title COLLATE NOCASE LIMIT ?1",
+        )?;
+        let rows = stmt.query_map([i64::try_from(limit).unwrap_or(i64::MAX)], |r| {
+            Ok((r.get(0)?, r.get(1)?))
+        })?;
+        Ok(rows.collect::<rusqlite::Result<_>>()?)
+    }
+
+    /// Ids of all movies, to find picture files that no movie owns any more.
+    pub fn movie_ids(&self) -> Result<HashSet<i64>> {
+        let conn = self.conn();
+        let mut stmt = conn.prepare("SELECT id FROM movies")?;
+        let rows = stmt.query_map([], |r| r.get(0))?;
+        Ok(rows.collect::<rusqlite::Result<_>>()?)
+    }
+
+    /// Details the user set for series (several episodes shown as one card).
+    pub fn series(&self) -> Result<Vec<SeriesDetails>> {
+        let conn = self.conn();
+        let mut stmt = conn
+            .prepare("SELECT key, title, year, rating, genres, comment FROM series ORDER BY key")?;
+        let rows = stmt.query_map([], |r| {
+            let genres: String = r.get(4)?;
+            Ok(SeriesDetails {
+                key: r.get(0)?,
+                details: MovieDetails {
+                    title: r.get(1)?,
+                    year: r.get(2)?,
+                    rating: r.get(3)?,
+                    genres: serde_json::from_str(&genres).unwrap_or_default(),
+                    comment: r.get(5)?,
+                },
+            })
+        })?;
+        Ok(rows.collect::<rusqlite::Result<_>>()?)
+    }
+
+    /// Saves a series' details (same rules as for a movie).
+    pub fn update_series(&self, key: &str, details: &MovieDetails) -> Result<SeriesDetails> {
+        let key = key.trim();
+        if key.is_empty() {
+            return Err(DbError::NotFound("series without a key".into()));
+        }
+        let genres: Vec<&str> = details
+            .genres
+            .iter()
+            .map(|g| g.trim())
+            .filter(|g| !g.is_empty())
+            .collect();
+        let rating = details.rating.filter(|r| (1..=10).contains(r));
+        self.conn().execute(
+            "INSERT INTO series (key, title, year, rating, genres, comment)
+             VALUES (?1, ?2, ?3, ?4, ?5, ?6)
+             ON CONFLICT(key) DO UPDATE SET title = excluded.title, year = excluded.year,
+               rating = excluded.rating, genres = excluded.genres, comment = excluded.comment",
+            params![
+                key,
+                details.title.trim(),
+                details.year,
+                rating,
+                serde_json::to_string(&genres).unwrap_or_else(|_| "[]".into()),
+                details.comment
+            ],
+        )?;
+        Ok(SeriesDetails {
+            key: key.to_string(),
+            details: MovieDetails {
+                title: details.title.trim().to_string(),
+                year: details.year,
+                rating,
+                genres: genres.into_iter().map(String::from).collect(),
+                comment: details.comment.clone(),
+            },
+        })
+    }
+
     /// Saves the user-edited fields. Empty genres are dropped, a rating outside 1–10 is cleared.
     pub fn update_movie(&self, id: i64, details: &MovieDetails) -> Result<Movie> {
         let genres: Vec<&str> = details
@@ -304,6 +457,83 @@ mod tests {
             size,
             year: None,
         }
+    }
+
+    #[test]
+    fn pictures_are_versioned_and_failures_are_remembered() {
+        let db = Db::open_in_memory().unwrap();
+        let f = db.add_folder("/films").unwrap();
+        db.sync_folder(f.id, &[file("/films/a.mkv", 1), file("/films/b.mkv", 2)])
+            .unwrap();
+        let a = db.movie_by_path("/films/a.mkv").unwrap().unwrap();
+        let b = db.movie_by_path("/films/b.mkv").unwrap().unwrap();
+        assert_eq!(a.poster, None);
+        assert_eq!(db.movies_without_poster(10).unwrap().len(), 2);
+
+        let a1 = db.set_poster(a.id, Some(PosterKind::Frame)).unwrap();
+        let a2 = db.set_poster(a.id, Some(PosterKind::Custom)).unwrap();
+        assert_eq!(a2.poster.unwrap().kind, PosterKind::Custom);
+        assert!(a2.poster.unwrap().version > a1.poster.unwrap().version);
+        db.set_poster_failed(b.id).unwrap();
+        assert!(db.movies_without_poster(10).unwrap().is_empty());
+
+        // A rescan keeps the picture.
+        db.sync_folder(f.id, &[file("/films/a.mkv", 1), file("/films/b.mkv", 2)])
+            .unwrap();
+        assert_eq!(db.movie(a.id).unwrap().poster, a2.poster);
+
+        // Clearing it makes the movie wait for a frame again, a failed one included.
+        db.set_poster(a.id, None).unwrap();
+        db.set_poster(b.id, None).unwrap();
+        let ids: Vec<i64> = db
+            .movies_without_poster(10)
+            .unwrap()
+            .into_iter()
+            .map(|(id, _)| id)
+            .collect();
+        assert_eq!(ids.len(), 2);
+        assert_eq!(db.movie_ids().unwrap().len(), 2);
+    }
+
+    #[test]
+    fn series_details_are_saved_by_key() {
+        let db = Db::open_in_memory().unwrap();
+        assert!(db.series().unwrap().is_empty());
+        let d = MovieDetails {
+            title: " Шоу ".into(),
+            year: Some(2010),
+            rating: Some(11),
+            genres: vec!["драма".into(), " ".into()],
+            comment: "c".into(),
+        };
+        let s = db.update_series("d:/tv|шоу", &d).unwrap();
+        assert_eq!(s.details.title, "Шоу");
+        assert_eq!(s.details.rating, None);
+        assert_eq!(s.details.genres, ["драма"]);
+        let again = db
+            .update_series(
+                "d:/tv|шоу",
+                &MovieDetails {
+                    rating: Some(8),
+                    ..d
+                },
+            )
+            .unwrap();
+        assert_eq!(again.details.rating, Some(8));
+        assert_eq!(db.series().unwrap(), [again]);
+        assert!(
+            db.update_series(
+                " ",
+                &MovieDetails {
+                    title: "x".into(),
+                    year: None,
+                    rating: None,
+                    genres: vec![],
+                    comment: String::new(),
+                }
+            )
+            .is_err()
+        );
     }
 
     #[test]

@@ -2,13 +2,15 @@
 // hold no state of their own beyond view-local UI (menus), so any number can be re-mounted.
 import type { ReactNode } from "react";
 import { useLibrary } from "../features/library/LibraryController";
-import { collections, folderTree, hasFilters, type SortDir, type SortKey } from "../features/library/model";
+import { collections, folderTree, hasFilters, type GroupBy, type SortDir, type SortKey } from "../features/library/model";
 import { useNavigation, useScrollMemory } from "../features/navigation";
 import { useLayoutPref, isNumber, isStringList, oneOf } from "../appearance/layoutPrefs";
-import { MovieGrid } from "../presentation/library/MovieGrid";
+import { GroupedMovieGrid, MovieGrid } from "../presentation/library/MovieGrid";
+import { CARD_MAX, CARD_MIN } from "../presentation/library/CardSize";
 import { Dashboard } from "../presentation/library/Dashboard";
-import { Button, Select } from "../ui/primitives";
+import { Button, Checkbox, Select } from "../ui/primitives";
 import {
+  Breadcrumbs,
   FilterBar,
   FolderChips,
   FolderTree,
@@ -28,7 +30,7 @@ export function LibraryHeaderSlot({ children, title }: { children?: ReactNode; t
     <LibraryHeader
       title={title}
       count={lib.movies.length}
-      shown={lib.visible.length}
+      shown={lib.shownCount}
       busy={lib.busy}
       canRescan={lib.folders.length > 0}
       onRescan={lib.rescan}
@@ -52,6 +54,10 @@ export function LibraryFilterSlot({ children }: { children?: ReactNode }) {
       onFilters={lib.setFilters}
       onClear={lib.clearFilters}
     >
+      <GroupSelect />
+      <Checkbox checked={lib.collapseSeries} onChange={lib.setCollapseSeries}>
+        Сериалы одной карточкой
+      </Checkbox>
       {children}
     </FilterBar>
   );
@@ -126,25 +132,47 @@ export function useLibraryColumns(layoutId: string, fallback: ColumnId[] = DEFAU
   return useLayoutPref<ColumnId[]>(`${layoutId}.columns`, fallback, isColumns);
 }
 
+/** Year and genre views show group headers; the flat list and folder browsing do not. */
+const isGrouped = (g: GroupBy) => g === "year" || g === "genre";
+
+/** The folder path while browsing by folder (#26). */
+export function CrumbsSlot() {
+  const lib = useLibrary();
+  if (!lib.crumbs) return null;
+  return <Breadcrumbs crumbs={lib.crumbs} onGo={(folder) => lib.setFilters({ folder })} />;
+}
+
 export function LibraryTableSlot({ columns = DEFAULT_COLUMNS, scrollKey }: { columns?: ColumnId[]; scrollKey: string }) {
   const lib = useLibrary();
   const scrollRef = useScrollMemory<HTMLDivElement>(scrollKey);
   const { openMenu, element } = useMovieMenu();
-  if (!lib.visible.length) return <LibraryEmptySlot />;
+  if (!lib.visible.length)
+    return (
+      <>
+        <CrumbsSlot />
+        <LibraryEmptySlot />
+      </>
+    );
   return (
-    <div className="ui-table-wrap library-scroll" ref={scrollRef}>
-      <MovieTable
-        movies={lib.visible}
-        columns={columns}
-        selectedId={lib.selectedId}
-        sort={lib.sort}
-        onSort={lib.toggleSort}
-        onSelect={lib.select}
-        onOpen={lib.openMovie}
-        onContextMenu={openMenu}
-      />
-      {element}
-    </div>
+    <>
+      <CrumbsSlot />
+      <div className="ui-table-wrap library-scroll" ref={scrollRef}>
+        <MovieTable
+          movies={lib.visible}
+          groups={isGrouped(lib.groupBy) ? lib.groups : undefined}
+          collapsed={lib.collapsed}
+          onToggleGroup={lib.toggleGroup}
+          columns={columns}
+          selectedId={lib.selectedId}
+          sort={lib.sort}
+          onSort={lib.toggleSort}
+          onSelect={lib.select}
+          onOpen={lib.openMovie}
+          onContextMenu={openMenu}
+        />
+        {element}
+      </div>
+    </>
   );
 }
 
@@ -164,11 +192,20 @@ export function InspectorSlot({ withPoster }: { withPoster?: boolean }) {
       onOpen={() => void lib.openMovie(m.id)}
       onReveal={() => void lib.revealMovie(m.id)}
       onClose={() => lib.select(null)}
+      picture={lib.picture(m.id)}
+      onNewFrame={() => void lib.newFrame(m.id)}
+      onChoosePicture={() => void lib.choosePicture(m.id)}
+      onResetPicture={() => void lib.resetPicture(m.id)}
+      onOpenEpisode={(id) => void lib.openMovie(id)}
     />
   );
 }
 
-export const useCardWidth = (layoutId: string, fallback = 150) => useLayoutPref<number>(`${layoutId}.cardWidth`, fallback, isNumber);
+/** Card width of a layout. Widths saved before cards became landscape (#24) are raised to the minimum. */
+export function useCardWidth(layoutId: string, fallback = 220): [number, (v: number) => void] {
+  const [v, set] = useLayoutPref<number>(`${layoutId}.cardWidth`, fallback, isNumber);
+  return [Math.min(CARD_MAX, Math.max(CARD_MIN, v)), set];
+}
 export const useLibraryView = (layoutId: string, fallback: "table" | "grid") =>
   useLayoutPref<"table" | "grid">(`${layoutId}.libraryView`, fallback, oneOf("table", "grid"));
 
@@ -176,19 +213,41 @@ export function LibraryGridSlot({ scrollKey, cardWidth }: { scrollKey: string; c
   const lib = useLibrary();
   const scrollRef = useScrollMemory<HTMLDivElement>(scrollKey);
   const { openMenu, element } = useMovieMenu();
-  if (!lib.visible.length) return <LibraryEmptySlot />;
+  if (!lib.visible.length)
+    return (
+      <>
+        <CrumbsSlot />
+        <LibraryEmptySlot />
+      </>
+    );
   return (
-    <div className="library-scroll library-scroll--grid" ref={scrollRef}>
-      <MovieGrid
-        movies={lib.visible}
-        selectedId={lib.selectedId}
-        onSelect={lib.select}
-        onOpen={lib.openMovie}
-        onContextMenu={openMenu}
-        cardWidth={cardWidth}
-      />
-      {element}
-    </div>
+    <>
+      <CrumbsSlot />
+      <div className="library-scroll library-scroll--grid" ref={scrollRef}>
+        {!isGrouped(lib.groupBy) ? (
+          <MovieGrid
+            movies={lib.visible}
+            selectedId={lib.selectedId}
+            onSelect={lib.select}
+            onOpen={lib.openMovie}
+            onContextMenu={openMenu}
+            cardWidth={cardWidth}
+          />
+        ) : (
+          <GroupedMovieGrid
+            groups={lib.groups}
+            collapsed={lib.collapsed}
+            onToggleGroup={lib.toggleGroup}
+            selectedId={lib.selectedId}
+            onSelect={lib.select}
+            onOpen={lib.openMovie}
+            onContextMenu={openMenu}
+            cardWidth={cardWidth}
+          />
+        )}
+        {element}
+      </div>
+    </>
   );
 }
 
@@ -223,6 +282,27 @@ export function SortSelect() {
       {SORTS.map((s) => (
         <option key={s.value} value={s.value}>
           {s.label}
+        </option>
+      ))}
+    </Select>
+  );
+}
+
+const GROUPINGS: { value: GroupBy; label: string }[] = [
+  { value: "none", label: "Без группировки" },
+  { value: "year", label: "По годам" },
+  { value: "genre", label: "По жанрам" },
+  { value: "folder", label: "По папкам" },
+];
+
+/** Grouping of the list (#25); in the filter bar of every layout. */
+export function GroupSelect() {
+  const lib = useLibrary();
+  return (
+    <Select aria-label="Группировка" value={lib.groupBy} onChange={(e) => lib.setGroupBy(e.target.value as GroupBy)}>
+      {GROUPINGS.map((g) => (
+        <option key={g.value} value={g.value}>
+          {g.label}
         </option>
       ))}
     </Select>

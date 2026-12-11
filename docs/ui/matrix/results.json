@@ -1,9 +1,9 @@
 {
   "level": "Chromium (Playwright) + MOCK backend; not the Rust backend",
   "bundle": "production bundle: vite build --mode demo (dist-demo) served by vite preview, html[data-backend=mock]",
-  "commit": "b65e279",
+  "commit": "f20b9e8",
   "chromium": "158.0.8127.88",
-  "date": "2026-12-10T12:02:34.554Z",
+  "date": "2026-12-11T14:58:04.664Z",
   "totals": {
     "checks": 222,
     "passed": 222,
@@ -11,11 +11,11 @@
     "matrixRuns": 160,
     "matrixPassed": 160,
     "contrast": {
-      "measured": 6365,
-      "pass": 6365,
+      "measured": 6996,
+      "pass": 6996,
       "fail": 0,
-      "manual": 91,
-      "skip": 130
+      "manual": 90,
+      "skip": 120
     }
   },
   "results": [
@@ -34,26 +34,26 @@
             "Обновить": "visible",
             "Открыть": "visible",
             "Показать в папке": "visible",
-            "Сохранить": "visible (disabled now)"
+            "Сохранить": "scrolled (disabled now)"
           },
           "list": {
             "found": true,
-            "height": 396,
+            "height": 356,
             "width": 878,
-            "clientHeight": 396,
+            "clientHeight": 356,
             "headerVisible": true,
-            "items": 20,
-            "full": 10,
+            "items": 22,
+            "full": 9,
             "scrolls": true,
             "overflowY": "auto"
           },
           "contrast": {
             "base": {
-              "measured": 97,
-              "pass": 97,
+              "measured": 96,
+              "pass": 96,
               "fail": 0,
               "manual": 2,
-              "skip": 2,
+              "skip": 1,
               "min": 4.7
             },
             "states": {
@@ -67,16 +67,7 @@
           },
           "contrastItems": [
             {
-              "id": 82,
-              "text": "Сохранить",
-              "tag": "button",
-              "cls": "ui-button.ui-button--primary",
-              "large": false,
-              "method": "skip",
-              "note": "disabled control"
-            },
-            {
-              "id": 86,
+              "id": 84,
               "text": "Скачать",
               "tag": "span",
               "cls": "ui-button__label",
@@ -85,7 +76,7 @@
               "note": "disabled control"
             },
             {
-              "id": 97,
+              "id": 95,
               "text": "progress fill vs track",
               "tag": "progress",
               "cls": "",
@@ -94,7 +85,7 @@
               "note": "indeterminate (animated stripes)"
             },
             {
-              "id": 99,
+              "id": 97,
               "text": "progress fill vs track",
               "tag": "progress",
               "cls": "",
@@ -181,26 +172,26 @@
             "Обновить": "visible",
             "Открыть": "visible",
             "Показать в папке": "visible",
-            "Сохранить": "visible (disabled now)"
+            "Сохранить": "scrolled (disabled now)"
           },
           "list": {
             "found": true,
-            "height": 396,
+            "height": 356,
             "width": 878,
-            "clientHeight": 396,
+            "clientHeight": 356,
             "headerVisible": true,
-            "items": 20,
-            "full": 10,
+            "items": 22,
+            "full": 9,
             "scrolls": true,
             "overflowY": "auto"
           },
           "contrast": {
             "base": {
-              "measured": 98,
-              "pass": 98,
+              "measured": 97,
+              "pass": 97,
               "fail": 0,
               "manual": 2,
-              "skip": 2,
+              "skip": 1,
               "min": 7.48
             },
             "states": {
@@ -214,16 +205,7 @@
           },
           "contrastItems": [
             {
-              "id": 83,
-              "text": "Сохранить",
-              "tag": "button",
-              "cls": "ui-button.ui-button--primary",
-              "large": false,
-              "method": "skip",
-              "note": "disabled control"
-            },
-            {
-              "id": 87,
+              "id": 85,
               "text": "Скачать",
               "tag": "span",
               "cls": "ui-button__label",
@@ -232,7 +214,7 @@
               "note": "disabled control"
             },
             {
-              "id": 98,
+              "id": 96,
               "text": "progress fill vs track",
               "tag": "progress",
               "cls": "",
@@ -241,7 +223,7 @@
               "note": "indeterminate (animated stripes)"
             },
             {
-              "id": 100,
+              "id": 98,
               "text": "progress fill vs track",
               "tag": "progress",
               "cls": "",
@@ -270,7 +252,7 @@
               "fail": 0,
               "manual": 1,
               "skip": 2,
-              "min": 5.94
+              "min": 6.23
             },
             "states": {
               "measured": 3,
@@ -328,26 +310,26 @@
             "Обновить": "visible",
             "Открыть": "visible",
             "Показать в папке": "visible",
-            "Сохранить": "visible (disabled now)"
+            "Сохранить": "scrolled (disabled now)"
           },
           "list": {
             "found": true,
-            "height": 389,
+            "height": 349,
             "width": 878,
-            "clientHeight": 389,
+            "clientHeight": 349,
             "headerVisible": true,
-            "items": 20,
-            "full": 10,
+            "items": 22,
+            "full": 9,
             "scrolls": true,
             "overflowY": "auto"
           },
           "contrast": {
             "base": {
-              "measured": 97,
-              "pass": 97,
+              "measured": 96,
+              "pass": 96,
               "fail": 0,
               "manual": 2,
-              "skip": 2,
+              "skip": 1,
               "min": 6.62
             },
             "states": {
@@ -361,16 +343,7 @@
           },
           "contrastItems": [
             {
-              "id": 82,
-              "text": "Сохранить",
-              "tag": "button",
-              "cls": "ui-button.ui-button--primary",
-              "large": false,
-              "method": "skip",
-              "note": "disabled control"
-            },
-            {
-              "id": 86,
+              "id": 84,
               "text": "Скачать",
               "tag": "span",
               "cls": "ui-button__label",
@@ -379,7 +352,7 @@
               "note": "disabled control"
             },
             {
-              "id": 97,
+              "id": 95,
               "text": "progress fill vs track",
               "tag": "progress",
               "cls": "",
@@ -388,7 +361,7 @@
               "note": "indeterminate (animated stripes)"
             },
             {
-              "id": 99,
+              "id": 97,
               "text": "progress fill vs track",
               "tag": "progress",
               "cls": "",
@@ -475,26 +448,26 @@
             "Обновить": "visible",
             "Открыть": "visible",
             "Показать в папке": "visible",
-            "Сохранить": "visible (disabled now)"
+            "Сохранить": "scrolled (disabled now)"
           },
           "list": {
             "found": true,
-            "height": 396,
+            "height": 356,
             "width": 878,
-            "clientHeight": 396,
+            "clientHeight": 356,
             "headerVisible": true,
-            "items": 20,
-            "full": 10,
+            "items": 22,
+            "full": 9,
             "scrolls": true,
             "overflowY": "auto"
           },
           "contrast": {
             "base": {
-              "measured": 97,
-              "pass": 97,
+              "measured": 96,
+              "pass": 96,
               "fail": 0,
               "manual": 2,
-              "skip": 2,
+              "skip": 1,
               "min": 7.41
             },
             "states": {
@@ -508,16 +481,7 @@
           },
           "contrastItems": [
             {
-              "id": 82,
-              "text": "Сохранить",
-              "tag": "button",
-              "cls": "ui-button.ui-button--primary",
-              "large": false,
-              "method": "skip",
-              "note": "disabled control"
-            },
-            {
-              "id": 86,
+              "id": 84,
               "text": "Скачать",
               "tag": "span",
               "cls": "ui-button__label",
@@ -526,7 +490,7 @@
               "note": "disabled control"
             },
             {
-              "id": 97,
+              "id": 95,
               "text": "progress fill vs track",
               "tag": "progress",
               "cls": "",
@@ -535,7 +499,7 @@
               "note": "indeterminate (animated stripes)"
             },
             {
-              "id": 99,
+              "id": 97,
               "text": "progress fill vs track",
               "tag": "progress",
               "cls": "",
@@ -613,26 +577,26 @@
             "Обновить": "visible",
             "Открыть": "visible",
             "Показать в папке": "visible",
-            "Сохранить": "visible (disabled now)"
+            "Сохранить": "scrolled (disabled now)"
           },
           "list": {
             "found": true,
-            "height": 396,
+            "height": 356,
             "width": 878,
-            "clientHeight": 396,
+            "clientHeight": 356,
             "headerVisible": true,
-            "items": 20,
-            "full": 10,
+            "items": 22,
+            "full": 9,
             "scrolls": true,
             "overflowY": "auto"
           },
           "contrast": {
             "base": {
-              "measured": 97,
-              "pass": 97,
+              "measured": 96,
+              "pass": 96,
               "fail": 0,
               "manual": 3,
-              "skip": 2,
+              "skip": 1,
               "min": 6.46
             },
             "states": {
@@ -655,16 +619,7 @@
               "note": "text painted by gradient/clip"
             },
             {
-              "id": 83,
-              "text": "Сохранить",
-              "tag": "button",
-              "cls": "ui-button.ui-button--primary",
-              "large": false,
-              "method": "skip",
-              "note": "disabled control"
-            },
-            {
-              "id": 87,
+              "id": 85,
               "text": "Скачать",
               "tag": "span",
               "cls": "ui-button__label",
@@ -673,7 +628,7 @@
               "note": "disabled control"
             },
             {
-              "id": 98,
+              "id": 96,
               "text": "progress fill vs track",
               "tag": "progress",
               "cls": "",
@@ -682,7 +637,7 @@
               "note": "indeterminate (animated stripes)"
             },
             {
-              "id": 100,
+              "id": 98,
               "text": "progress fill vs track",
               "tag": "progress",
               "cls": "",
@@ -778,26 +733,26 @@
             "Обновить": "visible",
             "Открыть": "visible",
             "Показать в папке": "visible",
-            "Сохранить": "visible (disabled now)"
+            "Сохранить": "scrolled (disabled now)"
           },
           "list": {
             "found": true,
-            "height": 382,
+            "height": 342,
             "width": 878,
-            "clientHeight": 382,
+            "clientHeight": 342,
             "headerVisible": true,
-            "items": 20,
-            "full": 10,
+            "items": 22,
+            "full": 9,
             "scrolls": true,
             "overflowY": "auto"
           },
           "contrast": {
             "base": {
-              "measured": 98,
-              "pass": 98,
+              "measured": 92,
+              "pass": 92,
               "fail": 0,
               "manual": 2,
-              "skip": 2,
+              "skip": 1,
               "min": 7.19
             },
             "states": {
@@ -811,16 +766,7 @@
           },
           "contrastItems": [
             {
-              "id": 83,
-              "text": "Сохранить",
-              "tag": "button",
-              "cls": "ui-button.ui-button--primary",
-              "large": false,
-              "method": "skip",
-              "note": "disabled control"
-            },
-            {
-              "id": 87,
+              "id": 80,
               "text": "Скачать",
               "tag": "span",
               "cls": "ui-button__label",
@@ -829,7 +775,7 @@
               "note": "disabled control"
             },
             {
-              "id": 98,
+              "id": 91,
               "text": "progress fill vs track",
               "tag": "progress",
               "cls": "",
@@ -838,7 +784,7 @@
               "note": "indeterminate (animated stripes)"
             },
             {
-              "id": 100,
+              "id": 93,
               "text": "progress fill vs track",
               "tag": "progress",
               "cls": "",
@@ -865,7 +811,7 @@
               "measured": 46,
               "pass": 46,
               "fail": 0,
-              "manual": 1,
+              "manual": 0,
               "skip": 2,
               "min": 5.82
             },
@@ -896,15 +842,6 @@
               "large": false,
               "method": "skip",
               "note": "disabled control"
-            },
-            {
-              "id": 46,
-              "text": "progress fill vs track",
-              "tag": "progress",
-              "cls": "",
-              "nonText": true,
-              "method": "manual",
-              "note": "indeterminate (animated stripes)"
             }
           ]
         }
@@ -925,26 +862,26 @@
             "Обновить": "visible",
             "Открыть": "visible",
             "Показать в папке": "visible",
-            "Сохранить": "visible (disabled now)"
+            "Сохранить": "scrolled (disabled now)"
           },
           "list": {
             "found": true,
-            "height": 387,
+            "height": 347,
             "width": 877,
-            "clientHeight": 387,
+            "clientHeight": 347,
             "headerVisible": true,
-            "items": 20,
-            "full": 10,
+            "items": 22,
+            "full": 9,
             "scrolls": true,
             "overflowY": "auto"
           },
           "contrast": {
             "base": {
-              "measured": 97,
-              "pass": 97,
+              "measured": 96,
+              "pass": 96,
               "fail": 0,
               "manual": 2,
-              "skip": 2,
+              "skip": 1,
               "min": 5.45
             },
             "states": {
@@ -958,16 +895,7 @@
           },
           "contrastItems": [
             {
-              "id": 82,
-              "text": "Сохранить",
-              "tag": "button",
-              "cls": "ui-button.ui-button--primary",
-              "large": false,
-              "method": "skip",
-              "note": "disabled control"
-            },
-            {
-              "id": 86,
+              "id": 84,
               "text": "Скачать",
               "tag": "span",
               "cls": "ui-button__label",
@@ -976,7 +904,7 @@
               "note": "disabled control"
             },
             {
-              "id": 97,
+              "id": 95,
               "text": "progress fill vs track",
               "tag": "progress",
               "cls": "",
@@ -985,7 +913,7 @@
               "note": "indeterminate (animated stripes)"
             },
             {
-              "id": 99,
+              "id": 97,
               "text": "progress fill vs track",
               "tag": "progress",
               "cls": "",
@@ -1063,26 +991,26 @@
             "Обновить": "visible",
             "Открыть": "visible",
             "Показать в папке": "visible",
-            "Сохранить": "visible (disabled now)"
+            "Сохранить": "scrolled (disabled now)"
           },
           "list": {
             "found": true,
-            "height": 393,
+            "height": 353,
             "width": 878,
-            "clientHeight": 393,
+            "clientHeight": 353,
             "headerVisible": true,
-            "items": 20,
-            "full": 10,
+            "items": 22,
+            "full": 9,
             "scrolls": true,
             "overflowY": "auto"
           },
           "contrast": {
             "base": {
-              "measured": 98,
-              "pass": 98,
+              "measured": 97,
+              "pass": 97,
               "fail": 0,
               "manual": 2,
-              "skip": 2,
+              "skip": 1,
               "min": 5.95
             },
             "states": {
@@ -1096,16 +1024,7 @@
           },
           "contrastItems": [
             {
-              "id": 83,
-              "text": "Сохранить",
-              "tag": "button",
-              "cls": "ui-button.ui-button--primary",
-              "large": false,
-              "method": "skip",
-              "note": "disabled control"
-            },
-            {
-              "id": 87,
+              "id": 85,
               "text": "Скачать",
               "tag": "span",
               "cls": "ui-button__label",
@@ -1114,7 +1033,7 @@
               "note": "disabled control"
             },
             {
-              "id": 98,
+              "id": 96,
               "text": "progress fill vs track",
               "tag": "progress",
               "cls": "",
@@ -1123,7 +1042,7 @@
               "note": "indeterminate (animated stripes)"
             },
             {
-              "id": 100,
+              "id": 98,
               "text": "progress fill vs track",
               "tag": "progress",
               "cls": "",
@@ -1210,26 +1129,26 @@
             "Обновить": "visible",
             "Открыть": "visible",
             "Показать в папке": "visible",
-            "Сохранить": "visible (disabled now)"
+            "Сохранить": "scrolled (disabled now)"
           },
           "list": {
             "found": true,
-            "height": 394,
+            "height": 354,
             "width": 878,
-            "clientHeight": 394,
+            "clientHeight": 354,
             "headerVisible": true,
-            "items": 20,
-            "full": 10,
+            "items": 22,
+            "full": 9,
             "scrolls": true,
             "overflowY": "auto"
           },
           "contrast": {
             "base": {
-              "measured": 97,
-              "pass": 97,
+              "measured": 96,
+              "pass": 96,
               "fail": 0,
               "manual": 2,
-              "skip": 2,
+              "skip": 1,
               "min": 5.23
             },
             "states": {
@@ -1243,16 +1162,7 @@
           },
           "contrastItems": [
             {
-              "id": 82,
-              "text": "Сохранить",
-              "tag": "button",
-              "cls": "ui-button.ui-button--primary",
-              "large": false,
-              "method": "skip",
-              "note": "disabled control"
-            },
-            {
-              "id": 86,
+              "id": 84,
               "text": "Скачать",
               "tag": "span",
               "cls": "ui-button__label",
@@ -1261,7 +1171,7 @@
               "note": "disabled control"
             },
             {
-              "id": 97,
+              "id": 95,
               "text": "progress fill vs track",
               "tag": "progress",
               "cls": "",
@@ -1270,7 +1180,7 @@
               "note": "indeterminate (animated stripes)"
             },
             {
-              "id": 99,
+              "id": 97,
               "text": "progress fill vs track",
               "tag": "progress",
               "cls": "",
@@ -1348,26 +1258,26 @@
             "Обновить": "visible",
             "Открыть": "visible",
             "Показать в папке": "visible",
-            "Сохранить": "visible (disabled now)"
+            "Сохранить": "scrolled (disabled now)"
           },
           "list": {
             "found": true,
-            "height": 396,
+            "height": 356,
             "width": 878,
-            "clientHeight": 396,
+            "clientHeight": 356,
             "headerVisible": true,
-            "items": 20,
-            "full": 10,
+            "items": 22,
+            "full": 9,
             "scrolls": true,
             "overflowY": "auto"
           },
           "contrast": {
             "base": {
-              "measured": 98,
-              "pass": 98,
+              "measured": 97,
+              "pass": 97,
               "fail": 0,
               "manual": 2,
-              "skip": 2,
+              "skip": 1,
               "min": 3.4
             },
             "states": {
@@ -1381,16 +1291,7 @@
           },
           "contrastItems": [
             {
-              "id": 82,
-              "text": "Сохранить",
-              "tag": "button",
-              "cls": "ui-button.ui-button--primary",
-              "large": false,
-              "method": "skip",
-              "note": "disabled control"
-            },
-            {
-              "id": 86,
+              "id": 84,
               "text": "Скачать",
               "tag": "span",
               "cls": "ui-button__label",
@@ -1399,7 +1300,7 @@
               "note": "disabled control"
             },
             {
-              "id": 98,
+              "id": 96,
               "text": "progress fill vs track",
               "tag": "progress",
               "cls": "",
@@ -1408,7 +1309,7 @@
               "note": "indeterminate (animated stripes)"
             },
             {
-              "id": 100,
+              "id": 98,
               "text": "progress fill vs track",
               "tag": "progress",
               "cls": "",
@@ -1503,15 +1404,15 @@
             "width": 671,
             "clientHeight": 560,
             "headerVisible": null,
-            "items": 20,
-            "full": 3,
+            "items": 22,
+            "full": 12,
             "scrolls": true,
             "overflowY": "auto"
           },
           "contrast": {
             "base": {
-              "measured": 50,
-              "pass": 50,
+              "measured": 90,
+              "pass": 90,
               "fail": 0,
               "manual": 1,
               "skip": 1,
@@ -1528,7 +1429,7 @@
           },
           "contrastItems": [
             {
-              "id": 50,
+              "id": 90,
               "text": "Сохранить",
               "tag": "button",
               "cls": "ui-button.ui-button--primary",
@@ -1537,7 +1438,7 @@
               "note": "disabled control"
             },
             {
-              "id": 51,
+              "id": 91,
               "text": "progress fill vs track",
               "tag": "progress",
               "cls": "",
@@ -1641,15 +1542,15 @@
             "width": 671,
             "clientHeight": 560,
             "headerVisible": null,
-            "items": 20,
-            "full": 3,
+            "items": 22,
+            "full": 12,
             "scrolls": true,
             "overflowY": "auto"
           },
           "contrast": {
             "base": {
-              "measured": 51,
-              "pass": 51,
+              "measured": 91,
+              "pass": 91,
               "fail": 0,
               "manual": 1,
               "skip": 1,
@@ -1666,7 +1567,7 @@
           },
           "contrastItems": [
             {
-              "id": 51,
+              "id": 91,
               "text": "Сохранить",
               "tag": "button",
               "cls": "ui-button.ui-button--primary",
@@ -1675,7 +1576,7 @@
               "note": "disabled control"
             },
             {
-              "id": 52,
+              "id": 92,
               "text": "progress fill vs track",
               "tag": "progress",
               "cls": "",
@@ -1779,19 +1680,19 @@
             "width": 671,
             "clientHeight": 549,
             "headerVisible": null,
-            "items": 20,
-            "full": 3,
+            "items": 22,
+            "full": 8,
             "scrolls": true,
             "overflowY": "auto"
           },
           "contrast": {
             "base": {
-              "measured": 51,
-              "pass": 51,
+              "measured": 89,
+              "pass": 89,
               "fail": 0,
               "manual": 1,
               "skip": 1,
-              "min": 6.02
+              "min": 5.18
             },
             "states": {
               "measured": 8,
@@ -1804,7 +1705,7 @@
           },
           "contrastItems": [
             {
-              "id": 51,
+              "id": 89,
               "text": "Сохранить",
               "tag": "button",
               "cls": "ui-button.ui-button--primary",
@@ -1813,7 +1714,7 @@
               "note": "disabled control"
             },
             {
-              "id": 52,
+              "id": 90,
               "text": "progress fill vs track",
               "tag": "progress",
               "cls": "",
@@ -1917,15 +1818,15 @@
             "width": 671,
             "clientHeight": 560,
             "headerVisible": null,
-            "items": 20,
-            "full": 3,
+            "items": 22,
+            "full": 12,
             "scrolls": true,
             "overflowY": "auto"
           },
           "contrast": {
             "base": {
-              "measured": 51,
-              "pass": 51,
+              "measured": 91,
+              "pass": 91,
               "fail": 0,
               "manual": 1,
               "skip": 1,
@@ -1942,7 +1843,7 @@
           },
           "contrastItems": [
             {
-              "id": 51,
+              "id": 91,
               "text": "Сохранить",
               "tag": "button",
               "cls": "ui-button.ui-button--primary",
@@ -1951,7 +1852,7 @@
               "note": "disabled control"
             },
             {
-              "id": 52,
+              "id": 92,
               "text": "progress fill vs track",
               "tag": "progress",
               "cls": "",
@@ -2042,23 +1943,23 @@
           },
           "list": {
             "found": true,
-            "height": 560,
+            "height": 520,
             "width": 671,
-            "clientHeight": 560,
+            "clientHeight": 520,
             "headerVisible": null,
-            "items": 20,
-            "full": 3,
+            "items": 22,
+            "full": 8,
             "scrolls": true,
             "overflowY": "auto"
           },
           "contrast": {
             "base": {
-              "measured": 50,
-              "pass": 50,
+              "measured": 88,
+              "pass": 88,
               "fail": 0,
               "manual": 2,
               "skip": 1,
-              "min": 6.8
+              "min": 5.95
             },
             "states": {
               "measured": 8,
@@ -2080,7 +1981,7 @@
               "note": "text painted by gradient/clip"
             },
             {
-              "id": 51,
+              "id": 89,
               "text": "Сохранить",
               "tag": "button",
               "cls": "ui-button.ui-button--primary",
@@ -2089,7 +1990,7 @@
               "note": "disabled control"
             },
             {
-              "id": 52,
+              "id": 90,
               "text": "progress fill vs track",
               "tag": "progress",
               "cls": "",
@@ -2198,19 +2099,19 @@
           },
           "list": {
             "found": true,
-            "height": 548,
+            "height": 508,
             "width": 671,
-            "clientHeight": 548,
+            "clientHeight": 508,
             "headerVisible": null,
-            "items": 20,
-            "full": 3,
+            "items": 22,
+            "full": 8,
             "scrolls": true,
             "overflowY": "auto"
           },
           "contrast": {
             "base": {
-              "measured": 51,
-              "pass": 51,
+              "measured": 83,
+              "pass": 83,
               "fail": 0,
               "manual": 1,
               "skip": 1,
@@ -2227,7 +2128,7 @@
           },
           "contrastItems": [
             {
-              "id": 51,
+              "id": 83,
               "text": "Сохранить",
               "tag": "button",
               "cls": "ui-button.ui-button--primary",
@@ -2236,7 +2137,7 @@
               "note": "disabled control"
             },
             {
-              "id": 52,
+              "id": 84,
               "text": "progress fill vs track",
               "tag": "progress",
               "cls": "",
@@ -2331,19 +2232,19 @@
             "width": 671,
             "clientHeight": 550,
             "headerVisible": null,
-            "items": 20,
-            "full": 3,
+            "items": 22,
+            "full": 8,
             "scrolls": true,
             "overflowY": "auto"
           },
           "contrast": {
             "base": {
-              "measured": 51,
-              "pass": 51,
+              "measured": 89,
+              "pass": 89,
               "fail": 0,
               "manual": 1,
               "skip": 1,
-              "min": 5.94
+              "min": 5.32
             },
             "states": {
               "measured": 8,
@@ -2356,7 +2257,7 @@
           },
           "contrastItems": [
             {
-              "id": 51,
+              "id": 89,
               "text": "Сохранить",
               "tag": "button",
               "cls": "ui-button.ui-button--primary",
@@ -2365,7 +2266,7 @@
               "note": "disabled control"
             },
             {
-              "id": 52,
+              "id": 90,
               "text": "progress fill vs track",
               "tag": "progress",
               "cls": "",
@@ -2460,15 +2361,15 @@
             "width": 671,
             "clientHeight": 554,
             "headerVisible": null,
-            "items": 20,
-            "full": 3,
+            "items": 22,
+            "full": 12,
             "scrolls": true,
             "overflowY": "auto"
           },
           "contrast": {
             "base": {
-              "measured": 51,
-              "pass": 51,
+              "measured": 91,
+              "pass": 91,
               "fail": 0,
               "manual": 1,
               "skip": 1,
@@ -2485,7 +2386,7 @@
           },
           "contrastItems": [
             {
-              "id": 51,
+              "id": 91,
               "text": "Сохранить",
               "tag": "button",
               "cls": "ui-button.ui-button--primary",
@@ -2494,7 +2395,7 @@
               "note": "disabled control"
             },
             {
-              "id": 52,
+              "id": 92,
               "text": "progress fill vs track",
               "tag": "progress",
               "cls": "",
@@ -2598,15 +2499,15 @@
             "width": 671,
             "clientHeight": 554,
             "headerVisible": null,
-            "items": 20,
-            "full": 3,
+            "items": 22,
+            "full": 12,
             "scrolls": true,
             "overflowY": "auto"
           },
           "contrast": {
             "base": {
-              "measured": 51,
-              "pass": 51,
+              "measured": 91,
+              "pass": 91,
               "fail": 0,
               "manual": 1,
               "skip": 1,
@@ -2623,7 +2524,7 @@
           },
           "contrastItems": [
             {
-              "id": 51,
+              "id": 91,
               "text": "Сохранить",
               "tag": "button",
               "cls": "ui-button.ui-button--primary",
@@ -2632,7 +2533,7 @@
               "note": "disabled control"
             },
             {
-              "id": 52,
+              "id": 92,
               "text": "progress fill vs track",
               "tag": "progress",
               "cls": "",
@@ -2727,15 +2628,15 @@
             "width": 671,
             "clientHeight": 560,
             "headerVisible": null,
-            "items": 20,
-            "full": 3,
+            "items": 22,
+            "full": 12,
             "scrolls": true,
             "overflowY": "auto"
           },
           "contrast": {
             "base": {
-              "measured": 51,
-              "pass": 51,
+              "measured": 91,
+              "pass": 91,
               "fail": 0,
               "manual": 1,
               "skip": 1,
@@ -2752,7 +2653,7 @@
           },
           "contrastItems": [
             {
-              "id": 51,
+              "id": 91,
               "text": "Сохранить",
               "tag": "button",
               "cls": "ui-button.ui-button--primary",
@@ -2761,7 +2662,7 @@
               "note": "disabled control"
             },
             {
-              "id": 52,
+              "id": 92,
               "text": "progress fill vs track",
               "tag": "progress",
               "cls": "",
@@ -2852,19 +2753,19 @@
           },
           "list": {
             "found": true,
-            "height": 588,
+            "height": 548,
             "width": 457,
-            "clientHeight": 588,
+            "clientHeight": 548,
             "headerVisible": true,
-            "items": 20,
-            "full": 16,
+            "items": 22,
+            "full": 15,
             "scrolls": true,
             "overflowY": "auto"
           },
           "contrast": {
             "base": {
-              "measured": 93,
-              "pass": 93,
+              "measured": 103,
+              "pass": 103,
               "fail": 0,
               "manual": 0,
               "skip": 1,
@@ -2881,7 +2782,7 @@
           },
           "contrastItems": [
             {
-              "id": 90,
+              "id": 100,
               "text": "Сохранить",
               "tag": "button",
               "cls": "ui-button.ui-button--primary",
@@ -2972,19 +2873,19 @@
           },
           "list": {
             "found": true,
-            "height": 588,
+            "height": 548,
             "width": 457,
-            "clientHeight": 588,
+            "clientHeight": 548,
             "headerVisible": true,
-            "items": 20,
-            "full": 16,
+            "items": 22,
+            "full": 15,
             "scrolls": true,
             "overflowY": "auto"
           },
           "contrast": {
             "base": {
-              "measured": 110,
-              "pass": 110,
+              "measured": 118,
+              "pass": 118,
               "fail": 0,
               "manual": 0,
               "skip": 1,
@@ -3001,7 +2902,7 @@
           },
           "contrastItems": [
             {
-              "id": 107,
+              "id": 115,
               "text": "Сохранить",
               "tag": "button",
               "cls": "ui-button.ui-button--primary",
@@ -3030,7 +2931,7 @@
               "fail": 0,
               "manual": 1,
               "skip": 2,
-              "min": 6.49
+              "min": 5.94
             },
             "states": {
               "measured": 15,
@@ -3092,19 +2993,19 @@
           },
           "list": {
             "found": true,
-            "height": 577,
+            "height": 537,
             "width": 457,
-            "clientHeight": 577,
+            "clientHeight": 537,
             "headerVisible": true,
-            "items": 20,
-            "full": 16,
+            "items": 22,
+            "full": 14,
             "scrolls": true,
             "overflowY": "auto"
           },
           "contrast": {
             "base": {
-              "measured": 106,
-              "pass": 106,
+              "measured": 118,
+              "pass": 118,
               "fail": 0,
               "manual": 0,
               "skip": 1,
@@ -3121,7 +3022,7 @@
           },
           "contrastItems": [
             {
-              "id": 103,
+              "id": 115,
               "text": "Сохранить",
               "tag": "button",
               "cls": "ui-button.ui-button--primary",
@@ -3212,19 +3113,19 @@
           },
           "list": {
             "found": true,
-            "height": 588,
+            "height": 548,
             "width": 457,
-            "clientHeight": 588,
+            "clientHeight": 548,
             "headerVisible": true,
-            "items": 20,
-            "full": 16,
+            "items": 22,
+            "full": 15,
             "scrolls": true,
             "overflowY": "auto"
           },
           "contrast": {
             "base": {
-              "measured": 110,
-              "pass": 110,
+              "measured": 118,
+              "pass": 118,
               "fail": 0,
               "manual": 0,
               "skip": 1,
@@ -3241,7 +3142,7 @@
           },
           "contrastItems": [
             {
-              "id": 107,
+              "id": 115,
               "text": "Сохранить",
               "tag": "button",
               "cls": "ui-button.ui-button--primary",
@@ -3323,19 +3224,19 @@
           },
           "list": {
             "found": true,
-            "height": 588,
+            "height": 548,
             "width": 457,
-            "clientHeight": 588,
+            "clientHeight": 548,
             "headerVisible": true,
-            "items": 20,
-            "full": 16,
+            "items": 22,
+            "full": 15,
             "scrolls": true,
             "overflowY": "auto"
           },
           "contrast": {
             "base": {
-              "measured": 93,
-              "pass": 93,
+              "measured": 103,
+              "pass": 103,
               "fail": 0,
               "manual": 1,
               "skip": 1,
@@ -3352,7 +3253,7 @@
           },
           "contrastItems": [
             {
-              "id": 20,
+              "id": 32,
               "text": "Библиотека",
               "tag": "h1",
               "cls": "",
@@ -3361,7 +3262,7 @@
               "note": "text painted by gradient/clip"
             },
             {
-              "id": 91,
+              "id": 101,
               "text": "Сохранить",
               "tag": "button",
               "cls": "ui-button.ui-button--primary",
@@ -3461,19 +3362,19 @@
           },
           "list": {
             "found": true,
-            "height": 576,
+            "height": 536,
             "width": 457,
-            "clientHeight": 576,
+            "clientHeight": 536,
             "headerVisible": true,
-            "items": 20,
-            "full": 15,
+            "items": 22,
+            "full": 14,
             "scrolls": true,
             "overflowY": "auto"
           },
           "contrast": {
             "base": {
-              "measured": 91,
-              "pass": 91,
+              "measured": 104,
+              "pass": 104,
               "fail": 0,
               "manual": 0,
               "skip": 1,
@@ -3490,7 +3391,7 @@
           },
           "contrastItems": [
             {
-              "id": 88,
+              "id": 101,
               "text": "Сохранить",
               "tag": "button",
               "cls": "ui-button.ui-button--primary",
@@ -3572,19 +3473,19 @@
           },
           "list": {
             "found": true,
-            "height": 578,
+            "height": 538,
             "width": 456,
-            "clientHeight": 578,
+            "clientHeight": 538,
             "headerVisible": true,
-            "items": 20,
-            "full": 16,
+            "items": 22,
+            "full": 14,
             "scrolls": true,
             "overflowY": "auto"
           },
           "contrast": {
             "base": {
-              "measured": 106,
-              "pass": 106,
+              "measured": 118,
+              "pass": 118,
               "fail": 0,
               "manual": 0,
               "skip": 1,
@@ -3601,7 +3502,7 @@
           },
           "contrastItems": [
             {
-              "id": 103,
+              "id": 115,
               "text": "Сохранить",
               "tag": "button",
               "cls": "ui-button.ui-button--primary",
@@ -3683,19 +3584,19 @@
           },
           "list": {
             "found": true,
-            "height": 582,
+            "height": 542,
             "width": 457,
-            "clientHeight": 582,
+            "clientHeight": 542,
             "headerVisible": true,
-            "items": 20,
-            "full": 16,
+            "items": 22,
+            "full": 14,
             "scrolls": true,
             "overflowY": "auto"
           },
           "contrast": {
             "base": {
-              "measured": 106,
-              "pass": 106,
+              "measured": 118,
+              "pass": 118,
               "fail": 0,
               "manual": 0,
               "skip": 1,
@@ -3712,7 +3613,7 @@
           },
           "contrastItems": [
             {
-              "id": 103,
+              "id": 115,
               "text": "Сохранить",
               "tag": "button",
               "cls": "ui-button.ui-button--primary",
@@ -3803,23 +3704,23 @@
           },
           "list": {
             "found": true,
-            "height": 582,
+            "height": 542,
             "width": 457,
-            "clientHeight": 582,
+            "clientHeight": 542,
             "headerVisible": true,
-            "items": 20,
-            "full": 16,
+            "items": 22,
+            "full": 14,
             "scrolls": true,
             "overflowY": "auto"
           },
           "contrast": {
             "base": {
-              "measured": 91,
-              "pass": 91,
+              "measured": 104,
+              "pass": 104,
               "fail": 0,
               "manual": 0,
               "skip": 1,
-              "min": 6.5
+              "min": 6.66
             },
             "states": {
               "measured": 6,
@@ -3832,7 +3733,7 @@
           },
           "contrastItems": [
             {
-              "id": 88,
+              "id": 101,
               "text": "Сохранить",
               "tag": "button",
               "cls": "ui-button.ui-button--primary",
@@ -3914,19 +3815,19 @@
           },
           "list": {
             "found": true,
-            "height": 588,
+            "height": 548,
             "width": 457,
-            "clientHeight": 588,
+            "clientHeight": 548,
             "headerVisible": true,
-            "items": 20,
-            "full": 16,
+            "items": 22,
+            "full": 15,
             "scrolls": true,
             "overflowY": "auto"
           },
           "contrast": {
             "base": {
-              "measured": 110,
-              "pass": 110,
+              "measured": 118,
+              "pass": 118,
               "fail": 0,
               "manual": 0,
               "skip": 1,
@@ -3943,7 +3844,7 @@
           },
           "contrastItems": [
             {
-              "id": 107,
+              "id": 115,
               "text": "Сохранить",
               "tag": "button",
               "cls": "ui-button.ui-button--primary",
@@ -4021,8 +3922,8 @@
           },
           "contrast": {
             "base": {
-              "measured": 59,
-              "pass": 59,
+              "measured": 69,
+              "pass": 69,
               "fail": 0,
               "manual": 2,
               "skip": 0,
@@ -4034,12 +3935,12 @@
               "fail": 0,
               "manual": 0,
               "skip": 0,
-              "min": 5.93
+              "min": 6.2
             }
           },
           "contrastItems": [
             {
-              "id": 57,
+              "id": 67,
               "text": "progress fill vs track",
               "tag": "progress",
               "cls": "",
@@ -4048,7 +3949,7 @@
               "note": "indeterminate (animated stripes)"
             },
             {
-              "id": 59,
+              "id": 69,
               "text": "progress fill vs track",
               "tag": "progress",
               "cls": "",
@@ -4072,15 +3973,15 @@
             "width": 819,
             "clientHeight": 560,
             "headerVisible": null,
-            "items": 20,
-            "full": 5,
+            "items": 22,
+            "full": 6,
             "scrolls": true,
             "overflowY": "auto"
           },
           "contrast": {
             "base": {
-              "measured": 42,
-              "pass": 42,
+              "measured": 50,
+              "pass": 50,
               "fail": 0,
               "manual": 0,
               "skip": 1,
@@ -4097,7 +3998,7 @@
           },
           "contrastItems": [
             {
-              "id": 42,
+              "id": 50,
               "text": "Сохранить",
               "tag": "button",
               "cls": "ui-button.ui-button--primary",
@@ -4184,8 +4085,8 @@
           },
           "contrast": {
             "base": {
-              "measured": 59,
-              "pass": 59,
+              "measured": 68,
+              "pass": 68,
               "fail": 0,
               "manual": 2,
               "skip": 0,
@@ -4202,7 +4103,7 @@
           },
           "contrastItems": [
             {
-              "id": 57,
+              "id": 66,
               "text": "progress fill vs track",
               "tag": "progress",
               "cls": "",
@@ -4211,7 +4112,7 @@
               "note": "indeterminate (animated stripes)"
             },
             {
-              "id": 59,
+              "id": 68,
               "text": "progress fill vs track",
               "tag": "progress",
               "cls": "",
@@ -4235,19 +4136,19 @@
             "width": 819,
             "clientHeight": 560,
             "headerVisible": null,
-            "items": 20,
-            "full": 5,
+            "items": 22,
+            "full": 6,
             "scrolls": true,
             "overflowY": "auto"
           },
           "contrast": {
             "base": {
-              "measured": 42,
-              "pass": 42,
+              "measured": 50,
+              "pass": 50,
               "fail": 0,
               "manual": 0,
               "skip": 1,
-              "min": 7.14
+              "min": 6.53
             },
             "states": {
               "measured": 7,
@@ -4260,7 +4161,7 @@
           },
           "contrastItems": [
             {
-              "id": 42,
+              "id": 50,
               "text": "Сохранить",
               "tag": "button",
               "cls": "ui-button.ui-button--primary",
@@ -4347,12 +4248,12 @@
           },
           "contrast": {
             "base": {
-              "measured": 59,
-              "pass": 59,
+              "measured": 67,
+              "pass": 67,
               "fail": 0,
               "manual": 2,
               "skip": 0,
-              "min": 6.01
+              "min": 5.72
             },
             "states": {
               "measured": 11,
@@ -4360,12 +4261,12 @@
               "fail": 0,
               "manual": 0,
               "skip": 0,
-              "min": 6.02
+              "min": 7.68
             }
           },
           "contrastItems": [
             {
-              "id": 57,
+              "id": 65,
               "text": "progress fill vs track",
               "tag": "progress",
               "cls": "",
@@ -4374,7 +4275,7 @@
               "note": "indeterminate (animated stripes)"
             },
             {
-              "id": 59,
+              "id": 67,
               "text": "progress fill vs track",
               "tag": "progress",
               "cls": "",
@@ -4398,8 +4299,8 @@
             "width": 819,
             "clientHeight": 549,
             "headerVisible": null,
-            "items": 20,
-            "full": 5,
+            "items": 22,
+            "full": 6,
             "scrolls": true,
             "overflowY": "auto"
           },
@@ -4410,7 +4311,7 @@
               "fail": 0,
               "manual": 0,
               "skip": 1,
-              "min": 6.02
+              "min": 6.68
             },
             "states": {
               "measured": 7,
@@ -4510,8 +4411,8 @@
           },
           "contrast": {
             "base": {
-              "measured": 59,
-              "pass": 59,
+              "measured": 68,
+              "pass": 68,
               "fail": 0,
               "manual": 2,
               "skip": 0,
@@ -4528,7 +4429,7 @@
           },
           "contrastItems": [
             {
-              "id": 57,
+              "id": 66,
               "text": "progress fill vs track",
               "tag": "progress",
               "cls": "",
@@ -4537,7 +4438,7 @@
               "note": "indeterminate (animated stripes)"
             },
             {
-              "id": 59,
+              "id": 68,
               "text": "progress fill vs track",
               "tag": "progress",
               "cls": "",
@@ -4561,8 +4462,8 @@
             "width": 819,
             "clientHeight": 560,
             "headerVisible": null,
-            "items": 20,
-            "full": 5,
+            "items": 22,
+            "full": 6,
             "scrolls": true,
             "overflowY": "auto"
           },
@@ -4664,8 +4565,8 @@
           },
           "contrast": {
             "base": {
-              "measured": 58,
-              "pass": 58,
+              "measured": 68,
+              "pass": 68,
               "fail": 0,
               "manual": 3,
               "skip": 0,
@@ -4691,7 +4592,7 @@
               "note": "text painted by gradient/clip"
             },
             {
-              "id": 57,
+              "id": 67,
               "text": "progress fill vs track",
               "tag": "progress",
               "cls": "",
@@ -4700,7 +4601,7 @@
               "note": "indeterminate (animated stripes)"
             },
             {
-              "id": 59,
+              "id": 69,
               "text": "progress fill vs track",
               "tag": "progress",
               "cls": "",
@@ -4724,15 +4625,15 @@
             "width": 819,
             "clientHeight": 520,
             "headerVisible": null,
-            "items": 20,
-            "full": 5,
+            "items": 22,
+            "full": 6,
             "scrolls": true,
             "overflowY": "auto"
           },
           "contrast": {
             "base": {
-              "measured": 41,
-              "pass": 41,
+              "measured": 49,
+              "pass": 49,
               "fail": 0,
               "manual": 1,
               "skip": 1,
@@ -4758,7 +4659,7 @@
               "note": "text painted by gradient/clip"
             },
             {
-              "id": 42,
+              "id": 50,
               "text": "Сохранить",
               "tag": "button",
               "cls": "ui-button.ui-button--primary",
@@ -4854,8 +4755,8 @@
           },
           "contrast": {
             "base": {
-              "measured": 59,
-              "pass": 59,
+              "measured": 69,
+              "pass": 69,
               "fail": 0,
               "manual": 2,
               "skip": 0,
@@ -4872,7 +4773,7 @@
           },
           "contrastItems": [
             {
-              "id": 57,
+              "id": 67,
               "text": "progress fill vs track",
               "tag": "progress",
               "cls": "",
@@ -4881,7 +4782,7 @@
               "note": "indeterminate (animated stripes)"
             },
             {
-              "id": 59,
+              "id": 69,
               "text": "progress fill vs track",
               "tag": "progress",
               "cls": "",
@@ -4905,15 +4806,15 @@
             "width": 819,
             "clientHeight": 548,
             "headerVisible": null,
-            "items": 20,
-            "full": 5,
+            "items": 22,
+            "full": 6,
             "scrolls": true,
             "overflowY": "auto"
           },
           "contrast": {
             "base": {
-              "measured": 42,
-              "pass": 42,
+              "measured": 50,
+              "pass": 50,
               "fail": 0,
               "manual": 0,
               "skip": 1,
@@ -4930,7 +4831,7 @@
           },
           "contrastItems": [
             {
-              "id": 42,
+              "id": 50,
               "text": "Сохранить",
               "tag": "button",
               "cls": "ui-button.ui-button--primary",
@@ -5008,12 +4909,12 @@
           },
           "contrast": {
             "base": {
-              "measured": 59,
-              "pass": 59,
+              "measured": 67,
+              "pass": 67,
               "fail": 0,
               "manual": 2,
               "skip": 0,
-              "min": 4.92
+              "min": 4.88
             },
             "states": {
               "measured": 11,
@@ -5021,12 +4922,12 @@
               "fail": 0,
               "manual": 0,
               "skip": 0,
-              "min": 6.15
+              "min": 8.72
             }
           },
           "contrastItems": [
             {
-              "id": 57,
+              "id": 65,
               "text": "progress fill vs track",
               "tag": "progress",
               "cls": "",
@@ -5035,7 +4936,7 @@
               "note": "indeterminate (animated stripes)"
             },
             {
-              "id": 59,
+              "id": 67,
               "text": "progress fill vs track",
               "tag": "progress",
               "cls": "",
@@ -5059,15 +4960,15 @@
             "width": 819,
             "clientHeight": 550,
             "headerVisible": null,
-            "items": 20,
-            "full": 5,
+            "items": 22,
+            "full": 6,
             "scrolls": true,
             "overflowY": "auto"
           },
           "contrast": {
             "base": {
-              "measured": 42,
-              "pass": 42,
+              "measured": 50,
+              "pass": 50,
               "fail": 0,
               "manual": 0,
               "skip": 1,
@@ -5084,7 +4985,7 @@
           },
           "contrastItems": [
             {
-              "id": 42,
+              "id": 50,
               "text": "Сохранить",
               "tag": "button",
               "cls": "ui-button.ui-button--primary",
@@ -5162,12 +5063,12 @@
           },
           "contrast": {
             "base": {
-              "measured": 59,
-              "pass": 59,
+              "measured": 67,
+              "pass": 67,
               "fail": 0,
               "manual": 2,
               "skip": 0,
-              "min": 5.72
+              "min": 5.84
             },
             "states": {
               "measured": 11,
@@ -5175,12 +5076,12 @@
               "fail": 0,
               "manual": 0,
               "skip": 0,
-              "min": 7.84
+              "min": 8.01
             }
           },
           "contrastItems": [
             {
-              "id": 57,
+              "id": 65,
               "text": "progress fill vs track",
               "tag": "progress",
               "cls": "",
@@ -5189,7 +5090,7 @@
               "note": "indeterminate (animated stripes)"
             },
             {
-              "id": 59,
+              "id": 67,
               "text": "progress fill vs track",
               "tag": "progress",
               "cls": "",
@@ -5213,19 +5114,19 @@
             "width": 819,
             "clientHeight": 554,
             "headerVisible": null,
-            "items": 20,
-            "full": 5,
+            "items": 22,
+            "full": 6,
             "scrolls": true,
             "overflowY": "auto"
           },
           "contrast": {
             "base": {
-              "measured": 42,
-              "pass": 42,
+              "measured": 50,
+              "pass": 50,
               "fail": 0,
               "manual": 0,
               "skip": 1,
-              "min": 5.56
+              "min": 5.84
             },
             "states": {
               "measured": 7,
@@ -5238,7 +5139,7 @@
           },
           "contrastItems": [
             {
-              "id": 42,
+              "id": 50,
               "text": "Сохранить",
               "tag": "button",
               "cls": "ui-button.ui-button--primary",
@@ -5325,8 +5226,8 @@
           },
           "contrast": {
             "base": {
-              "measured": 59,
-              "pass": 59,
+              "measured": 67,
+              "pass": 67,
               "fail": 0,
               "manual": 2,
               "skip": 0,
@@ -5343,7 +5244,7 @@
           },
           "contrastItems": [
             {
-              "id": 57,
+              "id": 65,
               "text": "progress fill vs track",
               "tag": "progress",
               "cls": "",
@@ -5352,7 +5253,7 @@
               "note": "indeterminate (animated stripes)"
             },
             {
-              "id": 59,
+              "id": 67,
               "text": "progress fill vs track",
               "tag": "progress",
               "cls": "",
@@ -5376,15 +5277,15 @@
             "width": 819,
             "clientHeight": 554,
             "headerVisible": null,
-            "items": 20,
-            "full": 5,
+            "items": 22,
+            "full": 6,
             "scrolls": true,
             "overflowY": "auto"
           },
           "contrast": {
             "base": {
-              "measured": 42,
-              "pass": 42,
+              "measured": 50,
+              "pass": 50,
               "fail": 0,
               "manual": 0,
               "skip": 1,
@@ -5401,7 +5302,7 @@
           },
           "contrastItems": [
             {
-              "id": 42,
+              "id": 50,
               "text": "Сохранить",
               "tag": "button",
               "cls": "ui-button.ui-button--primary",
@@ -5479,8 +5380,8 @@
           },
           "contrast": {
             "base": {
-              "measured": 59,
-              "pass": 59,
+              "measured": 69,
+              "pass": 69,
               "fail": 0,
               "manual": 2,
               "skip": 0,
@@ -5492,12 +5393,12 @@
               "fail": 0,
               "manual": 0,
               "skip": 0,
-              "min": 6.49
+              "min": 6.88
             }
           },
           "contrastItems": [
             {
-              "id": 57,
+              "id": 67,
               "text": "progress fill vs track",
               "tag": "progress",
               "cls": "",
@@ -5506,7 +5407,7 @@
               "note": "indeterminate (animated stripes)"
             },
             {
-              "id": 59,
+              "id": 69,
               "text": "progress fill vs track",
               "tag": "progress",
               "cls": "",
@@ -5530,15 +5431,15 @@
             "width": 819,
             "clientHeight": 560,
             "headerVisible": null,
-            "items": 20,
-            "full": 5,
+            "items": 22,
+            "full": 6,
             "scrolls": true,
             "overflowY": "auto"
           },
           "contrast": {
             "base": {
-              "measured": 42,
-              "pass": 42,
+              "measured": 50,
+              "pass": 50,
               "fail": 0,
               "manual": 0,
               "skip": 1,
@@ -5555,7 +5456,7 @@
           },
           "contrastItems": [
             {
-              "id": 42,
+              "id": 50,
               "text": "Сохранить",
               "tag": "button",
               "cls": "ui-button.ui-button--primary",
@@ -5641,7 +5542,7 @@
             "width": 410,
             "clientHeight": 177,
             "headerVisible": true,
-            "items": 20,
+            "items": 22,
             "full": 5,
             "scrolls": true,
             "overflowY": "auto"
@@ -5685,7 +5586,7 @@
             "width": 410,
             "clientHeight": 177,
             "headerVisible": true,
-            "items": 20,
+            "items": 22,
             "full": 5,
             "scrolls": true,
             "overflowY": "auto"
@@ -5729,7 +5630,7 @@
             "width": 410,
             "clientHeight": 166,
             "headerVisible": true,
-            "items": 20,
+            "items": 22,
             "full": 4,
             "scrolls": true,
             "overflowY": "auto"
@@ -5773,7 +5674,7 @@
             "width": 410,
             "clientHeight": 177,
             "headerVisible": true,
-            "items": 20,
+            "items": 22,
             "full": 5,
             "scrolls": true,
             "overflowY": "auto"
@@ -5817,7 +5718,7 @@
             "width": 410,
             "clientHeight": 177,
             "headerVisible": true,
-            "items": 20,
+            "items": 22,
             "full": 5,
             "scrolls": true,
             "overflowY": "auto"
@@ -5861,7 +5762,7 @@
             "width": 410,
             "clientHeight": 165,
             "headerVisible": true,
-            "items": 20,
+            "items": 22,
             "full": 4,
             "scrolls": true,
             "overflowY": "auto"
@@ -5905,7 +5806,7 @@
             "width": 409,
             "clientHeight": 165,
             "headerVisible": true,
-            "items": 20,
+            "items": 22,
             "full": 4,
             "scrolls": true,
             "overflowY": "auto"
@@ -5949,7 +5850,7 @@
             "width": 410,
             "clientHeight": 171,
             "headerVisible": true,
-            "items": 20,
+            "items": 22,
             "full": 5,
             "scrolls": true,
             "overflowY": "auto"
@@ -5993,7 +5894,7 @@
             "width": 410,
             "clientHeight": 171,
             "headerVisible": true,
-            "items": 20,
+            "items": 22,
             "full": 5,
             "scrolls": true,
             "overflowY": "auto"
@@ -6037,7 +5938,7 @@
             "width": 410,
             "clientHeight": 177,
             "headerVisible": true,
-            "items": 20,
+            "items": 22,
             "full": 5,
             "scrolls": true,
             "overflowY": "auto"
@@ -6081,8 +5982,8 @@
             "width": 351,
             "clientHeight": 339,
             "headerVisible": null,
-            "items": 20,
-            "full": 6,
+            "items": 22,
+            "full": 4,
             "scrolls": true,
             "overflowY": "auto"
           }
@@ -6125,8 +6026,8 @@
             "width": 351,
             "clientHeight": 339,
             "headerVisible": null,
-            "items": 20,
-            "full": 6,
+            "items": 22,
+            "full": 4,
             "scrolls": true,
             "overflowY": "auto"
           }
@@ -6169,8 +6070,8 @@
             "width": 351,
             "clientHeight": 328,
             "headerVisible": null,
-            "items": 20,
-            "full": 4,
+            "items": 22,
+            "full": 2,
             "scrolls": true,
             "overflowY": "auto"
           }
@@ -6213,8 +6114,8 @@
             "width": 351,
             "clientHeight": 339,
             "headerVisible": null,
-            "items": 20,
-            "full": 6,
+            "items": 22,
+            "full": 4,
             "scrolls": true,
             "overflowY": "auto"
           }
@@ -6257,8 +6158,8 @@
             "width": 351,
             "clientHeight": 339,
             "headerVisible": null,
-            "items": 20,
-            "full": 6,
+            "items": 22,
+            "full": 4,
             "scrolls": true,
             "overflowY": "auto"
           }
@@ -6301,8 +6202,8 @@
             "width": 351,
             "clientHeight": 327,
             "headerVisible": null,
-            "items": 20,
-            "full": 4,
+            "items": 22,
+            "full": 2,
             "scrolls": true,
             "overflowY": "auto"
           }
@@ -6345,8 +6246,8 @@
             "width": 351,
             "clientHeight": 329,
             "headerVisible": null,
-            "items": 20,
-            "full": 4,
+            "items": 22,
+            "full": 2,
             "scrolls": true,
             "overflowY": "auto"
           }
@@ -6389,8 +6290,8 @@
             "width": 351,
             "clientHeight": 333,
             "headerVisible": null,
-            "items": 20,
-            "full": 6,
+            "items": 22,
+            "full": 4,
             "scrolls": true,
             "overflowY": "auto"
           }
@@ -6433,8 +6334,8 @@
             "width": 351,
             "clientHeight": 333,
             "headerVisible": null,
-            "items": 20,
-            "full": 6,
+            "items": 22,
+            "full": 2,
             "scrolls": true,
             "overflowY": "auto"
           }
@@ -6477,8 +6378,8 @@
             "width": 351,
             "clientHeight": 339,
             "headerVisible": null,
-            "items": 20,
-            "full": 6,
+            "items": 22,
+            "full": 2,
             "scrolls": true,
             "overflowY": "auto"
           }
@@ -6513,7 +6414,7 @@
             "Обновить": "visible",
             "Открыть": "visible",
             "Показать в папке": "visible",
-            "Сохранить": "visible (disabled now)"
+            "Сохранить": "scrolled (disabled now)"
           },
           "list": {
             "found": true,
@@ -6521,7 +6422,7 @@
             "width": 295,
             "clientHeight": 357,
             "headerVisible": true,
-            "items": 20,
+            "items": 22,
             "full": 11,
             "scrolls": true,
             "overflowY": "auto"
@@ -6557,7 +6458,7 @@
             "Обновить": "visible",
             "Открыть": "visible",
             "Показать в папке": "visible",
-            "Сохранить": "visible (disabled now)"
+            "Сохранить": "scrolled (disabled now)"
           },
           "list": {
             "found": true,
@@ -6565,7 +6466,7 @@
             "width": 295,
             "clientHeight": 357,
             "headerVisible": true,
-            "items": 20,
+            "items": 22,
             "full": 11,
             "scrolls": true,
             "overflowY": "auto"
@@ -6601,7 +6502,7 @@
             "Обновить": "visible",
             "Открыть": "visible",
             "Показать в папке": "visible",
-            "Сохранить": "visible (disabled now)"
+            "Сохранить": "scrolled (disabled now)"
           },
           "list": {
             "found": true,
@@ -6609,7 +6510,7 @@
             "width": 295,
             "clientHeight": 346,
             "headerVisible": true,
-            "items": 20,
+            "items": 22,
             "full": 11,
             "scrolls": true,
             "overflowY": "auto"
@@ -6645,7 +6546,7 @@
             "Обновить": "visible",
             "Открыть": "visible",
             "Показать в папке": "visible",
-            "Сохранить": "visible (disabled now)"
+            "Сохранить": "scrolled (disabled now)"
           },
           "list": {
             "found": true,
@@ -6653,7 +6554,7 @@
             "width": 295,
             "clientHeight": 357,
             "headerVisible": true,
-            "items": 20,
+            "items": 22,
             "full": 11,
             "scrolls": true,
             "overflowY": "auto"
@@ -6689,7 +6590,7 @@
             "Обновить": "visible",
             "Открыть": "visible",
             "Показать в папке": "visible",
-            "Сохранить": "visible (disabled now)"
+            "Сохранить": "scrolled (disabled now)"
           },
           "list": {
             "found": true,
@@ -6697,7 +6598,7 @@
             "width": 295,
             "clientHeight": 357,
             "headerVisible": true,
-            "items": 20,
+            "items": 22,
             "full": 11,
             "scrolls": true,
             "overflowY": "auto"
@@ -6741,7 +6642,7 @@
             "width": 295,
             "clientHeight": 345,
             "headerVisible": true,
-            "items": 20,
+            "items": 22,
             "full": 11,
             "scrolls": true,
             "overflowY": "auto"
@@ -6777,7 +6678,7 @@
             "Обновить": "visible",
             "Открыть": "visible",
             "Показать в папке": "visible",
-            "Сохранить": "visible (disabled now)"
+            "Сохранить": "scrolled (disabled now)"
           },
           "list": {
             "found": true,
@@ -6785,7 +6686,7 @@
             "width": 294,
             "clientHeight": 347,
             "headerVisible": true,
-            "items": 20,
+            "items": 22,
             "full": 11,
             "scrolls": true,
             "overflowY": "auto"
@@ -6821,7 +6722,7 @@
             "Обновить": "visible",
             "Открыть": "visible",
             "Показать в папке": "visible",
-            "Сохранить": "visible (disabled now)"
+            "Сохранить": "scrolled (disabled now)"
           },
           "list": {
             "found": true,
@@ -6829,7 +6730,7 @@
             "width": 295,
             "clientHeight": 351,
             "headerVisible": true,
-            "items": 20,
+            "items": 22,
             "full": 11,
             "scrolls": true,
             "overflowY": "auto"
@@ -6865,7 +6766,7 @@
             "Обновить": "visible",
             "Открыть": "visible",
             "Показать в папке": "visible",
-            "Сохранить": "visible (disabled now)"
+            "Сохранить": "scrolled (disabled now)"
           },
           "list": {
             "found": true,
@@ -6873,7 +6774,7 @@
             "width": 295,
             "clientHeight": 351,
             "headerVisible": true,
-            "items": 20,
+            "items": 22,
             "full": 11,
             "scrolls": true,
             "overflowY": "auto"
@@ -6909,7 +6810,7 @@
             "Обновить": "visible",
             "Открыть": "visible",
             "Показать в папке": "visible",
-            "Сохранить": "visible (disabled now)"
+            "Сохранить": "scrolled (disabled now)"
           },
           "list": {
             "found": true,
@@ -6917,7 +6818,7 @@
             "width": 295,
             "clientHeight": 357,
             "headerVisible": true,
-            "items": 20,
+            "items": 22,
             "full": 11,
             "scrolls": true,
             "overflowY": "auto"
@@ -6966,8 +6867,8 @@
             "width": 351,
             "clientHeight": 339,
             "headerVisible": null,
-            "items": 20,
-            "full": 6,
+            "items": 22,
+            "full": 4,
             "scrolls": true,
             "overflowY": "auto"
           }
@@ -7015,8 +6916,8 @@
             "width": 351,
             "clientHeight": 339,
             "headerVisible": null,
-            "items": 20,
-            "full": 6,
+            "items": 22,
+            "full": 4,
             "scrolls": true,
             "overflowY": "auto"
           }
@@ -7064,8 +6965,8 @@
             "width": 351,
             "clientHeight": 328,
             "headerVisible": null,
-            "items": 20,
-            "full": 4,
+            "items": 22,
+            "full": 2,
             "scrolls": true,
             "overflowY": "auto"
           }
@@ -7113,8 +7014,8 @@
             "width": 351,
             "clientHeight": 339,
             "headerVisible": null,
-            "items": 20,
-            "full": 4,
+            "items": 22,
+            "full": 2,
             "scrolls": true,
             "overflowY": "auto"
           }
@@ -7162,8 +7063,8 @@
             "width": 351,
             "clientHeight": 339,
             "headerVisible": null,
-            "items": 20,
-            "full": 6,
+            "items": 22,
+            "full": 4,
             "scrolls": true,
             "overflowY": "auto"
           }
@@ -7211,8 +7112,8 @@
             "width": 351,
             "clientHeight": 327,
             "headerVisible": null,
-            "items": 20,
-            "full": 6,
+            "items": 22,
+            "full": 4,
             "scrolls": true,
             "overflowY": "auto"
           }
@@ -7260,8 +7161,8 @@
             "width": 351,
             "clientHeight": 329,
             "headerVisible": null,
-            "items": 20,
-            "full": 4,
+            "items": 22,
+            "full": 2,
             "scrolls": true,
             "overflowY": "auto"
           }
@@ -7309,8 +7210,8 @@
             "width": 351,
             "clientHeight": 333,
             "headerVisible": null,
-            "items": 20,
-            "full": 6,
+            "items": 22,
+            "full": 4,
             "scrolls": true,
             "overflowY": "auto"
           }
@@ -7358,8 +7259,8 @@
             "width": 351,
             "clientHeight": 333,
             "headerVisible": null,
-            "items": 20,
-            "full": 6,
+            "items": 22,
+            "full": 4,
             "scrolls": true,
             "overflowY": "auto"
           }
@@ -7407,8 +7308,8 @@
             "width": 351,
             "clientHeight": 339,
             "headerVisible": null,
-            "items": 20,
-            "full": 6,
+            "items": 22,
+            "full": 4,
             "scrolls": true,
             "overflowY": "auto"
           }
@@ -7451,7 +7352,7 @@
             "width": 398,
             "clientHeight": 140,
             "headerVisible": true,
-            "items": 20,
+            "items": 22,
             "full": 3,
             "scrolls": true,
             "overflowY": "auto"
@@ -7495,7 +7396,7 @@
             "width": 398,
             "clientHeight": 140,
             "headerVisible": true,
-            "items": 20,
+            "items": 22,
             "full": 3,
             "scrolls": true,
             "overflowY": "auto"
@@ -7539,7 +7440,7 @@
             "width": 398,
             "clientHeight": 133,
             "headerVisible": true,
-            "items": 20,
+            "items": 22,
             "full": 2,
             "scrolls": true,
             "overflowY": "auto"
@@ -7583,7 +7484,7 @@
             "width": 398,
             "clientHeight": 140,
             "headerVisible": true,
-            "items": 20,
+            "items": 22,
             "full": 3,
             "scrolls": true,
             "overflowY": "auto"
@@ -7627,7 +7528,7 @@
             "width": 398,
             "clientHeight": 140,
             "headerVisible": true,
-            "items": 20,
+            "items": 22,
             "full": 3,
             "scrolls": true,
             "overflowY": "auto"
@@ -7671,7 +7572,7 @@
             "width": 398,
             "clientHeight": 126,
             "headerVisible": true,
-            "items": 20,
+            "items": 22,
             "full": 2,
             "scrolls": true,
             "overflowY": "auto"
@@ -7715,7 +7616,7 @@
             "width": 397,
             "clientHeight": 132,
             "headerVisible": true,
-            "items": 20,
+            "items": 22,
             "full": 2,
             "scrolls": true,
             "overflowY": "auto"
@@ -7759,7 +7660,7 @@
             "width": 398,
             "clientHeight": 138,
             "headerVisible": true,
-            "items": 20,
+            "items": 22,
             "full": 3,
             "scrolls": true,
             "overflowY": "auto"
@@ -7803,7 +7704,7 @@
             "width": 398,
             "clientHeight": 138,
             "headerVisible": true,
-            "items": 20,
+            "items": 22,
             "full": 2,
             "scrolls": true,
             "overflowY": "auto"
@@ -7847,7 +7748,7 @@
             "width": 398,
             "clientHeight": 140,
             "headerVisible": true,
-            "items": 20,
+            "items": 22,
             "full": 2,
             "scrolls": true,
             "overflowY": "auto"
@@ -7891,8 +7792,8 @@
             "width": 339,
             "clientHeight": 302,
             "headerVisible": null,
-            "items": 20,
-            "full": 4,
+            "items": 22,
+            "full": 2,
             "scrolls": true,
             "overflowY": "auto"
           }
@@ -7935,8 +7836,8 @@
             "width": 339,
             "clientHeight": 302,
             "headerVisible": null,
-            "items": 20,
-            "full": 4,
+            "items": 22,
+            "full": 2,
             "scrolls": true,
             "overflowY": "auto"
           }
@@ -7979,8 +7880,8 @@
             "width": 339,
             "clientHeight": 295,
             "headerVisible": null,
-            "items": 20,
-            "full": 4,
+            "items": 22,
+            "full": 2,
             "scrolls": true,
             "overflowY": "auto"
           }
@@ -8023,8 +7924,8 @@
             "width": 339,
             "clientHeight": 302,
             "headerVisible": null,
-            "items": 20,
-            "full": 4,
+            "items": 22,
+            "full": 2,
             "scrolls": true,
             "overflowY": "auto"
           }
@@ -8063,12 +7964,12 @@
           },
           "list": {
             "found": true,
-            "height": 302,
+            "height": 266,
             "width": 339,
-            "clientHeight": 302,
+            "clientHeight": 266,
             "headerVisible": null,
-            "items": 20,
-            "full": 4,
+            "items": 22,
+            "full": 2,
             "scrolls": true,
             "overflowY": "auto"
           }
@@ -8107,12 +8008,12 @@
           },
           "list": {
             "found": true,
-            "height": 288,
+            "height": 252,
             "width": 339,
-            "clientHeight": 288,
+            "clientHeight": 252,
             "headerVisible": null,
-            "items": 20,
-            "full": 4,
+            "items": 22,
+            "full": 2,
             "scrolls": true,
             "overflowY": "auto"
           }
@@ -8155,8 +8056,8 @@
             "width": 339,
             "clientHeight": 296,
             "headerVisible": null,
-            "items": 20,
-            "full": 4,
+            "items": 22,
+            "full": 2,
             "scrolls": true,
             "overflowY": "auto"
           }
@@ -8199,8 +8100,8 @@
             "width": 339,
             "clientHeight": 300,
             "headerVisible": null,
-            "items": 20,
-            "full": 4,
+            "items": 22,
+            "full": 2,
             "scrolls": true,
             "overflowY": "auto"
           }
@@ -8243,8 +8144,8 @@
             "width": 339,
             "clientHeight": 300,
             "headerVisible": null,
-            "items": 20,
-            "full": 4,
+            "items": 22,
+            "full": 2,
             "scrolls": true,
             "overflowY": "auto"
           }
@@ -8287,8 +8188,8 @@
             "width": 339,
             "clientHeight": 302,
             "headerVisible": null,
-            "items": 20,
-            "full": 4,
+            "items": 22,
+            "full": 2,
             "scrolls": true,
             "overflowY": "auto"
           }
@@ -8327,11 +8228,11 @@
           },
           "list": {
             "found": true,
-            "height": 332,
+            "height": 306,
             "width": 287,
-            "clientHeight": 332,
+            "clientHeight": 306,
             "headerVisible": true,
-            "items": 20,
+            "items": 22,
             "full": 8,
             "scrolls": true,
             "overflowY": "auto"
@@ -8371,11 +8272,11 @@
           },
           "list": {
             "found": true,
-            "height": 332,
+            "height": 306,
             "width": 287,
-            "clientHeight": 332,
+            "clientHeight": 306,
             "headerVisible": true,
-            "items": 20,
+            "items": 22,
             "full": 8,
             "scrolls": true,
             "overflowY": "auto"
@@ -8415,12 +8316,12 @@
           },
           "list": {
             "found": true,
-            "height": 325,
+            "height": 299,
             "width": 287,
-            "clientHeight": 325,
+            "clientHeight": 299,
             "headerVisible": true,
-            "items": 20,
-            "full": 8,
+            "items": 22,
+            "full": 7,
             "scrolls": true,
             "overflowY": "auto"
           }
@@ -8459,11 +8360,11 @@
           },
           "list": {
             "found": true,
-            "height": 332,
+            "height": 306,
             "width": 287,
-            "clientHeight": 332,
+            "clientHeight": 306,
             "headerVisible": true,
-            "items": 20,
+            "items": 22,
             "full": 8,
             "scrolls": true,
             "overflowY": "auto"
@@ -8503,11 +8404,11 @@
           },
           "list": {
             "found": true,
-            "height": 332,
+            "height": 306,
             "width": 287,
-            "clientHeight": 332,
+            "clientHeight": 306,
             "headerVisible": true,
-            "items": 20,
+            "items": 22,
             "full": 8,
             "scrolls": true,
             "overflowY": "auto"
@@ -8547,12 +8448,12 @@
           },
           "list": {
             "found": true,
-            "height": 318,
+            "height": 292,
             "width": 287,
-            "clientHeight": 318,
+            "clientHeight": 292,
             "headerVisible": true,
-            "items": 20,
-            "full": 8,
+            "items": 22,
+            "full": 7,
             "scrolls": true,
             "overflowY": "auto"
           }
@@ -8591,12 +8492,12 @@
           },
           "list": {
             "found": true,
-            "height": 326,
+            "height": 300,
             "width": 286,
-            "clientHeight": 326,
+            "clientHeight": 300,
             "headerVisible": true,
-            "items": 20,
-            "full": 8,
+            "items": 22,
+            "full": 7,
             "scrolls": true,
             "overflowY": "auto"
           }
@@ -8635,12 +8536,12 @@
           },
           "list": {
             "found": true,
-            "height": 330,
+            "height": 304,
             "width": 287,
-            "clientHeight": 330,
+            "clientHeight": 304,
             "headerVisible": true,
-            "items": 20,
-            "full": 8,
+            "items": 22,
+            "full": 7,
             "scrolls": true,
             "overflowY": "auto"
           }
@@ -8679,12 +8580,12 @@
           },
           "list": {
             "found": true,
-            "height": 330,
+            "height": 304,
             "width": 287,
-            "clientHeight": 330,
+            "clientHeight": 304,
             "headerVisible": true,
-            "items": 20,
-            "full": 8,
+            "items": 22,
+            "full": 7,
             "scrolls": true,
             "overflowY": "auto"
           }
@@ -8723,11 +8624,11 @@
           },
           "list": {
             "found": true,
-            "height": 332,
+            "height": 306,
             "width": 287,
-            "clientHeight": 332,
+            "clientHeight": 306,
             "headerVisible": true,
-            "items": 20,
+            "items": 22,
             "full": 8,
             "scrolls": true,
             "overflowY": "auto"
@@ -8776,8 +8677,8 @@
             "width": 339,
             "clientHeight": 302,
             "headerVisible": null,
-            "items": 20,
-            "full": 4,
+            "items": 22,
+            "full": 2,
             "scrolls": true,
             "overflowY": "auto"
           }
@@ -8825,8 +8726,8 @@
             "width": 339,
             "clientHeight": 302,
             "headerVisible": null,
-            "items": 20,
-            "full": 4,
+            "items": 22,
+            "full": 2,
             "scrolls": true,
             "overflowY": "auto"
           }
@@ -8874,8 +8775,8 @@
             "width": 339,
             "clientHeight": 295,
             "headerVisible": null,
-            "items": 20,
-            "full": 4,
+            "items": 22,
+            "full": 2,
             "scrolls": true,
             "overflowY": "auto"
           }
@@ -8923,8 +8824,8 @@
             "width": 339,
             "clientHeight": 302,
             "headerVisible": null,
-            "items": 20,
-            "full": 4,
+            "items": 22,
+            "full": 2,
             "scrolls": true,
             "overflowY": "auto"
           }
@@ -8968,12 +8869,12 @@
           },
           "list": {
             "found": true,
-            "height": 302,
+            "height": 266,
             "width": 339,
-            "clientHeight": 302,
+            "clientHeight": 266,
             "headerVisible": null,
-            "items": 20,
-            "full": 4,
+            "items": 22,
+            "full": 2,
             "scrolls": true,
             "overflowY": "auto"
           }
@@ -9017,12 +8918,12 @@
           },
           "list": {
             "found": true,
-            "height": 288,
+            "height": 252,
             "width": 339,
-            "clientHeight": 288,
+            "clientHeight": 252,
             "headerVisible": null,
-            "items": 20,
-            "full": 4,
+            "items": 22,
+            "full": 2,
             "scrolls": true,
             "overflowY": "auto"
           }
@@ -9070,8 +8971,8 @@
             "width": 339,
             "clientHeight": 296,
             "headerVisible": null,
-            "items": 20,
-            "full": 4,
+            "items": 22,
+            "full": 2,
             "scrolls": true,
             "overflowY": "auto"
           }
@@ -9119,8 +9020,8 @@
             "width": 339,
             "clientHeight": 300,
             "headerVisible": null,
-            "items": 20,
-            "full": 4,
+            "items": 22,
+            "full": 2,
             "scrolls": true,
             "overflowY": "auto"
           }
@@ -9168,8 +9069,8 @@
             "width": 339,
             "clientHeight": 300,
             "headerVisible": null,
-            "items": 20,
-            "full": 4,
+            "items": 22,
+            "full": 2,
             "scrolls": true,
             "overflowY": "auto"
           }
@@ -9217,8 +9118,8 @@
             "width": 339,
             "clientHeight": 302,
             "headerVisible": null,
-            "items": 20,
-            "full": 4,
+            "items": 22,
+            "full": 2,
             "scrolls": true,
             "overflowY": "auto"
           }
@@ -9261,7 +9162,7 @@
             "width": 1518,
             "clientHeight": 678,
             "headerVisible": true,
-            "items": 20,
+            "items": 22,
             "full": 18,
             "scrolls": true,
             "overflowY": "auto"
@@ -9305,7 +9206,7 @@
             "width": 1518,
             "clientHeight": 678,
             "headerVisible": true,
-            "items": 20,
+            "items": 22,
             "full": 18,
             "scrolls": true,
             "overflowY": "auto"
@@ -9349,7 +9250,7 @@
             "width": 1518,
             "clientHeight": 671,
             "headerVisible": true,
-            "items": 20,
+            "items": 22,
             "full": 18,
             "scrolls": true,
             "overflowY": "auto"
@@ -9393,7 +9294,7 @@
             "width": 1518,
             "clientHeight": 678,
             "headerVisible": true,
-            "items": 20,
+            "items": 22,
             "full": 18,
             "scrolls": true,
             "overflowY": "auto"
@@ -9437,7 +9338,7 @@
             "width": 1518,
             "clientHeight": 678,
             "headerVisible": true,
-            "items": 20,
+            "items": 22,
             "full": 18,
             "scrolls": true,
             "overflowY": "auto"
@@ -9481,7 +9382,7 @@
             "width": 1518,
             "clientHeight": 664,
             "headerVisible": true,
-            "items": 20,
+            "items": 22,
             "full": 18,
             "scrolls": true,
             "overflowY": "auto"
@@ -9525,7 +9426,7 @@
             "width": 1517,
             "clientHeight": 669,
             "headerVisible": true,
-            "items": 20,
+            "items": 22,
             "full": 18,
             "scrolls": true,
             "overflowY": "auto"
@@ -9569,7 +9470,7 @@
             "width": 1518,
             "clientHeight": 675,
             "headerVisible": true,
-            "items": 20,
+            "items": 22,
             "full": 18,
             "scrolls": true,
             "overflowY": "auto"
@@ -9613,7 +9514,7 @@
             "width": 1518,
             "clientHeight": 676,
             "headerVisible": true,
-            "items": 20,
+            "items": 22,
             "full": 18,
             "scrolls": true,
             "overflowY": "auto"
@@ -9657,7 +9558,7 @@
             "width": 1518,
             "clientHeight": 678,
             "headerVisible": true,
-            "items": 20,
+            "items": 22,
             "full": 18,
             "scrolls": true,
             "overflowY": "auto"
@@ -9697,12 +9598,12 @@
           },
           "list": {
             "found": true,
-            "height": 920,
+            "height": 880,
             "width": 1311,
-            "clientHeight": 920,
+            "clientHeight": 880,
             "headerVisible": null,
-            "items": 20,
-            "full": 14,
+            "items": 22,
+            "full": 12,
             "scrolls": true,
             "overflowY": "auto"
           }
@@ -9745,8 +9646,8 @@
             "width": 1311,
             "clientHeight": 920,
             "headerVisible": null,
-            "items": 20,
-            "full": 14,
+            "items": 22,
+            "full": 12,
             "scrolls": true,
             "overflowY": "auto"
           }
@@ -9789,8 +9690,8 @@
             "width": 1311,
             "clientHeight": 913,
             "headerVisible": null,
-            "items": 20,
-            "full": 14,
+            "items": 22,
+            "full": 12,
             "scrolls": true,
             "overflowY": "auto"
           }
@@ -9833,8 +9734,8 @@
             "width": 1311,
             "clientHeight": 920,
             "headerVisible": null,
-            "items": 20,
-            "full": 14,
+            "items": 22,
+            "full": 12,
             "scrolls": true,
             "overflowY": "auto"
           }
@@ -9873,12 +9774,12 @@
           },
           "list": {
             "found": true,
-            "height": 920,
+            "height": 880,
             "width": 1311,
-            "clientHeight": 920,
+            "clientHeight": 880,
             "headerVisible": null,
-            "items": 20,
-            "full": 14,
+            "items": 22,
+            "full": 12,
             "scrolls": true,
             "overflowY": "auto"
           }
@@ -9917,12 +9818,12 @@
           },
           "list": {
             "found": true,
-            "height": 906,
+            "height": 866,
             "width": 1311,
-            "clientHeight": 906,
+            "clientHeight": 866,
             "headerVisible": null,
-            "items": 20,
-            "full": 7,
+            "items": 22,
+            "full": 12,
             "scrolls": true,
             "overflowY": "auto"
           }
@@ -9965,8 +9866,8 @@
             "width": 1311,
             "clientHeight": 914,
             "headerVisible": null,
-            "items": 20,
-            "full": 14,
+            "items": 22,
+            "full": 12,
             "scrolls": true,
             "overflowY": "auto"
           }
@@ -10009,8 +9910,8 @@
             "width": 1311,
             "clientHeight": 918,
             "headerVisible": null,
-            "items": 20,
-            "full": 14,
+            "items": 22,
+            "full": 12,
             "scrolls": true,
             "overflowY": "auto"
           }
@@ -10053,8 +9954,8 @@
             "width": 1311,
             "clientHeight": 918,
             "headerVisible": null,
-            "items": 20,
-            "full": 14,
+            "items": 22,
+            "full": 12,
             "scrolls": true,
             "overflowY": "auto"
           }
@@ -10097,8 +9998,8 @@
             "width": 1311,
             "clientHeight": 920,
             "headerVisible": null,
-            "items": 20,
-            "full": 14,
+            "items": 22,
+            "full": 12,
             "scrolls": true,
             "overflowY": "auto"
           }
@@ -10137,12 +10038,12 @@
           },
           "list": {
             "found": true,
-            "height": 948,
+            "height": 918,
             "width": 1097,
-            "clientHeight": 948,
+            "clientHeight": 918,
             "headerVisible": true,
-            "items": 20,
-            "full": 20,
+            "items": 22,
+            "full": 22,
             "scrolls": null,
             "overflowY": "auto"
           }
@@ -10181,12 +10082,12 @@
           },
           "list": {
             "found": true,
-            "height": 948,
+            "height": 918,
             "width": 1097,
-            "clientHeight": 948,
+            "clientHeight": 918,
             "headerVisible": true,
-            "items": 20,
-            "full": 20,
+            "items": 22,
+            "full": 22,
             "scrolls": null,
             "overflowY": "auto"
           }
@@ -10225,12 +10126,12 @@
           },
           "list": {
             "found": true,
-            "height": 941,
+            "height": 911,
             "width": 1097,
-            "clientHeight": 941,
+            "clientHeight": 911,
             "headerVisible": true,
-            "items": 20,
-            "full": 20,
+            "items": 22,
+            "full": 22,
             "scrolls": null,
             "overflowY": "auto"
           }
@@ -10269,12 +10170,12 @@
           },
           "list": {
             "found": true,
-            "height": 948,
+            "height": 918,
             "width": 1097,
-            "clientHeight": 948,
+            "clientHeight": 918,
             "headerVisible": true,
-            "items": 20,
-            "full": 20,
+            "items": 22,
+            "full": 22,
             "scrolls": null,
             "overflowY": "auto"
           }
@@ -10313,12 +10214,12 @@
           },
           "list": {
             "found": true,
-            "height": 948,
+            "height": 918,
             "width": 1097,
-            "clientHeight": 948,
+            "clientHeight": 918,
             "headerVisible": true,
-            "items": 20,
-            "full": 20,
+            "items": 22,
+            "full": 22,
             "scrolls": null,
             "overflowY": "auto"
           }
@@ -10357,12 +10258,12 @@
           },
           "list": {
             "found": true,
-            "height": 934,
+            "height": 904,
             "width": 1097,
-            "clientHeight": 934,
+            "clientHeight": 904,
             "headerVisible": true,
-            "items": 20,
-            "full": 20,
+            "items": 22,
+            "full": 22,
             "scrolls": null,
             "overflowY": "auto"
           }
@@ -10401,12 +10302,12 @@
           },
           "list": {
             "found": true,
-            "height": 942,
+            "height": 912,
             "width": 1096,
-            "clientHeight": 942,
+            "clientHeight": 912,
             "headerVisible": true,
-            "items": 20,
-            "full": 20,
+            "items": 22,
+            "full": 22,
             "scrolls": null,
             "overflowY": "auto"
           }
@@ -10445,12 +10346,12 @@
           },
           "list": {
             "found": true,
-            "height": 946,
+            "height": 916,
             "width": 1097,
-            "clientHeight": 946,
+            "clientHeight": 916,
             "headerVisible": true,
-            "items": 20,
-            "full": 20,
+            "items": 22,
+            "full": 22,
             "scrolls": null,
             "overflowY": "auto"
           }
@@ -10489,12 +10390,12 @@
           },
           "list": {
             "found": true,
-            "height": 946,
+            "height": 916,
             "width": 1097,
-            "clientHeight": 946,
+            "clientHeight": 916,
             "headerVisible": true,
-            "items": 20,
-            "full": 20,
+            "items": 22,
+            "full": 22,
             "scrolls": null,
             "overflowY": "auto"
           }
@@ -10533,12 +10434,12 @@
           },
           "list": {
             "found": true,
-            "height": 948,
+            "height": 918,
             "width": 1097,
-            "clientHeight": 948,
+            "clientHeight": 918,
             "headerVisible": true,
-            "items": 20,
-            "full": 20,
+            "items": 22,
+            "full": 22,
             "scrolls": null,
             "overflowY": "auto"
           }
@@ -10586,8 +10487,8 @@
             "width": 1459,
             "clientHeight": 920,
             "headerVisible": null,
-            "items": 20,
-            "full": 20,
+            "items": 22,
+            "full": 22,
             "scrolls": null,
             "overflowY": "auto"
           }
@@ -10635,8 +10536,8 @@
             "width": 1459,
             "clientHeight": 920,
             "headerVisible": null,
-            "items": 20,
-            "full": 20,
+            "items": 22,
+            "full": 22,
             "scrolls": null,
             "overflowY": "auto"
           }
@@ -10684,8 +10585,8 @@
             "width": 1459,
             "clientHeight": 913,
             "headerVisible": null,
-            "items": 20,
-            "full": 20,
+            "items": 22,
+            "full": 22,
             "scrolls": null,
             "overflowY": "auto"
           }
@@ -10733,8 +10634,8 @@
             "width": 1459,
             "clientHeight": 920,
             "headerVisible": null,
-            "items": 20,
-            "full": 20,
+            "items": 22,
+            "full": 22,
             "scrolls": null,
             "overflowY": "auto"
           }
@@ -10782,8 +10683,8 @@
             "width": 1459,
             "clientHeight": 920,
             "headerVisible": null,
-            "items": 20,
-            "full": 20,
+            "items": 22,
+            "full": 22,
             "scrolls": null,
             "overflowY": "auto"
           }
@@ -10831,8 +10732,8 @@
             "width": 1459,
             "clientHeight": 906,
             "headerVisible": null,
-            "items": 20,
-            "full": 20,
+            "items": 22,
+            "full": 22,
             "scrolls": null,
             "overflowY": "auto"
           }
@@ -10880,9 +10781,9 @@
             "width": 1459,
             "clientHeight": 914,
             "headerVisible": null,
-            "items": 20,
-            "full": 20,
-            "scrolls": null,
+            "items": 22,
+            "full": 16,
+            "scrolls": true,
             "overflowY": "auto"
           }
         },
@@ -10929,8 +10830,8 @@
             "width": 1459,
             "clientHeight": 918,
             "headerVisible": null,
-            "items": 20,
-            "full": 20,
+            "items": 22,
+            "full": 22,
             "scrolls": null,
             "overflowY": "auto"
           }
@@ -10978,8 +10879,8 @@
             "width": 1459,
             "clientHeight": 918,
             "headerVisible": null,
-            "items": 20,
-            "full": 20,
+            "items": 22,
+            "full": 22,
             "scrolls": null,
             "overflowY": "auto"
           }
@@ -11027,8 +10928,8 @@
             "width": 1459,
             "clientHeight": 920,
             "headerVisible": null,
-            "items": 20,
-            "full": 20,
+            "items": 22,
+            "full": 22,
             "scrolls": null,
             "overflowY": "auto"
           }
@@ -11098,7 +10999,7 @@
         "width": 410,
         "clientHeight": 177,
         "headerVisible": true,
-        "items": 20,
+        "items": 22,
         "full": 5,
         "scrolls": true,
         "overflowY": "auto"
@@ -11114,7 +11015,7 @@
         "width": 411,
         "clientHeight": 179,
         "headerVisible": null,
-        "items": 20,
+        "items": 22,
         "full": 2,
         "scrolls": true,
         "overflowY": "auto"
@@ -11130,7 +11031,7 @@
         "width": 398,
         "clientHeight": 140,
         "headerVisible": true,
-        "items": 20,
+        "items": 22,
         "full": 3,
         "scrolls": true,
         "overflowY": "auto"
@@ -11146,7 +11047,7 @@
         "width": 399,
         "clientHeight": 142,
         "headerVisible": null,
-        "items": 20,
+        "items": 22,
         "full": 2,
         "scrolls": true,
         "overflowY": "auto"
@@ -11162,7 +11063,7 @@
         "width": 410,
         "clientHeight": 177,
         "headerVisible": true,
-        "items": 20,
+        "items": 22,
         "full": 5,
         "scrolls": true,
         "overflowY": "auto"
@@ -11178,7 +11079,7 @@
         "width": 411,
         "clientHeight": 179,
         "headerVisible": null,
-        "items": 20,
+        "items": 22,
         "full": 2,
         "scrolls": true,
         "overflowY": "auto"
@@ -11194,7 +11095,7 @@
         "width": 398,
         "clientHeight": 140,
         "headerVisible": true,
-        "items": 20,
+        "items": 22,
         "full": 3,
         "scrolls": true,
         "overflowY": "auto"
@@ -11210,7 +11111,7 @@
         "width": 399,
         "clientHeight": 142,
         "headerVisible": null,
-        "items": 20,
+        "items": 22,
         "full": 2,
         "scrolls": true,
         "overflowY": "auto"
@@ -11226,7 +11127,7 @@
         "width": 410,
         "clientHeight": 166,
         "headerVisible": true,
-        "items": 20,
+        "items": 22,
         "full": 4,
         "scrolls": true,
         "overflowY": "auto"
@@ -11242,7 +11143,7 @@
         "width": 411,
         "clientHeight": 168,
         "headerVisible": null,
-        "items": 20,
+        "items": 22,
         "full": 2,
         "scrolls": true,
         "overflowY": "auto"
@@ -11258,7 +11159,7 @@
         "width": 398,
         "clientHeight": 133,
         "headerVisible": true,
-        "items": 20,
+        "items": 22,
         "full": 2,
         "scrolls": true,
         "overflowY": "auto"
@@ -11274,7 +11175,7 @@
         "width": 399,
         "clientHeight": 135,
         "headerVisible": null,
-        "items": 20,
+        "items": 22,
         "full": 2,
         "scrolls": true,
         "overflowY": "auto"
@@ -11290,7 +11191,7 @@
         "width": 410,
         "clientHeight": 177,
         "headerVisible": true,
-        "items": 20,
+        "items": 22,
         "full": 5,
         "scrolls": true,
         "overflowY": "auto"
@@ -11306,7 +11207,7 @@
         "width": 411,
         "clientHeight": 179,
         "headerVisible": null,
-        "items": 20,
+        "items": 22,
         "full": 2,
         "scrolls": true,
         "overflowY": "auto"
@@ -11322,7 +11223,7 @@
         "width": 398,
         "clientHeight": 140,
         "headerVisible": true,
-        "items": 20,
+        "items": 22,
         "full": 3,
         "scrolls": true,
         "overflowY": "auto"
@@ -11338,7 +11239,7 @@
         "width": 399,
         "clientHeight": 142,
         "headerVisible": null,
-        "items": 20,
+        "items": 22,
         "full": 2,
         "scrolls": true,
         "overflowY": "auto"
@@ -11354,7 +11255,7 @@
         "width": 410,
         "clientHeight": 177,
         "headerVisible": true,
-        "items": 20,
+        "items": 22,
         "full": 5,
         "scrolls": true,
         "overflowY": "auto"
@@ -11370,7 +11271,7 @@
         "width": 411,
         "clientHeight": 179,
         "headerVisible": null,
-        "items": 20,
+        "items": 22,
         "full": 2,
         "scrolls": true,
         "overflowY": "auto"
@@ -11386,7 +11287,7 @@
         "width": 398,
         "clientHeight": 140,
         "headerVisible": true,
-        "items": 20,
+        "items": 22,
         "full": 3,
         "scrolls": true,
         "overflowY": "auto"
@@ -11402,7 +11303,7 @@
         "width": 399,
         "clientHeight": 142,
         "headerVisible": null,
-        "items": 20,
+        "items": 22,
         "full": 2,
         "scrolls": true,
         "overflowY": "auto"
@@ -11418,7 +11319,7 @@
         "width": 410,
         "clientHeight": 165,
         "headerVisible": true,
-        "items": 20,
+        "items": 22,
         "full": 4,
         "scrolls": true,
         "overflowY": "auto"
@@ -11434,7 +11335,7 @@
         "width": 411,
         "clientHeight": 167,
         "headerVisible": null,
-        "items": 20,
+        "items": 22,
         "full": 2,
         "scrolls": true,
         "overflowY": "auto"
@@ -11450,7 +11351,7 @@
         "width": 398,
         "clientHeight": 126,
         "headerVisible": true,
-        "items": 20,
+        "items": 22,
         "full": 2,
         "scrolls": true,
         "overflowY": "auto"
@@ -11466,7 +11367,7 @@
         "width": 399,
         "clientHeight": 128,
         "headerVisible": null,
-        "items": 20,
+        "items": 22,
         "full": 2,
         "scrolls": true,
         "overflowY": "auto"
@@ -11482,7 +11383,7 @@
         "width": 409,
         "clientHeight": 165,
         "headerVisible": true,
-        "items": 20,
+        "items": 22,
         "full": 4,
         "scrolls": true,
         "overflowY": "auto"
@@ -11498,7 +11399,7 @@
         "width": 411,
         "clientHeight": 169,
         "headerVisible": null,
-        "items": 20,
+        "items": 22,
         "full": 2,
         "scrolls": true,
         "overflowY": "auto"
@@ -11514,7 +11415,7 @@
         "width": 397,
         "clientHeight": 132,
         "headerVisible": true,
-        "items": 20,
+        "items": 22,
         "full": 2,
         "scrolls": true,
         "overflowY": "auto"
@@ -11530,7 +11431,7 @@
         "width": 399,
         "clientHeight": 136,
         "headerVisible": null,
-        "items": 20,
+        "items": 22,
         "full": 2,
         "scrolls": true,
         "overflowY": "auto"
@@ -11546,7 +11447,7 @@
         "width": 410,
         "clientHeight": 171,
         "headerVisible": true,
-        "items": 20,
+        "items": 22,
         "full": 5,
         "scrolls": true,
         "overflowY": "auto"
@@ -11562,7 +11463,7 @@
         "width": 411,
         "clientHeight": 173,
         "headerVisible": null,
-        "items": 20,
+        "items": 22,
         "full": 2,
         "scrolls": true,
         "overflowY": "auto"
@@ -11578,7 +11479,7 @@
         "width": 398,
         "clientHeight": 138,
         "headerVisible": true,
-        "items": 20,
+        "items": 22,
         "full": 3,
         "scrolls": true,
         "overflowY": "auto"
@@ -11594,7 +11495,7 @@
         "width": 399,
         "clientHeight": 140,
         "headerVisible": null,
-        "items": 20,
+        "items": 22,
         "full": 2,
         "scrolls": true,
         "overflowY": "auto"
@@ -11610,7 +11511,7 @@
         "width": 410,
         "clientHeight": 171,
         "headerVisible": true,
-        "items": 20,
+        "items": 22,
         "full": 5,
         "scrolls": true,
         "overflowY": "auto"
@@ -11626,7 +11527,7 @@
         "width": 411,
         "clientHeight": 173,
         "headerVisible": null,
-        "items": 20,
+        "items": 22,
         "full": 2,
         "scrolls": true,
         "overflowY": "auto"
@@ -11642,7 +11543,7 @@
         "width": 398,
         "clientHeight": 138,
         "headerVisible": true,
-        "items": 20,
+        "items": 22,
         "full": 3,
         "scrolls": true,
         "overflowY": "auto"
@@ -11658,7 +11559,7 @@
         "width": 399,
         "clientHeight": 140,
         "headerVisible": null,
-        "items": 20,
+        "items": 22,
         "full": 2,
         "scrolls": true,
         "overflowY": "auto"
@@ -11674,7 +11575,7 @@
         "width": 410,
         "clientHeight": 177,
         "headerVisible": true,
-        "items": 20,
+        "items": 22,
         "full": 5,
         "scrolls": true,
         "overflowY": "auto"
@@ -11690,7 +11591,7 @@
         "width": 411,
         "clientHeight": 179,
         "headerVisible": null,
-        "items": 20,
+        "items": 22,
         "full": 2,
         "scrolls": true,
         "overflowY": "auto"
@@ -11706,7 +11607,7 @@
         "width": 398,
         "clientHeight": 140,
         "headerVisible": true,
-        "items": 20,
+        "items": 22,
         "full": 3,
         "scrolls": true,
         "overflowY": "auto"
@@ -11722,7 +11623,7 @@
         "width": 399,
         "clientHeight": 142,
         "headerVisible": null,
-        "items": 20,
+        "items": 22,
         "full": 2,
         "scrolls": true,
         "overflowY": "auto"

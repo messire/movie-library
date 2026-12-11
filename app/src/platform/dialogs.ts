@@ -18,3 +18,16 @@ export async function pickTorrentFiles(): Promise<string[]> {
   const picked = await open({ multiple: true, filters: [{ name: "Торрент", extensions: ["torrent"] }] });
   return typeof picked === "string" ? [picked] : (picked ?? []);
 }
+
+export async function pickImage(): Promise<string | null> {
+  const picked = await open({
+    multiple: false,
+    filters: [{ name: "Изображение", extensions: ["jpg", "jpeg", "png", "webp", "gif", "bmp"] }],
+  });
+  return typeof picked === "string" ? picked : null;
+}
+
+export async function pickProgram(): Promise<string | null> {
+  const picked = await open({ multiple: false, filters: [{ name: "Программа", extensions: ["exe", "*"] }] });
+  return typeof picked === "string" ? picked : null;
+}

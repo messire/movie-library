@@ -57,7 +57,7 @@
 
 /* Leaf placeholder */
 [data-theme="solarpunk"] .poster--leaf { border-radius: 14px 14px 0 0; }
-[data-theme="solarpunk"] .poster--leaf .poster__deco--1 { left: 50%; top: 50%; width: 64%; height: 46%; transform: translate(-50%, -54%) rotate(-24deg); background: linear-gradient(135deg, #6fae5a, #2e7a31); border-radius: 0 100% 0 100%; opacity: 0.35; }
+[data-theme="solarpunk"] .poster--leaf .poster__deco--1 { left: 50%; top: 50%; width: 40%; height: 62%; transform: translate(-50%, -54%) rotate(-24deg); background: linear-gradient(135deg, #6fae5a, #2e7a31); border-radius: 0 100% 0 100%; opacity: 0.35; }
 [data-theme="solarpunk"] .poster--leaf .poster__deco--2 { right: -10%; top: -10%; width: 50%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, rgb(255 214 90 / 0.8), transparent 65%); }
 [data-theme="solarpunk"] .poster--leaf .poster__initials { position: relative; font-family: "Comfortaa", sans-serif; }
 [data-theme="solarpunk"] .poster--leaf .poster__year { position: relative; }

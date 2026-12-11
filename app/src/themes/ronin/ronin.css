@@ -61,7 +61,7 @@
 [data-theme="ronin"] .movie-card[aria-selected="true"] { box-shadow: 0 0 0 1px #b8322a; border-color: #b8322a; }
 
 /* Ensō placeholder: an open ink circle around the initials */
-[data-theme="ronin"] .poster--enso .poster__deco--1 { left: 50%; top: 46%; width: 70%; aspect-ratio: 1; transform: translate(-50%, -50%) rotate(-30deg); border-radius: 50%; border: 6px solid #1c1a17; border-right-color: transparent; opacity: 0.85; }
+[data-theme="ronin"] .poster--enso .poster__deco--1 { left: 50%; top: 46%; height: 76%; aspect-ratio: 1; transform: translate(-50%, -50%) rotate(-30deg); border-radius: 50%; border: 6px solid #1c1a17; border-right-color: transparent; opacity: 0.85; }
 [data-theme="ronin"] .poster--enso .poster__deco--2 { right: 10px; bottom: 10px; width: 14px; height: 14px; background: #b8322a; }
 [data-theme="ronin"] .poster--enso .poster__initials { font-family: "Noto Serif", serif; }
 [data-theme="ronin"] .poster--enso .poster__year { position: absolute; bottom: 10px; left: 10px; }

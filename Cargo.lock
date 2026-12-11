@@ -3090,6 +3090,7 @@ dependencies = [
 name = "ml-library"
 version = "1.0.0"
 dependencies = [
+ "fastrand",
  "ml-db",
  "serde",
  "tempfile",

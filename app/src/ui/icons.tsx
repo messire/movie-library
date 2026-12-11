@@ -48,6 +48,7 @@ const PATHS = {
   info: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 11v6M12 7.5h.01",
   plus: "M12 5v14M5 12h14",
   sparkle: "M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z",
+  image: "M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 6M15.5 9.5h.01",
 } as const;
 
 export type IconName = keyof typeof PATHS;
