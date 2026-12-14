@@ -20,8 +20,11 @@ ml-download = { path = "../../crates/ml-download" }
 ml-library = { path = "../../crates/ml-library" }
 ml-manager = { path = "../../crates/ml-manager" }
 ml-torrent = { path = "../../crates/ml-torrent" }
+ml-update = { path = "../../crates/ml-update" }
 tauri = { version = "2.13", features = [] }
 tauri-plugin-dialog = "2.9"
 tauri-plugin-opener = "2.7"
+tauri-plugin-updater = "2.14"
 serde = { version = "1", features = ["derive"] }
+serde_json = "1"
 

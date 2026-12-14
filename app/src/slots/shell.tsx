@@ -5,6 +5,7 @@ import type { FeatureEvent } from "../features/events";
 import { useLibrary } from "../features/library/LibraryController";
 import { SECTIONS, useNavigation, type Section } from "../features/navigation";
 import { useFeatureEvents } from "../features/FeaturesProvider";
+import { useUpdates } from "../features/settings/UpdateController";
 import { summaryLine } from "../presentation/downloads/DownloadParts";
 import { NavBar } from "../presentation/shell/NavBar";
 import { useRenderers } from "../themes/renderers";
@@ -13,9 +14,15 @@ import { plural } from "../format";
 export function NavigationSlot({ variant, extra }: { variant: "sidebar" | "top" | "rail"; extra?: ReactNode }) {
   const nav = useNavigation();
   const d = useDownloadsFeed(SLOW_POLL);
+  const { update } = useUpdates();
   const items = SECTIONS.map((s) => ({
     ...s,
-    badge: s.id === "downloads" && d.summary.active ? String(d.summary.active) : null,
+    badge:
+      s.id === "downloads" && d.summary.active
+        ? String(d.summary.active)
+        : s.id === "settings" && update
+          ? "1"
+          : null,
   }));
   return <NavBar variant={variant} items={items} current={nav.section} onGo={nav.go} extra={extra} />;
 }

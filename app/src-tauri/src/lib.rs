@@ -14,6 +14,8 @@ pub struct AppState {
     pub db: Arc<Db>,
     pub downloads: ml_manager::Manager,
     pub pictures: ml_library::Pictures,
+    /// Where the app keeps its data (database, torrents, pictures, backups).
+    pub data_dir: std::path::PathBuf,
 }
 
 /// Runs blocking work (disk, database) off the async runtime and turns errors into strings
@@ -38,6 +40,8 @@ pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_opener::init())
+        .plugin(tauri_plugin_updater::Builder::new().build())
+        .manage(commands::updates::UpdateState::default())
         // Movie pictures: `poster://localhost/<movie id>` (http://poster.localhost/<id> on
         // Windows). Only files of the picture folder, by movie id, can be read this way.
         .register_asynchronous_uri_scheme_protocol("poster", |ctx, request, responder| {
@@ -114,7 +118,9 @@ pub fn run() {
                 db,
                 downloads,
                 pictures,
+                data_dir: dir,
             });
+            commands::updates::check_on_startup(app.handle());
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
@@ -142,6 +148,10 @@ pub fn run() {
             commands::downloads::set_download_settings,
             commands::downloads::open_download,
             commands::downloads::reveal_download,
+            commands::updates::update_status,
+            commands::updates::set_update_settings,
+            commands::updates::check_for_update,
+            commands::updates::install_update,
         ])
         .run(tauri::generate_context!())
         .expect("error while running the application");

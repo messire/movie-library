@@ -101,7 +101,9 @@ Windows SmartScreen asks for confirmation on first start ("More info" → "Run a
 To publish a release: set the same version in `app/src-tauri/tauri.conf.json`, `Cargo.toml`
 (workspace) and `app/package.json`, update `docs/release-notes.md`, then push a tag `vX.Y.Z`.
 `.github/workflows/release.yml` builds on Windows, runs the tests, and attaches the installers and
-`SHA256SUMS.txt` to the GitHub release.
+`SHA256SUMS.txt` to the GitHub release. A tag `vX.Y.Z-preview.N` publishes a pre-release for the
+Preview update channel. The app updates itself (Stable or Preview channel, rollback to stable):
+see [docs/updates.md](docs/updates.md), including the one-time signing key setup.
 
 Local build:
 

@@ -3,7 +3,7 @@
 // command names and payloads, not the real Rust engine.
 import { clearMocks, mockIPC } from "@tauri-apps/api/mocks";
 import { emit } from "@tauri-apps/api/event";
-import type { Download, DownloadSettings, Folder, Movie, MovieDetails, PictureSettings, SeriesDetails } from "../api";
+import type { Download, DownloadSettings, Folder, Movie, MovieDetails, PictureSettings, SeriesDetails, UpdateChannel, UpdateInfo, UpdateSettings } from "../api";
 
 export type Fixture = "demo" | "empty" | "large";
 
@@ -20,6 +20,16 @@ export interface MockBackend {
   settings: DownloadSettings;
   pictures: PictureSettings & { ffmpeg: string | null };
   series: SeriesDetails[];
+  /**
+   * App updates: the installed version, settings, and the version each channel's manifest
+   * announces (null: nothing published). `checkError` makes the next checks fail.
+   */
+  updates: UpdateSettings & {
+    currentVersion: string;
+    enabled: boolean;
+    manifests: Record<UpdateChannel, string | null>;
+    checkError: string | null;
+  };
   /** Dialog answers: what `ask` returns and what `open` picks. */
   dialog: { ask: boolean; open: string | string[] | null };
   /** Moves time forward for progressing downloads (seconds). */
@@ -209,6 +219,14 @@ export function installMockBackend(fixture: Fixture = typeof window !== "undefin
     settings: { downloadDir: "C:\\Users\\user\\Downloads", maxActive: 3, speedLimit: 0, connections: 8, addToLibrary: true },
     pictures: { autoFrames: true, ffmpegPath: "", ffmpeg: "C:\\Tools\\ffmpeg\\bin\\ffmpeg.exe" },
     series: [],
+    updates: {
+      channel: "stable",
+      autoCheck: true,
+      currentVersion: "1.0.0",
+      enabled: true,
+      manifests: { stable: "1.0.0", preview: "1.1.0-preview.1" },
+      checkError: null,
+    },
     dialog: { ask: true, open: null },
     tick(seconds) {
       for (const d of b.downloads) {
@@ -355,6 +373,27 @@ export function installMockBackend(fixture: Fixture = typeof window !== "undefin
         case "set_download_settings":
           b.settings = { ...(args.settings as DownloadSettings) };
           return { ...b.settings };
+        case "update_status": {
+          const { manifests: _m, checkError: _e, ...status } = b.updates;
+          return status;
+        }
+        case "set_update_settings": {
+          Object.assign(b.updates, args.settings as UpdateSettings);
+          const { manifests: _m, checkError: _e, ...status } = b.updates;
+          return status;
+        }
+        case "check_for_update": {
+          if (b.updates.checkError) throw b.updates.checkError;
+          const u = b.updates;
+          const remote = u.manifests[u.channel];
+          if (!remote) throw "На этом канале ещё нет выпусков с автообновлением.";
+          const kind = offerUpdate(u.channel, u.currentVersion, remote);
+          return kind
+            ? ({ version: remote, currentVersion: u.currentVersion, kind, channel: u.channel, notes: null, date: null } satisfies UpdateInfo)
+            : null;
+        }
+        case "install_update":
+          return null;
         case "plugin:dialog|message": {
           // ask(): the plugin compares the answer with the OK label.
           b.calls.push({ cmd: "dialog:confirm", args });
@@ -379,6 +418,38 @@ export function installMockBackend(fixture: Fixture = typeof window !== "undefin
     return m?.poster ? mockFrame(m.id, m.poster.version, m.poster.kind === "custom") + "#" : "data:,";
   };
   return b;
+}
+
+/** Mirror of `ml_update::offer` (crates/ml-update): what a check offers. */
+export function offerUpdate(channel: UpdateChannel, current: string, remote: string): UpdateInfo["kind"] | null {
+  const c = compareVersions(remote, current);
+  if (c > 0) return "upgrade";
+  const pre = (v: string) => v.includes("-");
+  return channel === "stable" && pre(current) && !pre(remote) && c < 0 ? "rollback" : null;
+}
+
+/** Semver order, enough for `X.Y.Z` and `X.Y.Z-preview.N`. */
+export function compareVersions(a: string, b: string): number {
+  const split = (v: string) => {
+    const [core, pre] = v.split("-", 2);
+    return { core: core.split(".").map(Number), pre: pre ? pre.split(".") : [] };
+  };
+  const x = split(a);
+  const y = split(b);
+  for (let i = 0; i < 3; i++) if (x.core[i] !== y.core[i]) return x.core[i] - y.core[i];
+  if (!x.pre.length || !y.pre.length) return y.pre.length - x.pre.length;
+  for (let i = 0; i < Math.max(x.pre.length, y.pre.length); i++) {
+    const p = x.pre[i];
+    const q = y.pre[i];
+    if (p === undefined || q === undefined) return p === undefined ? -1 : 1;
+    if (p === q) continue;
+    const pn = /^\d+$/.test(p);
+    const qn = /^\d+$/.test(q);
+    if (pn && qn) return Number(p) - Number(q);
+    if (pn !== qn) return pn ? -1 : 1;
+    return p < q ? -1 : 1;
+  }
+  return 0;
 }
 
 export { clearMocks };
