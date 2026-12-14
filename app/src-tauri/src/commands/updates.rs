@@ -4,6 +4,7 @@
 //! installer, checks its signature (and that the signed version is the announced one) and
 //! runs it. On Windows the installer closes the app and starts the new version.
 
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
@@ -18,6 +19,9 @@ use crate::{AppState, blocking};
 #[derive(Default)]
 pub struct UpdateState {
     pending: Mutex<Option<(Update, UpdateKind)>>,
+    /// Bumped on every channel change: a check started before it must not replace
+    /// `pending` (it read the old channel's manifest). Changed under the `pending` lock.
+    generation: AtomicU64,
     installing: Mutex<bool>,
 }
 
@@ -95,9 +99,17 @@ pub async fn set_update_settings(
     settings: UpdateSettings,
 ) -> Result<UpdateStatus, String> {
     let db = state.db.clone();
-    blocking(move || settings.save(&db)).await?;
-    // a found update belongs to the old channel
-    *updates.pending() = None;
+    let previous = blocking(move || {
+        let previous = UpdateSettings::load(&db)?;
+        settings.save(&db).map(|()| previous)
+    })
+    .await?;
+    if previous.channel != settings.channel {
+        // a found update belongs to the old channel, and so do checks still running
+        let mut pending = updates.pending();
+        updates.generation.fetch_add(1, Ordering::SeqCst);
+        *pending = None;
+    }
     Ok(status(&app, settings))
 }
 
@@ -111,6 +123,7 @@ pub async fn check_for_update(
     if !updates_enabled(&app) {
         return Err("В этой сборке обновления выключены: она собрана без ключа подписи.".into());
     }
+    let generation = updates.generation.load(Ordering::SeqCst);
     let db = state.db.clone();
     let settings = blocking(move || UpdateSettings::load(&db)).await?;
     let channel = settings.channel;
@@ -152,7 +165,12 @@ pub async fn check_for_update(
         }),
         _ => None,
     };
-    *updates.pending() = found.zip(kind);
+    let mut pending = updates.pending();
+    if updates.generation.load(Ordering::SeqCst) != generation {
+        // the channel changed while this check ran: its answer is for the old channel
+        return Ok(None);
+    }
+    *pending = found.zip(kind);
     Ok(info)
 }
 
