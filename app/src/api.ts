@@ -150,3 +150,44 @@ export const setDownloadSettings = (settings: DownloadSettings) =>
 export const openDownload = (id: number) => invoke<void>("open_download", { id });
 
 export const revealDownload = (id: number) => invoke<void>("reveal_download", { id });
+
+/** Release channel: regular releases, or also pre-releases (docs/updates.md). */
+export type UpdateChannel = "stable" | "preview";
+
+export interface UpdateSettings {
+  channel: UpdateChannel;
+  /** Check for updates when the app starts. */
+  autoCheck: boolean;
+}
+
+export interface UpdateStatus extends UpdateSettings {
+  currentVersion: string;
+  /** False in builds without the update signing key (local builds): updates are off. */
+  enabled: boolean;
+}
+
+export interface UpdateInfo {
+  version: string;
+  currentVersion: string;
+  /** "rollback": back from a preview build to the stable release, an older version number. */
+  kind: "upgrade" | "rollback";
+  channel: UpdateChannel;
+  notes: string | null;
+  /** Release date, Unix seconds. */
+  date: number | null;
+}
+
+export interface UpdateProgress {
+  downloaded: number;
+  total: number | null;
+}
+
+export const updateStatus = () => invoke<UpdateStatus>("update_status");
+
+export const setUpdateSettings = (settings: UpdateSettings) => invoke<UpdateStatus>("set_update_settings", { settings });
+
+/** Reads the selected channel's manifest; null when there is nothing to install. */
+export const checkForUpdate = () => invoke<UpdateInfo | null>("check_for_update");
+
+/** Installs the update found by the last check; the app closes and the new version starts. */
+export const installUpdate = () => invoke<void>("install_update");

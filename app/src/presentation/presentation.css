@@ -101,6 +101,7 @@
 /* Settings */
 .settings-screen { display: flex; flex-direction: column; gap: var(--space-4); max-width: 980px; }
 .settings-card { padding: var(--space-4) var(--space-5); display: flex; flex-direction: column; gap: var(--space-3); }
+.update-notes { white-space: pre-wrap; max-height: 12em; overflow: auto; }
 .settings-form { max-width: 520px; }
 .choice-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: var(--space-2); }
 .choice {

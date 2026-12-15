@@ -6,6 +6,7 @@ members = [
   "crates/ml-download",
   "crates/ml-torrent",
   "crates/ml-manager",
+  "crates/ml-update",
   "app/src-tauri",
 ]
 

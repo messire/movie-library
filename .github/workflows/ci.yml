@@ -32,6 +32,8 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
+      - name: Release scripts
+        run: node --test ../scripts/update-manifest.test.mjs
 
   rust:
     runs-on: ubuntu-latest

@@ -6,6 +6,28 @@ import { useScrollMemory } from "../features/navigation";
 import { DownloadSettingsSlot } from "./downloads";
 import { usePictureSettingsForm } from "../features/settings/PictureSettingsController";
 import { PictureSettingsForm } from "../presentation/settings/PictureSettings";
+import { useUpdates } from "../features/settings/UpdateController";
+import { UpdateSettingsForm } from "../presentation/settings/UpdateSettings";
+
+export function UpdateSettingsSlot() {
+  const u = useUpdates();
+  return (
+    <UpdateSettingsForm
+      status={u.status}
+      update={u.update}
+      checked={u.checked}
+      checking={u.checking}
+      saving={u.saving}
+      installing={u.installing}
+      progress={u.progress}
+      error={u.error}
+      onChannel={(c) => void u.setChannel(c)}
+      onAutoCheck={(on) => void u.setAutoCheck(on)}
+      onCheck={() => void u.check()}
+      onInstall={() => void u.install()}
+    />
+  );
+}
 
 export function PictureSettingsSlot() {
   const s = usePictureSettingsForm();
@@ -46,7 +68,7 @@ export function AppearanceSlot() {
   );
 }
 
-/** The full settings screen: appearance, movie pictures and download settings, the same in every layout. */
+/** The full settings screen: appearance, movie pictures, downloads and updates, the same in every layout. */
 export function SettingsSlot() {
   const ref = useScrollMemory<HTMLDivElement>("settings");
   return (
@@ -67,6 +89,10 @@ export function SettingsSlot() {
       <section className="ui-card settings-card" aria-labelledby="settings-downloads">
         <h2 id="settings-downloads">Загрузки</h2>
         <DownloadSettingsSlot />
+      </section>
+      <section className="ui-card settings-card" aria-labelledby="settings-updates">
+        <h2 id="settings-updates">Обновления</h2>
+        <UpdateSettingsSlot />
       </section>
     </div>
   );

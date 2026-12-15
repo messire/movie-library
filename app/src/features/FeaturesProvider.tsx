@@ -8,6 +8,7 @@ import { LibraryProvider } from "./library/LibraryController";
 import { NavigationProvider, useNavigation, type Section } from "./navigation";
 import { DownloadSettingsProvider } from "./settings/DownloadSettingsController";
 import { PictureSettingsProvider } from "./settings/PictureSettingsController";
+import { UpdateProvider } from "./settings/UpdateController";
 
 const EventsCtx = createContext<EventBus | null>(null);
 
@@ -17,7 +18,9 @@ function Features({ events, children }: { events: EventBus; children: ReactNode 
     <LibraryProvider active={section === "library"} events={events}>
       <DownloadsProvider events={events}>
         <DownloadSettingsProvider>
-          <PictureSettingsProvider>{children}</PictureSettingsProvider>
+          <PictureSettingsProvider>
+            <UpdateProvider>{children}</UpdateProvider>
+          </PictureSettingsProvider>
         </DownloadSettingsProvider>
       </DownloadsProvider>
     </LibraryProvider>

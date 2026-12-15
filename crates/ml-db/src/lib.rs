@@ -57,6 +57,14 @@ impl Db {
         })
     }
 
+    /// Writes a consistent copy of the whole database to `path` (`VACUUM INTO`), safe while
+    /// the app keeps using it. `path` must not exist yet.
+    pub fn backup_to(&self, path: &Path) -> Result<()> {
+        self.conn()
+            .execute("VACUUM INTO ?1", [path.to_string_lossy().as_ref()])?;
+        Ok(())
+    }
+
     pub(crate) fn conn(&self) -> MutexGuard<'_, Connection> {
         // A panic while holding the lock leaves SQLite consistent (statements are atomic),
         // so a poisoned mutex is safe to keep using.
